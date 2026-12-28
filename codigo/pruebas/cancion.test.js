@@ -48,3 +48,9 @@ test('junta todo y respeta a los servidores', async () => {
 test('fechas y países', () => {
   assert.strictEqual(Cancion.fecha('1982-11-30', 'es-MX'), '30 de noviembre de 1982'); assert.strictEqual(Cancion.fecha('1982', 'es-MX'), '1982'); assert.strictEqual(Cancion.fecha('', 'es-MX'), ''); assert.strictEqual(Cancion.pais('MX', 'es-MX'), 'México'); assert.strictEqual(Cancion.pais('XW', 'es-MX'), 'Todo el mundo'); assert.strictEqual(Cancion.pais('??', 'es-MX'), '');
 });
+
+test('saca los nombres propios de Wikipedia', () => {
+  const n = Cancion.nombres('«Bohemian Rhapsody» es una canción y sencillo de la banda británica Queen. Fue escrita por Freddie Mercury para el álbum A Night at the Opera de 1975.', 'Bohemian Rhapsody');
+  assert.ok(n.includes('Queen') && n.includes('Freddie Mercury') && !n.includes('Bohemian Rhapsody') && !n.includes('Fue'), n.join()); assert.deepStrictEqual(Cancion.nombres('', 'x'), []);
+  assert.ok(Cancion.nombres('«Bésame mucho» es una canción escrita por Consuelo Velázquez.', 'Bésame mucho').includes('Consuelo Velázquez'));
+});

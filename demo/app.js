@@ -7,7 +7,7 @@ window.atras = () => { if (Escena.cierra() || Vivo.cierra()) return true; if (vi
 window.bordes = (a, b) => { document.documentElement.style.setProperty('--ar', a + 'px'); document.documentElement.style.setProperty('--ab', b + 'px'); Cielo.tope(Math.max(0, a - 10)); };
 const titulo = t => { const h = $('est'); if (h.dataset.t === t) return; h.dataset.t = t; h.setAttribute('aria-label', t); h.replaceChildren(...[...t].map((l, i) => { const s = document.createElement('span'); s.textContent = l === ' ' ? '\u00a0' : l; s.style.animationDelay = i * 28 + 'ms'; s.ariaHidden = 'true'; return s; })); };
 const res = (i, r) => { const e = $(i); e.hidden = !r; if (r) { e.textContent = r.t; e.className = 'res ' + (r.ok ? 'ok' : 'mal'); son(r.ok ? 'listo' : 'mal'); } };
-const listo = (b, t) => { const v = b.dataset.v ||= b.textContent; b.textContent = t; b.classList.add('bien'); son('listo'); pulso(); Mas.chispas(b); setTimeout(() => { b.textContent = v; b.classList.remove('bien'); }, 1700); };
+const listo = (b, t) => { const v = b.dataset.v = b.dataset.v || b.textContent; b.textContent = t; b.classList.add('bien'); son('listo'); pulso(); Mas.chispas(b); setTimeout(() => { b.textContent = v; b.classList.remove('bien'); }, 1700); };
 
 function pinta(e) {
   const antes = E; E = e; SON = e.cfg.sonido; document.body.style.setProperty('--c', COLORES[e.cfg.color]); const w = e.paso || e.ocupado; document.body.classList.toggle('aireon', e.activo); Cielo.pon(e); document.body.classList.toggle('trabaja', !!w);

@@ -14,13 +14,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Canciones de verdad
         run: node codigo/pruebas/en-vivo.js
+      - name: JavaScript que entienden los teléfonos con WebView viejo
+        if: always()
+        run: for f in codigo/android/interfaz/*.js; do npx -y acorn@8.14.0 --ecma2020 --silent "$f"; done
   telefono:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        android: [30, 33]
+        android: [30, 34]
     steps:
       - uses: actions/checkout@v4
       - name: Herramientas

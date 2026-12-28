@@ -55,10 +55,17 @@ const Cancion = (() => {
     if (m) return { titulo: m.r.title, artista: quien(m.r), principal: m.r['artist-credit']?.[0]?.name, fecha: m.d.date, disco: m.d.title, tipo: m.d['release-group']?.['primary-type'] || '', pais: m.d.country || '', id: m.d.id, enlaceMB: 'https://musicbrainz.org/release/' + m.d.id };
     const r = hay.find(q => plano(q['artist-credit']?.[0]?.name || '') === gana); return r ? { titulo: r.title, artista: quien(r), principal: r['artist-credit']?.[0]?.name, fecha: r['first-release-date'] || '', enlaceMB: 'https://musicbrainz.org/recording/' + r.id } : null;
   };
-  const disco = async (c, pista) => {
-    const busca = async x => mejor((await mb('recording', { query: `recording:${comillas(x.titulo)}` + (x.artista ? ` AND artist:${comillas(x.artista)}` : ' AND status:official'), limit: '100' })).recordings, x, pista);
-    let m = await busca(c); if (m && !c.artista) try { m = await busca({ titulo: m.titulo, artista: m.principal }) || m; } catch { } // ya se sabe de quién es: ahora, su primer disco
-    const p = !m && !c.artista && /^(.+) (?:de|by|del) (.+?)$/i.exec(c.titulo); if (p) m = await busca({ titulo: p[1], artista: p[2] });
+  // los nombres propios del principio de una página: entre ellos suele estar quien la canta
+  const nombres = (t, titulo) => { const v = new Set(), l = []; for (const m of (t || '').slice(0, 420).matchAll(/\p{Lu}[\p{L}\d'’-]*(?:(?: (?:de|del|la|los|y|of|the|and|&))? \p{Lu}[\p{L}\d'’-]*)*/gu)) { const n = m[0].replace(/[.'’-]+$/, ''), k = plano(n); if (k.length < 3 || k === plano(titulo) || /^(?:es|fue|la|el|los|las|una?|su|en|de|se|it|is|the|this|and|was|its|in|on|enero|julio|canci[oó]n|song)$/.test(k) || v.has(k)) continue; v.add(k); l.push(n); } return l.slice(0, 7); };
+  const disco = async (c, previa) => {
+    const pista = previa ? plano(previa.extract) : '', anio = +(/\b(?:1[89]|20)\d\d\b/.exec(previa?.extract || '') || [])[0], de = a => ` AND artist:${comillas(a)}`;
+    const busca = async (x, mas) => mejor((await mb('recording', { query: `recording:${comillas(x.titulo)}` + mas, limit: '100' })).recordings, x, pista);
+    let m = null; if (c.artista) m = await busca(c, de(c.artista)); else {
+      const n = nombres(previa?.extract, c.titulo); if (n.length) m = await busca(c, ` AND (${n.map(a => 'artist:' + comillas(a)).join(' OR ')})`); m = m || await busca(c, ' AND status:official');
+      // ya se sabe de quién es: ahora, su primer disco, cerca del año que dice Wikipedia
+      if (m) try { m = await busca({ titulo: m.titulo, artista: m.principal }, de(m.principal) + (anio ? ` AND firstreleasedate:[${anio - 1} TO ${anio + 1}-12-31]` : '')) || m; } catch { }
+      const p = !m && /^(.+) (?:de|by|del) (.+?)$/i.exec(c.titulo); if (p) m = await busca({ titulo: p[1], artista: p[2] }, de(p[2]));
+    }
     if (m?.id) try { const d = await mb('release/' + m.id, { inc: 'labels' }); m.disquera = [...new Set((d['label-info'] || []).map(x => x.label?.name).filter(x => x && x !== '[no label]'))].join(', '); } catch { }
     return m;
   };
@@ -71,10 +78,10 @@ const Cancion = (() => {
     let fallas = 0; const orden = lengua === 'en' ? ['en', 'es'] : ['es', 'en'], pags = {}; let w = null;
     // sin saber quién la canta, primero se lee Wikipedia: suele decirlo, y así no gana una versión cualquiera
     let previa = null; if (!c.artista) for (const l of orden) { pags[l] = await wiki(c, l).catch(() => { fallas++; return []; }); if (previa = elige(pags[l], c)) break; }
-    const m = await disco(c, previa ? plano(previa.extract) : '').catch(() => { fallas++; return null; }), x = m ? { titulo: limpia(m.titulo), artista: m.principal || c.artista } : c;
+    const m = await disco(c, previa).catch(() => { fallas++; return null; }), x = m ? { titulo: limpia(m.titulo), artista: m.principal || c.artista } : c;
     // primero, la página que nombra a quien la canta, en cualquiera de los dos idiomas. Si no hay, la de una canción que se llama igual: muchas tienen cien versiones
     const mira = (l, q, duda) => { const p = elige(pags[l], q); if (p) w = { texto: recorta(p.extract), enlace: p.fullurl, lengua: l, duda }; return !!p; };
-    for (const l of orden) { pags[l] ||= await wiki(x, l).catch(() => { fallas++; return []; }); if (mira(l, x, false)) break; }
+    for (const l of orden) { pags[l] = pags[l] || await wiki(x, l).catch(() => { fallas++; return []; }); if (mira(l, x, false)) break; }
     if (!w && x.artista) orden.some(l => mira(l, { titulo: x.titulo, artista: '' }, !!c.artista));
     if (!m && !w) { if (fallas) throw new Error('red'); memoria.set(k, null); return null; }
     const r = { titulo: m?.titulo || c.titulo, artista: m?.artista || c.artista, ...m, ...w }; if (!fallas) { if (memoria.size > 60) memoria.delete(memoria.keys().next().value); memoria.set(k, r); } return r;
@@ -96,6 +103,6 @@ const Cancion = (() => {
   };
   // las portadas las guarda Cover Art Archive, por el número del disco en MusicBrainz
   const portada = h => /^[0-9a-f-]{36}$/.test(h?.id || '') ? `https://coverartarchive.org/release/${h.id}/front-500` : null;
-  return { portada, plano, limpia, parte, quien0, deOrden, elige, mejor, historia, fecha, pais, tarjeta, recorta, usa: f => { sale = f; } };
+  return { nombres, portada, plano, limpia, parte, quien0, deOrden, elige, mejor, historia, fecha, pais, tarjeta, recorta, usa: f => { sale = f; } };
 })();
 if (typeof module !== 'undefined') module.exports = { Cancion };

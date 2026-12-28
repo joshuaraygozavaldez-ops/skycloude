@@ -54,7 +54,7 @@ const Extra = (() => {
   const medio = (c, W, H, T, dt, alt, trab, top, px, py, sy, ax, ay, vx) => {
     if (alt < .98) {
       // pueblito junto a la pista, con ventanas que se prenden y se apagan
-      casas ||= Array.from({ length: 17 }, (_, i) => ({ x: i / 17 + az() * .02, w: 10 + az() * 10, h: 9 + az() * 21, v: Array.from({ length: 6 }, az) })); const b = sy + 11 - py * 8; c.globalAlpha = 1 - alt * .7;
+      casas = casas || Array.from({ length: 17 }, (_, i) => ({ x: i / 17 + az() * .02, w: 10 + az() * 10, h: 9 + az() * 21, v: Array.from({ length: 6 }, az) })); const b = sy + 11 - py * 8; c.globalAlpha = 1 - alt * .7;
       for (const e of casas) { const x = e.x * (W + 30) - 15 - px * 22; if (x + e.w > vx - 26 && x < vx + 26) continue; c.fillStyle = Tema.color('#191330'); c.fillRect(x, b - e.h, e.w, e.h); let k = 0; for (let yy = b - e.h + 4; yy < b - 5 && k < 6; yy += 6) for (let xx = x + 3; xx < x + e.w - 3 && k < 6; xx += 5) { const on = Math.sin(T * .35 + e.v[k++] * 50); if (on > -.35) { c.fillStyle = on > .85 ? '#FFFFFF' : '#FFD98A'; c.fillRect(xx, yy, 2.2, 2.6); } } }
       // torre con faro que da vueltas
       const tx = W * .115 - px * 22, ty = b - 48, g = Math.cos(T * 1.1); c.globalAlpha = (1 - alt) * .42 * Math.abs(g); { const l = c.createLinearGradient(tx, 0, tx + g * 170 + .01, 0); l.addColorStop(0, '#FFF6D8'); l.addColorStop(1, 'rgba(255,246,216,0)'); c.fillStyle = l; } c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx + g * 170, ty - 20); c.lineTo(tx + g * 170, ty + 16); c.fill();
@@ -63,7 +63,7 @@ const Extra = (() => {
     // globos aerostáticos: salen a pasear cuando estás en el aire
     if (!(vez++ % 50)) { if (window.CIELO) lim = CIELO.lim ? CIELO.lim(W, H) : 268; else { const t = $('est').getBoundingClientRect(); if (t.width) lim = Math.max(130, t.top - top - 44); } } // no pasan detrás del texto
     if (alt > .03) {
-      globos ||= [{ x: .13, y: .16, s: 1, c: 1 }, { x: .93, y: .58, s: .72, c: 3 }, { x: .42, y: .95, s: .52, c: 4 }];
+      globos = globos || [{ x: .13, y: .16, s: 1, c: 1 }, { x: .93, y: .58, s: .72, c: 3 }, { x: .42, y: .95, s: .52, c: 4 }];
       for (const g of globos) {
         g.x -= dt * .007 * g.s * (1 + trab * 9); if (g.x < -.2) { g.x = 1.2; g.y = az(); g.c = az() * COLORES.length | 0; }
         const lb = window.CIELO?.libre?.(W) || 0, x = W * (lb + (1 - lb) * g.x) - px * 30 * g.s, y = lerp(84, lim, g.y) + top + Math.sin(T * .8 + g.x * 8) * 7 - py * 22 * g.s + (1 - alt) * 260, r = 23 * g.s; c.globalAlpha = alt * (lb ? cl((g.x + .18) * 5, 0, 1) : 1); c.save(); c.translate(x, y); c.rotate(Math.sin(T * .9 + g.y * 5) * .05);

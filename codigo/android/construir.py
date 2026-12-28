@@ -69,6 +69,22 @@ def al_salir(f, firma, codigo):
     pon(D + f, s[:k] + codigo.format(r=r[0]) + '\n' + s[k:])
 
 
+def orillas(css):
+    """«inset» no lo entienden los WebView de antes de 2021: se escribe con top, right, bottom y left."""
+    def una(m):
+        v, n = [''], 0
+        for x in m[2].strip():
+            n += (x == '(') - (x == ')')
+            if x == ' ' and not n:
+                v.append('')
+            else:
+                v[-1] += x
+        v = [x for x in v if x]
+        v = [v[0], v[1] if len(v) > 1 else v[0], v[2] if len(v) > 2 else v[0], v[3] if len(v) > 3 else v[1] if len(v) > 1 else v[0]]
+        return m[1] + ';'.join(f'{k}:{x}' for k, x in zip(('top', 'right', 'bottom', 'left'), v))
+    return re.sub(r'([;{\s"])inset:([^;}"]+)', una, css)
+
+
 def parches():
     # órdenes nuevas: se prueban antes que las de siempre, y se hacen antes que las de siempre
     arriba('Ordenes.smali', f'una({SO})Lmx/vuelo/tres/Ordenes$Orden;', f'''    invoke-static/range {{p0 .. p0}}, {N}una({SO})Lmx/vuelo/tres/Ordenes$Orden;
@@ -224,6 +240,8 @@ def main():
     for p in glob.glob(os.path.join(AQUI, 'interfaz', '*')):
         shutil.copy(p, U)
     pon(U + 'index.html', lee(U + 'index.html').replace('<!--demo-->', ''))
+    for p in glob.glob(U + '*.css') + [U + 'index.html']:
+        pon(p, orillas(lee(p)))
     corre('apktool', 'b', T + '/ap', '-o', T + '/armado.apk')
     os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
     corre('zipalign', '-f', '-p', '4', T + '/armado.apk', SALIDA)
