@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Prueba Skycloude en un teléfono Android virtual, como lo usaría una persona: abre la app, escribe órdenes y lee lo que contesta.
 
-Uso: python3 emulador.py app-firmada.apk sonadora.apk   (con un emulador encendido, de imagen sin Play Store para poder usar «adb root»)
+Uso: python3 emulador.py app-firmada.apk sonadora.apk lee.apk   (con un emulador encendido, de imagen sin Play Store para poder usar «adb root»)
 Antes de abrirla por primera vez apaga el contador público: una prueba no es una persona.
 """
 import base64, html, io, re, subprocess, sys, threading, time
 
-APK, SONADORA, P = sys.argv[1], sys.argv[2], 'mx.skycloude'
+APK, SONADORA, LEE, P = *sys.argv[1:4], 'mx.skycloude'
 S = P + '/mx.vuelo.tres.Servicio'
 mal = 0
 
@@ -27,21 +27,21 @@ def di(bien, que, dio=''):
 
 
 def anima(si):
-    """Con las animaciones prendidas, uiautomator nunca ve la pantalla quieta y no la puede leer: se prenden solo para las fotos."""
+    """El teléfono virtual dibuja lento: las animaciones se prenden solo cuando se van a ver."""
     for k in ('animator_duration_scale', 'transition_animation_scale', 'window_animation_scale'):
         sh(f'settings put global {k} {1 if si else 0}')
 
 
 def pantalla():
-    """Los textos que se ven y dónde están. uiautomator desconecta un momento a los demás servicios, así que se espera a que vuelva."""
+    """Los textos que se ven y dónde están."""
     for _ in range(4):
-        sh('uiautomator dump /sdcard/v.xml')
-        x = sh('cat /sdcard/v.xml')
-        l = [(html.unescape(t or d), [int(v) for v in re.findall(r'\d+', b)]) for t, d, b in re.findall(r'<node[^>]*? text="([^"]*)"[^>]*? content-desc="([^"]*)"[^>]*? bounds="([^"]*)"', x)]
-        l = [q for q in l if q[0].strip()]
-        time.sleep(2.5)
+        x = sh('am instrument -w mx.skycloude.lee/mx.skycloude.sonadora.Lee')
+        m = re.search(r'textos=(\S+)', x)
+        l = [(q[4], [int(v) for v in q[:4]]) for q in (r.split(' ', 4) for r in base64.b64decode(m[1]).decode('utf-8', 'replace').split('\n')) if len(q) == 5] if m else []
         if l:
             return l
+        print('sin textos', x.strip()[-300:], flush=True)
+        time.sleep(1)
     return []
 
 
@@ -109,6 +109,8 @@ def main():
     adb('wait-for-device')
     x = adb('install', '-g', APK, t=240)
     di('Success' in x, 'se instala', x.strip()[-200:])
+    x = adb('install', SONADORA, t=120) + adb('install', LEE, t=120)
+    di(x.count('Success') == 2, 'se instalan las dos apps de prueba', x.strip()[-200:])
     v = sh(f'dumpsys package {P}')
     di('versionName=3.5' in v and 'versionCode=38' in v, 'es la 3.5', ' '.join(re.findall(r'version(?:Name|Code)=\S+', v)))
     anima(False)
@@ -190,8 +192,6 @@ def main():
     di(ok, 'con Atrás se cierra la pantalla grande', ' · '.join(t for t, _ in l)[:300])
 
     # lo que suena en otra app: con su portada, sus tiempos y sus botones
-    x = adb('install', SONADORA, t=120)
-    di('Success' in x, 'se instala la app de música de mentira', x.strip()[-200:])
     sh('am start -W -n mx.skycloude.sonadora/.Sonadora')
     time.sleep(2)
     sh(f'am start -W -n {P}/mx.vuelo.tres.Principal')
@@ -203,6 +203,7 @@ def main():
     ok, l = ve(r'(?m)^Pausa$')
     di(ok, 'tiene los botones de la canción', ' · '.join(t for t, _ in l)[:400])
     toca('Portada', l)
+    time.sleep(2)
     n = puntos(foto('grande.png'), 0, 255, 0)
     di(n > 200000, 'la portada es la que trae la app de música', f'{n} puntos verdes')
     toca('Pausa')
@@ -216,7 +217,8 @@ def main():
     # y con las animaciones prendidas, para verla como se ve en un teléfono
     sh(f'am force-stop {P}')
     anima(True)
-    sh(f'settings put secure enabled_accessibility_services {S}')
+    sh(f'settings put secure enabled_accessibility_services none; settings put secure enabled_accessibility_services {S}')
+    time.sleep(3)
     sh(f'am start -W -n {P}/mx.vuelo.tres.Principal')
     time.sleep(12)
     foto('animada.png')

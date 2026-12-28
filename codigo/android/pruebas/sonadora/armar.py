@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Arma la app de música de mentira que usan las pruebas. Uso: python3 armar.py salida.apk"""
+"""Arma las dos apps chiquitas que usan las pruebas: una de música, de mentira, y una que lee los textos de la pantalla.
+Van separadas porque Android cierra la app que se usa para leer. Uso: python3 armar.py sonadora.apk lee.apk"""
 import glob, os, shutil, subprocess, sys, tempfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SDK = '/usr/share/java/com.android.android-23.jar'
-T = tempfile.mkdtemp()
+A = 'xmlns:android="http://schemas.android.com/apk/res/android" package="mx.skycloude.%s"'
+APPS = {
+    'sonadora': '<application android:label="@string/n"><activity android:name="mx.skycloude.sonadora.Sonadora" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application>',
+    'lee': '<instrumentation android:name="mx.skycloude.sonadora.Lee" android:targetPackage="mx.skycloude.lee"/><application android:label="@string/n"/>',
+}
 
 
 def corre(*a):
@@ -13,12 +18,17 @@ def corre(*a):
         sys.exit(' '.join(a[:3]) + '\n' + r.stdout[-2000:])
 
 
-os.makedirs(T + '/ap/res/values')
-corre('javac', '-nowarn', '--release', '8', '-encoding', 'UTF-8', '-cp', SDK, '-d', T + '/c', os.path.join(AQUI, 'Sonadora.java'))
-corre('dalvik-exchange', '--dex', '--min-sdk-version=24', '--output=' + T + '/ap/classes.dex', T + '/c')
-open(T + '/ap/res/values/strings.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?><resources><string name="n">Sonadora</string></resources>')
-open(T + '/ap/AndroidManifest.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?><manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.skycloude.sonadora"><application android:label="@string/n"><activity android:name=".Sonadora" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>')
-open(T + '/ap/apktool.yml', 'w').write("!!brut.androlib.meta.MetaInfo\napkFileName: s.apk\ncompressionType: false\nisFrameworkApk: false\nsdkInfo:\n  minSdkVersion: '24'\n  targetSdkVersion: '29'\nsharedLibrary: false\nsparseResources: false\nusesFramework:\n  ids:\n  - 1\nversionInfo:\n  versionCode: '1'\n  versionName: '1'\n")
-corre('apktool', 'b', T + '/ap', '-o', T + '/s.apk')
-corre('zipalign', '-f', '4', T + '/s.apk', sys.argv[1])
+T = tempfile.mkdtemp()
+os.makedirs(T + '/c')
+corre('javac', '-nowarn', '--release', '8', '-encoding', 'UTF-8', '-cp', SDK, '-d', T + '/c', *glob.glob(os.path.join(AQUI, '*.java')))
+corre('dalvik-exchange', '--dex', '--min-sdk-version=24', '--output=' + T + '/classes.dex', T + '/c')
+for (n, app), salida in zip(APPS.items(), sys.argv[1:3]):
+    D = T + '/' + n
+    os.makedirs(D + '/res/values')
+    shutil.copy(T + '/classes.dex', D)
+    open(D + '/res/values/strings.xml', 'w').write(f'<?xml version="1.0" encoding="utf-8"?><resources><string name="n">{n.capitalize()}</string></resources>')
+    open(D + '/AndroidManifest.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?><manifest ' + A % n + '>' + app + '</manifest>')
+    open(D + '/apktool.yml', 'w').write("!!brut.androlib.meta.MetaInfo\napkFileName: s.apk\ncompressionType: false\nisFrameworkApk: false\nsdkInfo:\n  minSdkVersion: '24'\n  targetSdkVersion: '29'\nsharedLibrary: false\nsparseResources: false\nusesFramework:\n  ids:\n  - 1\nversionInfo:\n  versionCode: '1'\n  versionName: '1'\n")
+    corre('apktool', 'b', D, '-o', D + '.apk')
+    corre('zipalign', '-f', '4', D + '.apk', salida)
 shutil.rmtree(T)
