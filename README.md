@@ -56,4 +56,6 @@ The page shows this repository's real reviews. Each one is an issue whose title 
 - `iphone`, `demo`, `web`, `admin`: la página, la app web y el panel de admin.
 - `servidor`: lo que leen todos en vivo.
 
+Skycloude se publica bajo la licencia [GPL-3.0](LICENSE). Las piezas de terceros conservan la suya. · Skycloude is released under the [GPL-3.0](LICENSE) license. Third-party parts keep their own.
+
 Las licencias de terceros están en [LICENCIAS.md](LICENCIAS.md). Skycloude no es una app oficial de Anthropic, OpenAI, Google, Apple ni Microsoft.
