@@ -1,0 +1,3 @@
+import java.io.*; import java.util.zip.*; import org.objectweb.asm.*;
+/** dex2jar calcula mal la pila de algunos metodos: aqui se vuelve a contar para poder verificar las clases en una computadora. */
+public class Arregla { public static void main(String[] a) throws Exception { try (ZipInputStream i = new ZipInputStream(new FileInputStream(a[0])); ZipOutputStream o = new ZipOutputStream(new FileOutputStream(a[1]))) { for (ZipEntry e; (e = i.getNextEntry()) != null; ) { byte[] b = i.readAllBytes(); if (e.getName().endsWith(".class")) { b[7] = 49; ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS); new ClassReader(b).accept(w, 0); b = w.toByteArray(); } o.putNextEntry(new ZipEntry(e.getName())); o.write(b); } } } }

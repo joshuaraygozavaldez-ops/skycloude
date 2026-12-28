@@ -1,0 +1,4 @@
+/* Lo propio del teléfono: seis secciones, y las rutinas entre las ideas */
+nav{grid-template-columns:repeat(6,1fr);padding-left:6px;padding-right:6px}nav button{font-size:11.5px;letter-spacing:-.01em}#marca{width:calc((100% - 12px)/6);left:6px}nav .on[data-ir=rutinas] svg,nav .on[data-ir=musica] svg{animation:media .7s var(--reb)}
+#ideas .mia{background:linear-gradient(110deg,var(--c),var(--c2));color:var(--i,#1A1230)}#ideas .mia::before{border-radius:0;width:11px;height:14px;background:currentColor;vertical-align:-2px;clip-path:polygon(60% 0,0 58%,44% 58%,34% 100%,100% 38%,56% 38%)}.par #fmia{grid-column:1/-1}#sonper{display:grid;gap:10px}#sonper[hidden]{display:none}
+#edpasos em{display:none}#edpasos .campo{padding-right:14px}

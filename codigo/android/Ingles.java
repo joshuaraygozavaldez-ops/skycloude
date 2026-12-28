@@ -74,9 +74,11 @@ final class Ingles {
     static List<Ordenes.Orden> leer(String s) {
         if (s == null) return null;
         List<Ordenes.Orden> r = new ArrayList<Ordenes.Orden>();
+        Ordenes.Orden z = Nuevo.una(s); // lo nuevo se entiende igual en los dos idiomas
+        if (z != null) { r.add(z); return r; }
         String t = s.trim().replace('\u2019', '\'');
         Matcher ap = ABRE_PON.matcher(Reglas.norm(t).replaceAll("[.!? ]+$", ""));
-        if (ap.matches() && !Ordenes.MAS.matcher(ap.group(2) + " ").find() && !Ordenes.YVERBO.matcher(ap.group(2) + " ").find()) {
+        if (ap.matches() && !ap.group(2).matches("(?:el |un |una |otro )?(?:volumen|temporizador|timer|alarma|recordatorio)\\b.*") && !Ordenes.MAS.matcher(ap.group(2) + " ").find() && !Ordenes.YVERBO.matcher(ap.group(2) + " ").find()) {
             String q = Reglas.norm(t).length() == t.length() ? t.substring(ap.start(2), ap.end(2)) : ap.group(2);
             r.add(new Ordenes.Orden("busca", q.trim(), ap.group(1)));
             return r;
@@ -92,7 +94,7 @@ final class Ingles {
         partes.add(t.substring(i));
         for (String q : partes) {
             q = q.trim();
-            Ordenes.Orden o = q.isEmpty() ? null : una(q);
+            Ordenes.Orden o = q.isEmpty() ? null : (z = Nuevo.una(q)) != null ? z : una(q);
             if (o == null) return null;
             r.add(o);
             suelto.add(o.k.equals("busca") && !si(".* (?:on|in|from) " + SI, q) && !si("search " + SI + " for .+", q));

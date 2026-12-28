@@ -1,0 +1,75 @@
+package mx.vuelo.tres;
+
+import java.io.File;
+import java.lang.invoke.MethodHandles;
+import java.nio.file.Files;
+import java.util.Enumeration;
+import java.util.List;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/** Pruebas sobre el codigo ya armado del APK, en una computadora. Las corre construir.py con --probar. */
+public final class Prueba {
+    static int mal, bien;
+    static void igual(String que, Object a, Object b) { if (String.valueOf(a).equals(String.valueOf(b))) bien++; else { mal++; System.out.println("MAL " + que + "\n  dio    " + a + "\n  quería " + b); } }
+    static String o(String s) { List<Ordenes.Orden> l = Ordenes.leer(s); return l == null ? "null" : l.toString(); }
+    static Elem e(String tipo, String n) { Elem e = new Elem(); e.tipo = tipo; e.nombre = n; e.toca = true; e.w = 80; e.h = 30; return e; }
+
+    public static void main(String[] a) throws Exception {
+        // ---------- cada clase del APK pasa el verificador de Java
+        JarFile j = new JarFile(a[0]);
+        int clases = 0;
+        for (Enumeration<JarEntry> x = j.entries(); x.hasMoreElements(); ) {
+            String n = x.nextElement().getName();
+            if (!n.endsWith(".class")) continue;
+            clases++;
+            try {
+                Class<?> c = Class.forName(n.substring(0, n.length() - 6).replace('/', '.'), false, Prueba.class.getClassLoader());
+                MethodHandles.privateLookupIn(c, MethodHandles.lookup()).ensureInitialized(c);
+            } catch (LinkageError q) { if (!(q instanceof ExceptionInInitializerError) && !String.valueOf(q.getMessage()).startsWith("Could not initialize")) { mal++; System.out.println("MAL " + n + ": " + q); } }
+            catch (IllegalAccessException q) { }
+        }
+        System.out.println(clases + " clases revisadas");
+
+        // ---------- cuentas: los mismos casos que en la compu y en el iPhone
+        JSONArray c = new JSONArray(new String(Files.readAllBytes(new File(a[1]).toPath()), "UTF-8"));
+        for (int i = 0; i < c.length(); i++) { String t = c.getJSONArray(i).getString(0), r = c.getJSONArray(i).getString(1); igual(t, Cuentas.resuelve(Nuevo.llano(t)), r.isEmpty() ? null : "Da " + r + "."); }
+        igual("entre cero", Cuentas.resuelve("5 entre 0"), "No se puede dividir entre cero.");
+        igual("what's 15% of 340", Cuentas.resuelve(Nuevo.llano("What's 15% of 340?")), "Da 51.");
+        igual("25 times 4", o("25 times 4"), "[di:Da 100.]");
+
+        // ---------- lo de siempre sigue igual
+        for (String[] q : new String[][] {
+            {"abre YouTube y busca gatos", "[busca:gatos@youtube]"}, {"busca feliz año nuevo", "[busca:feliz año nuevo@google]"}, {"pon Bad Bunny en Spotify", "[busca:Bad Bunny@spotify]"}, {"prende la linterna", "[linterna#1,0]"}, {"pon el volumen al 40", "[paso:volume@40]"},
+            {"pon una alarma a las 7 de la mañana", "[alarma#7,0]"}, {"abre la calculadora", "[abre:calculadora]"}, {"sube el volumen", "[paso:volume@sube]"}, {"llévame a la playa", "[ruta:la playa]"}, {"abre Discord, toca Juan y escribe hola", "[abre:Discord, toca:Juan, escribe:hola]"},
+            {"open YouTube and search for cats", "[busca:cats@youtube]"}, {"turn on the flashlight", "[linterna#1,0]"}, {"hola", "[hola]"}, {"resume esta página", "null"}, {"manda un mensaje a mamá", "null"}, {"", "null"},
+            {"abre YouTube y pon el volumen al 40", "[abre:YouTube, paso:volume@40]"}, {"escribe 2 + 2", "[escribe:2 + 2]"}, {"toca 5", "[toca:5]"}, {"marca 555 123 4567", "[marca:5551234567]"},
+            // lo nuevo
+            {"¿Cuánto es 15% de 340?", "[di:Da 51.]"}, {"temporizador de 10 minutos", "[timer#600,0]"}, {"Pon un temporizador de una hora y media para la Tarea", "[timer:la Tarea#5400,0]"}, {"recuérdame sacar la Ropa en 20 minutos", "[timer:sacar la Ropa#1200,0]"},
+            {"avísame en 5 minutos", "[timer#300,0]"}, {"set a 10 minute timer", "[timer#600,0]"}, {"set a timer for 1 hour 20 minutes", "[timer#4800,0]"}, {"remind me to call grandma in 20 minutes", "[timer:call grandma#1200,0]"},
+            {"temporizador de 10 minutos y abre YouTube", "[timer#600,0, abre:YouTube]"}, {"abre YouTube y avísame en 10 minutos", "[abre:YouTube, timer#600,0]"}, {"avísame a las 5 si llueve", "null"},
+            {"lanza una moneda", "[moneda]"}, {"tira un dado", "[azar#1,6]"}, {"número al azar del 1 al 10", "[azar#1,10]"}, {"qué día es hoy", "[fecha]"}, {"¿Qué canción es?", "[rola]"}, {"Oye Skycloude, qué canción es esta", "[rola]"},
+            {"cuéntame la historia de la canción Cielito Lindo", "[rola:Cielito Lindo]"}, {"tell me the story of the song Yesterday", "[rola:Yesterday]"}, {"historia de la revolución mexicana", "null"},
+        }) igual(q[0], o(q[0]), q[1]);
+
+        // ---------- botones delicados
+        for (Object[] q : new Object[][] {
+            {"Button", "Comprar ahora", "dura"}, {"Button", "Com\u200Bprar", "dura"}, {"Button", "Al tocar aquí confirmas la compra de tu carrito por $499.00 MXN", "dura"}, {"MaterialButton", "By tapping here you agree to pay $49.99 every month until you cancel", "dura"}, {"Button", "Place your order", "dura"},
+            {"TextView", "Juan Pérez, ayer, te mando el pago de la renta y el recibo de la compra del mes", null}, {"TextView", "Eliminar todos los correos de esta carpeta y de las carpetas que hay adentro", "dura"}, {"Button", "Ver más tarde este video si quieres seguir donde te quedaste ayer", null},
+            {"Button", "Enviar", "suave"}, {"Button", "Buscar", null}, {"Button", "", "suave"}, {"ImageButton", "ＣＯＭＰＲＡＲ", "dura"},
+        }) igual("riesgo " + q[1], Nuevo.riesgo(e((String) q[0], (String) q[1])), q[2]);
+
+        // ---------- rutinas, cache de la IA y versiones firmadas
+        igual("apodo", Rutinas.apodo("activa el modo estudio") + "|" + Rutinas.apodo("study mode") + "|" + Rutinas.apodo("start my study routine") + "|" + Rutinas.apodo("tarea"), "estudio|study|study|tarea");
+        JSONObject m = new JSONObject("{\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\",\"cache_control\":{\"type\":\"ephemeral\"}}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"b\"}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\"},{\"type\":\"tool_result\"}]}]}");
+        Motor.cache(m); Motor.cache(m);
+        String t = m.toString();
+        igual("una sola marca", t.split("cache_control", -1).length - 1, 1);
+        igual("va al final", m.getJSONArray("messages").getJSONObject(2).getJSONArray("content").getJSONObject(1).has("cache_control"), true);
+        igual("traduce", Idioma.a("Temporizador de 10 min: la pizza.") + Idioma.a("Hice 2 de 3 en «X».") + Idioma.a("Da 51."), "Timer set for 10 min: la pizza.Did 2 of 3 in “X”.That's 51.");
+        System.out.println(bien + " bien, " + mal + " mal");
+        System.exit(mal > 0 ? 1 : 0);
+    }
+}

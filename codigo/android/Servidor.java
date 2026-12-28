@@ -20,7 +20,9 @@ import java.security.KeyStore;
 import java.security.Signature;
 import java.security.spec.X509EncodedKeySpec;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 import javax.crypto.Cipher;
@@ -36,7 +38,7 @@ import org.json.JSONObject;
  *  puede mandar a la app a otro lado, y la llave del admin nunca pasa por la pantalla despues de guardarla.
  *  Creado por JOSHUARAY432 (@djjshf46) */
 final class Servidor {
-    static final int CODIGO = 304;
+    static final int CODIGO = 305;
     static final String REPO = "joshuaraygozavaldez-ops/skycloude", ESPACIO = "skycloude.djjshf46";
     static String WEB = "https://joshuaraygozavaldez-ops.github.io/skycloude/", RAW = "https://raw.githubusercontent.com/" + REPO + "/main/", API = "https://api.github.com/repos/" + REPO, CUENTA = "https://abacus.jasoncameron.dev/";
     /** Con esta llave publica se comprueba que una version nueva la hizo quien hace Skycloude. */
@@ -78,6 +80,7 @@ final class Servidor {
         SharedPreferences p = Cfg.de(a);
         JSONObject r = new JSONObject();
         boolean ultimo = op.equals("ultimo");
+        try { JSONObject x = Nuevo.pide(a, op, q); if (x != null) return x; } catch (JSONException e) { return r; }
         if (op.equals("hay") || ultimo) pon(r, "hay", !llave(a).isEmpty());
         else if (op.equals("crear")) pon(r, "ok", abre(a, CREAR));
         else if (op.equals("contar")) { p.edit().putBoolean("contar", q.optBoolean("v", true)).apply(); pon(r, "ok", true); }
@@ -120,6 +123,21 @@ final class Servidor {
             return r.put("e", x.e).put("t", x.t);
         }
         if (op.equals("llave")) return guarda(c, q.optString("v").trim()) ? r.put("ok", true) : r.put("ok", false).put("t", "Este teléfono no pudo guardarla cifrada.");
+        if (op.equals("pregunta")) { // la historia de una cancion: solo a Wikipedia y a MusicBrainz
+            String u = q.optString("k");
+            if (!u.matches("https://(?:(?:es|en)\\.wikipedia\\.org/w/api\\.php|musicbrainz\\.org/ws/2/(?:recording|release/[0-9a-f-]{36}))\\?[\\w.~%+&=*-]{1,1500}")) return r.put("e", 400);
+            Res x = http("GET", u, null, null);
+            return r.put("e", x.e).put("t", x.t);
+        }
+        if (op.equals("versiones")) {
+            JSONArray l = new JSONArray();
+            for (JSONObject v : versiones()) l.put(new JSONObject().put("c", v.getInt("c")).put("v", v.getString("v")).put("es", v.optString("es")).put("en", v.optString("en")));
+            return r.put("e", 200).put("l", l);
+        }
+        if (op.equals("baja") && q.optString("de").equals("otra")) { // una que eligio la persona, por su numero
+            for (JSONObject v : versiones()) if (String.valueOf(v.getInt("c")).equals(q.optString("k"))) return r.put("ok", abre(c, WEB + "descargas/" + v.getJSONObject("archivos").getJSONArray("android").getString(0)));
+            return r.put("ok", false).put("t", "Esa versión ya no está.");
+        }
         if (op.equals("baja")) {
             boolean suelta = q.optString("de").equals("lista");
             Res x = servidor(suelta ? "lista.json" : "vivo.json", true);
@@ -130,6 +148,32 @@ final class Servidor {
             return r.put("ok", abre(c, x.base + "descargas/" + v.getJSONObject("archivos").getJSONArray("android").getString(0)));
         }
         return r;
+    }
+
+    /** Las que se pueden elegir, de la mas nueva a la mas vieja: solo las firmadas y las que ya se soltaron para todos. */
+    private static List<JSONObject> versiones() throws JSONException {
+        List<JSONObject> l = new ArrayList<JSONObject>();
+        Res x = servidor("vivo.json", true);
+        JSONObject ya = x.e == 200 ? new JSONObject(x.t).optJSONObject("version") : null;
+        if (ya == null || !firma(ya)) return l;
+        x = servidor("versiones.json", true);
+        return junta(ya, x.e == 200 ? x.t : "[]");
+    }
+
+    static List<JSONObject> junta(JSONObject ya, String historial) throws JSONException {
+        List<JSONObject> l = new ArrayList<JSONObject>();
+        l.add(ya);
+        JSONArray a;
+        try { a = new JSONArray(historial); } catch (JSONException e) { return l; }
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject v = a.optJSONObject(i);
+            int c = v == null ? 0 : v.optInt("c");
+            if (c >= ya.getInt("c") || c < 1 || !firma(v)) continue;
+            int j = l.size();
+            while (j > 0 && l.get(j - 1).getInt("c") < c) j--;
+            if (l.get(j - 1).getInt("c") != c) l.add(j, v);
+        }
+        return l;
     }
 
     /** Lo unico que el panel puede tocar de GitHub: la carpeta servidor, y preguntar por el repositorio. */
@@ -268,7 +312,7 @@ final class Servidor {
         h.setReadTimeout(30000);
         h.setUseCaches(false);
         h.setRequestMethod(m);
-        h.setRequestProperty("User-Agent", "Skycloude");
+        h.setRequestProperty("User-Agent", "Skycloude/3.5 ( " + WEB + " )"); // MusicBrainz pide decir quien pregunta
         if (k != null) {
             h.setInstanceFollowRedirects(false); // la llave no viaja a ninguna otra direccion
             h.setRequestProperty("Authorization", "Bearer " + k);

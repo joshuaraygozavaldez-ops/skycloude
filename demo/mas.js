@@ -1,9 +1,11 @@
-// Skycloude 3.4: ajustes de estilo, presentación, personalidad e IA propia.
+// Skycloude 3.5: ajustes de estilo, presentación, personalidad e IA propia.
 // Creado por JOSHUARAY432 (@djjshf46)
 { const c = JSON.parse(J.estado()).cfg; Idioma.pon(c.lengua || c.idioma || Idioma.sugiere()); } // antes que nada, el idioma
 const hayE = () => typeof E === 'undefined' ? null : E; // E vive en app.js
 // la app sale a internet por su propio camino: la pantalla pide por nombre y la respuesta llega después, por oye('red')
 const RedApp = (() => { let n = 0; const e = {}, red = (op, x = {}) => new Promise(r => { const k = ++n, t = setTimeout(() => { delete e[k]; r({ e: 0 }); }, 45000); e[k] = v => { clearTimeout(t); delete e[k]; r(v); }; const ya = J.servidor(JSON.stringify({ ...x, op, n: k })); if (ya) e[k](JSON.parse(ya)); }); red.llega = d => e[d.n]?.(d); return red; })();
+// el mismo nombre que usa el panel de la compu, para compartir las rutinas y la música
+const pide = (op, k = '', v = '') => RedApp(op, { k: String(k), v: String(v) }).then(r => r.t ? { ...r, t: tr(r.t) } : r); Object.defineProperty(window, 'pestana', { get: () => vista });
 const Mas = (() => {
   let U = { tema: 'noche', estela: 'puntos', intro: true, leidos: 0 }, crudo = null, prov = null, provGuardada = null, vistaE = null; const M = { chispas: Tema.chispas };
   const tema = k => { Tema.pon(k); document.querySelectorAll('#temas button').forEach(b => b.ariaChecked = String(b.dataset.t === Tema.cual)); };
@@ -16,7 +18,9 @@ const Mas = (() => {
   let um = 0, uq = 0; const muestras = t => { requestAnimationFrame(muestras); if (document.hidden || !hayE() || !$('cursor').classList.contains('on') || t - um < 30) return; const q = t / 1000 % 1800, dt = Math.min(.05, (t - um) / 1000), X = q * 88, y = 28 + Math.sin(q * 2.6) * 9, a = Math.atan2(Math.cos(q * 2.6) * 23.4, 88); um = t; if (q < uq) mues.forEach(m => m[2] = Extra.rastro()); uq = q; for (const [k, c, r] of mues) { c.clearRect(0, 0, 180, 68); c.save(); c.scale(1.25, 1.25); c.translate(100 - X, 0); const px = X + Math.cos(a) * 15, py = y + Math.sin(a) * 15; r.paso(c, k, px, py, a, 30, .74, dt, q, E.cfg.color); c.translate(px, py); c.rotate(a + Math.PI * .75); dibuja(c, 30, E.cfg.color, E.cfg.avion, { vivo: .5 }); c.restore(); } }; if (!QUIETO) requestAnimationFrame(muestras);
 
   // ---------- ideas para tocar
-  for (const t of ['Abre YouTube y busca música', 'Prende la linterna', 'Pon Bad Bunny en Spotify', 'Sube el volumen', 'Alarma a las 7 de la mañana', 'Llévame a la playa']) { const b = document.createElement('button'); b.textContent = tr(t); b.style.setProperty('--i', $('ideas').children.length); b.onclick = () => { son('vuela'); pulso(); M.chispas(b, 14); J.orden(tr(t)); }; $('ideas').append(b); }
+  const IDEAS = ['Abre YouTube y busca música', 'Prende la linterna', 'Pon Bad Bunny en Spotify', 'Temporizador de 10 minutos', 'Sube el volumen', 'Alarma a las 7 de la mañana', 'Llévame a la playa']; let ideasDe = null;
+  // las rutinas van primero, para correrlas con un toque
+  M.ideas = l => { const n = (l || []).map(r => r.nombre), k = JSON.stringify(n); if (k === ideasDe) return; ideasDe = k; $('ideas').replaceChildren(); const pon = (t, mia, f) => { const b = document.createElement('button'); b.textContent = t; b.classList.toggle('mia', mia); b.style.setProperty('--i', $('ideas').children.length); b.onclick = () => { son('vuela'); pulso(); M.chispas(b, 14); f(); }; $('ideas').append(b); }; for (const t of n) pon(t, true, () => pide('rutinava', t)); for (const t of IDEAS) pon(tr(t), false, () => J.orden(tr(t))); };
 
   // ---------- tu propia IA
   const IA = { claude: ['Claude', 'platform.claude.com', 'sk-ant-…'], openai: ['OpenAI', 'platform.openai.com/api-keys', 'sk-…'], gemini: ['Gemini', 'aistudio.google.com/apikey', 'AIza…'] }, deModelo = m => m.startsWith('claude') ? 'claude' : m.startsWith('gemini') ? 'gemini' : 'openai';

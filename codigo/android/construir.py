@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Arma Skycloude 3.5 para Android a partir del APK 3.4, que es la app completa de JOSHUARAY432.
+
+Uso: python3 construir.py [salida.apk] [--probar]
+Deja un APK sin firmar. Para que se instale encima de la 3.4 hay que firmarlo con la misma llave de siempre, que solo
+tiene el dueño: apksigner sign --ks TU_LLAVE.keystore salida.apk
+
+Necesita (en Ubuntu): apt install apktool apksigner zipalign smali dalvik-exchange libandroid-23-java libandroid-json-org-java default-jdk-headless
+y dex2jar 2.4 (https://github.com/pxb1988/dex2jar) en la variable DEX2JAR.
+Cada parche revisa que el código sea exactamente el que espera: si algo no cuadra, se detiene en vez de adivinar.
+"""
+import glob, os, re, shutil, subprocess, sys, zipfile
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.dirname(os.path.dirname(AQUI))
+BASE = os.path.join(RAIZ, 'descargas', 'Skycloude-3.4-Android.apk')
+T = os.environ.get('TRABAJO', os.path.join(AQUI, 'sal'))
+PROBAR = '--probar' in sys.argv
+A = [a for a in sys.argv[1:] if not a.startswith('--')]
+SALIDA = os.path.abspath(A[0] if A else os.path.join(T, 'Skycloude-3.5-Android-sin-firmar.apk'))
+SDK = '/usr/share/java/com.android.android-23.jar'
+D = os.path.join(T, 'sm/mx/vuelo/tres/')
+CODIGO, VERSION, VIEJA = 38, '3.5', '3.4'
+MIAS = 'Cuentas Estela Fotos Idioma Ingles Motor Nuevo Oreja Rola Rutinas Servidor Tiempo Tuya Tunel'.split()
+N, SO, JS = 'Lmx/vuelo/tres/Nuevo;->', 'Ljava/lang/String;', 'Lorg/json/JSONObject;'
+
+
+def corre(*a, **k):
+    r = subprocess.run(a, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **k)
+    if r.returncode:
+        sys.exit(' '.join(a[:3]) + '\n' + r.stdout[-3000:])
+    return r.stdout
+
+
+def lee(p):
+    return open(p, encoding='utf-8').read()
+
+
+def pon(p, s):
+    open(p, 'w', encoding='utf-8').write(s)
+
+
+def cambia(f, a, b, n=1):
+    s = lee(D + f)
+    assert s.count(a) == n, (f, s.count(a), a[:90])
+    pon(D + f, s.replace(a, b))
+
+
+def arriba(f, firma, codigo):
+    """Pone código al principio de un método."""
+    s = lee(D + f)
+    m = [x for x in re.finditer(r'^\.method[^\n]* ' + re.escape(firma) + '$', s, re.M)]
+    assert len(m) == 1, (f, firma, len(m))
+    j = s.index('    .prologue\n', m[0].start()) + len('    .prologue\n')
+    assert j < s.index('.end method', m[0].start())
+    pon(D + f, s[:j] + codigo + '\n' + s[j:])
+
+
+def al_salir(f, firma, codigo):
+    """Pone código justo antes del único return-object de un método. {r} es el registro que devuelve."""
+    s = lee(D + f)
+    m = [x for x in re.finditer(r'^\.method[^\n]* ' + re.escape(firma) + '$', s, re.M)]
+    assert len(m) == 1, (f, firma, len(m))
+    i, j = m[0].start(), s.index('.end method', m[0].start())
+    r = re.findall(r'    return-object (v\d+)\n', s[i:j])
+    assert len(r) == 1, (f, firma, r)
+    t = f'    return-object {r[0]}\n'
+    k = s.index(t, i)
+    pon(D + f, s[:k] + codigo.format(r=r[0]) + '\n' + s[k:])
+
+
+def parches():
+    # órdenes nuevas: se prueban antes que las de siempre, y se hacen antes que las de siempre
+    arriba('Ordenes.smali', f'una({SO})Lmx/vuelo/tres/Ordenes$Orden;', f'''    invoke-static/range {{p0 .. p0}}, {N}una({SO})Lmx/vuelo/tres/Ordenes$Orden;
+
+    move-result-object v0
+
+    if-eqz v0, :de_siempre
+
+    return-object v0
+
+    :de_siempre''')
+    arriba('Servicio.smali', f'una(Lmx/vuelo/tres/Ordenes$Orden;I){SO}', f'''    invoke-static/range {{p0 .. p2}}, {N}hace(Lmx/vuelo/tres/Servicio;Lmx/vuelo/tres/Ordenes$Orden;I){SO}
+
+    move-result-object v0
+
+    if-eqz v0, :de_siempre
+
+    return-object v0
+
+    :de_siempre''')
+    s = lee(D + 'Ordenes.smali')
+    n = s.count('bloquea|muestra|marca)\\\\b')
+    assert n >= 2, n
+    pon(D + 'Ordenes.smali', s.replace('bloquea|muestra|marca)\\\\b', 'bloquea|muestra|marca|avisame|recuerdame|calcula|lanza una|tira un)\\\\b'))
+    # las rutinas hacen cada paso por el mismo camino que una orden escrita
+    s = lee(D + 'Servicio.smali').rstrip('\n')
+    pon(D + 'Servicio.smali', s + f'''
+
+.method cumple_({SO}I){SO}
+    .registers 4
+    .annotation system Ldalvik/annotation/Throws;
+        value = {{
+            Ljava/lang/Exception;
+        }}
+    .end annotation
+
+    .prologue
+    invoke-direct {{p0, p1, p2}}, Lmx/vuelo/tres/Servicio;->cumplir({SO}I){SO}
+
+    move-result-object v0
+
+    return-object v0
+.end method
+''')
+    # botones delicados: se mira el elemento completo, y sin letras invisibles
+    s = lee(D + 'Piloto.smali')
+    s, n = re.subn(r'    iget-object (v\d+), (v\d+), Lmx/vuelo/tres/Elem;->nombre:Ljava/lang/String;\n\n    invoke-static \{\1\}, Lmx/vuelo/tres/Reglas;->riesgo\(Ljava/lang/String;\)Ljava/lang/String;',
+                   r'    invoke-static {\2}, Lmx/vuelo/tres/Nuevo;->riesgo(Lmx/vuelo/tres/Elem;)Ljava/lang/String;', s)
+    assert n == 2, n
+    pon(D + 'Piloto.smali', s)
+    arriba('Reglas.smali', f'norm({SO}){SO}', f'    invoke-static {{p0}}, {N}visible({SO}){SO}\n\n    move-result-object p0\n')
+    # tocar por nombre
+    al_salir('Piloto$Paso.smali', f'de({JS})Lmx/vuelo/tres/Piloto$Paso;', f'    invoke-static {{{{{{r}}, p0}}}}, {N}lee(Lmx/vuelo/tres/Piloto$Paso;{JS})Lmx/vuelo/tres/Piloto$Paso;\n\n    move-result-object {{r}}\n')
+    al_salir('Herramientas.smali', f'campos(ZZ){JS}', f'    invoke-static {{{{{{r}}}}}}, {N}campos({JS}){JS}\n\n    move-result-object {{r}}\n')
+    arriba('Piloto.smali', f'paso(Lmx/vuelo/tres/Piloto$Paso;I){SO}', f'''    invoke-static {{p0, p1, p2}}, {N}nombra(Lmx/vuelo/tres/Piloto;Lmx/vuelo/tres/Piloto$Paso;I){SO}
+
+    move-result-object v0
+
+    if-eqz v0, :por_numero
+
+    return-object v0
+
+    :por_numero''')
+    a, b = 'usa solo los n\\u00fameros de la \\u00faltima pantalla.', 'usa solo los n\\u00fameros de la \\u00faltima pantalla, o en con el nombre de lo que quieres tocar; en varios_pasos usa en, y wait con en para esperar a que algo aparezca.'
+    n = 0
+    for p in glob.glob(D + '*.smali'):
+        s = lee(p)
+        k = s.count(a) + s.count(a[0].upper() + a[1:])
+        if k:
+            n += k
+            pon(p, s.replace(a, b).replace(a[0].upper() + a[1:], b[0].upper() + b[1:]))
+    assert n >= 1, n
+    # la flecha con su imagen
+    arriba('Dibujo.smali', 'dibuja(Landroid/graphics/Canvas;FIZFFZ)V', '''    invoke-static {p1, p2, p5, p6, p7}, Lmx/vuelo/tres/Tuya;->pinta(Landroid/graphics/Canvas;FFFZ)Z
+
+    move-result v0
+
+    if-eqz v0, :la_de_siempre
+
+    return-void
+
+    :la_de_siempre''')
+    # ajustes nuevos y número de versión
+    cambia('Principal$Puerta.smali', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio"', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio|musica|mia"')
+    cambia('Principal.smali', f'"{VIEJA}"', f'"{VERSION}"')
+    cambia('Puente.smali', f'"{VIEJA}"', f'"{VERSION}"')
+
+
+def dex(carpeta, salida):
+    corre('smali', 'a', '-a', '26', carpeta, '-o', salida)
+
+
+def probar():
+    """Revisa el código ya armado en esta computadora: el verificador de Java en cada clase y las órdenes, cuentas y reglas."""
+    json_, aqui = '/usr/share/java/json-android.jar', os.path.join(AQUI, 'pruebas')
+    lib = os.path.join(os.environ['DEX2JAR'], 'lib')
+    asm = ':'.join(glob.glob(lib + '/asm*.jar'))
+    corre('bash', os.path.join(os.environ['DEX2JAR'], 'd2j-dex2jar.sh'), '-f', '-o', T + '/final.jar', T + '/classes.dex')
+    os.makedirs(T + '/pr', exist_ok=True)
+    corre('javac', '-nowarn', '-cp', asm, '-d', T + '/pr', aqui + '/Arregla.java')
+    corre('java', '-cp', T + '/pr:' + asm, 'Arregla', T + '/final.jar', T + '/final49.jar')
+    corre('javac', '-nowarn', '-encoding', 'UTF-8', '-cp', ':'.join([T + '/final49.jar', json_, SDK]), '-d', T + '/pr', aqui + '/Prueba.java', *glob.glob(aqui + '/moldes/**/*.java', recursive=True))
+    print(corre('java', '-Dstdout.encoding=UTF-8', '-Xverify:all', '-cp', ':'.join([T + '/pr', T + '/final49.jar', json_, SDK]), 'mx.vuelo.tres.Prueba', T + '/final49.jar', os.path.join(RAIZ, 'codigo/pruebas/cuentas.json')).split('\n111')[-1][-600:])
+
+
+def main():
+    shutil.rmtree(T, ignore_errors=True)
+    os.makedirs(T)
+    with zipfile.ZipFile(BASE) as z:
+        z.extract('classes.dex', T)
+    corre('baksmali', 'd', T + '/classes.dex', '-o', T + '/sm')
+    parches()
+    # las clases de Java se compilan contra la app ya parchada
+    for m in MIAS:
+        for p in glob.glob(D + m + '.smali') + glob.glob(D + m + '$*.smali'):
+            os.remove(p)
+    s2 = T + '/sm_base'
+    shutil.copytree(T + '/sm', s2)
+    dex(s2, T + '/base.dex')
+    corre('bash', os.path.join(os.environ['DEX2JAR'], 'd2j-dex2jar.sh'), '-f', '-o', T + '/base.jar', T + '/base.dex')
+    os.makedirs(T + '/cl')
+    corre('javac', '-nowarn', '-source', '8', '-target', '8', '-Xlint:-options', '-encoding', 'UTF-8', '-bootclasspath', SDK, '-cp', T + '/base.jar', '-d', T + '/cl', *[os.path.join(AQUI, m + '.java') for m in MIAS])
+    corre('dalvik-exchange', '--dex', '--min-sdk-version=24', '--output=' + T + '/mias.dex', T + '/cl')
+    corre('baksmali', 'd', T + '/mias.dex', '-o', T + '/mias')
+    for p in glob.glob(T + '/mias/mx/vuelo/tres/*.smali'):
+        assert not os.path.exists(D + os.path.basename(p)), p
+        shutil.copy(p, D)
+    dex(T + '/sm', T + '/classes.dex')
+    # manifiesto, nombre e interfaz
+    corre('apktool', 'd', '-s', '-f', BASE, '-o', T + '/ap')
+    M = T + '/ap/AndroidManifest.xml'
+    s = lee(M)
+    a = '    </application>'
+    assert s.count(a) == 1
+    pon(M, s.replace(a, '''        <service android:exported="true" android:label="@string/app" android:name="mx.vuelo.tres.Oreja" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService"/>
+            </intent-filter>
+            <meta-data android:name="android.service.notification.default_filter_types" android:value=""/>
+            <meta-data android:name="android.service.notification.disabled_filter_types" android:value="conversations|alerting|ongoing|silent"/>
+        </service>
+''' + a))
+    for p in glob.glob(T + '/ap/res/values*/strings.xml'):
+        s = lee(p)
+        if 'Skycloude ' + VIEJA in s:
+            pon(p, s.replace('Skycloude ' + VIEJA, 'Skycloude ' + VERSION))
+    s = lee(T + '/ap/apktool.yml')
+    s = re.sub(r"versionCode: '\d+'", f"versionCode: '{CODIGO}'", s)
+    s = re.sub(r"versionName: '[^']+'", f"versionName: '{VERSION}'", s)
+    pon(T + '/ap/apktool.yml', s)
+    shutil.copy(T + '/classes.dex', T + '/ap/classes.dex')
+    U = T + '/ap/assets/ui/'
+    for p in glob.glob(os.path.join(AQUI, 'interfaz', '*')):
+        shutil.copy(p, U)
+    pon(U + 'index.html', lee(U + 'index.html').replace('<!--demo-->', ''))
+    corre('apktool', 'b', T + '/ap', '-o', T + '/armado.apk')
+    os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
+    corre('zipalign', '-f', '-p', '4', T + '/armado.apk', SALIDA)
+    print(SALIDA, os.path.getsize(SALIDA))
+    if PROBAR:
+        probar()
+
+
+main()

@@ -6,7 +6,8 @@ const Musica = (() => {
 
   // le pregunta al programa qué suena; el nombre no sale de esta computadora hasta que se pide la historia
   const mira = async () => {
-    const r = await pide('sonando'), q = r.rola && { artista: Cancion.limpia(r.rola.artista), titulo: Cancion.limpia(r.rola.titulo), de: r.rola.de };
+    const r = await pide('sonando'); let q = null; if ($('sonper')) $('sonper').hidden = r.permiso !== false;
+    if (r.rola) { const p = Cancion.parte(r.rola.titulo); q = p.artista && !/spotify/i.test(r.rola.de) ? p : { artista: Cancion.quien0(r.rola.artista), titulo: Cancion.limpia(r.rola.titulo) }; q.de = r.rola.de; } // en YouTube el título suele traer también a quien canta
     if (!q?.titulo) { ahora = null; $('suena').hidden = true; return null; }
     if (!mismo(q, ahora)) { ahora = q; $('suena').querySelector('b').textContent = q.titulo; $('suena').querySelector('i').textContent = [q.artista, q.de].filter(Boolean).join(' · '); }
     $('suena').hidden = false; return q;

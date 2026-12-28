@@ -8,6 +8,7 @@ const Cancion = (() => {
 
   // ---------- limpiar nombres: «Artista - Canción (Official Video) [4K]» → { artista, titulo }
   const BASURA = /\s*[([][^)\]]*(?:official|oficial|video|audio|lyric|letra|visuali[sz]er|remaster|\bhd\b|\bhq\b|\b4k\b|explicit|videoclip|en vivo|live|karaoke|subtitulad|traducid|sped up|slowed)[^)\]]*[)\]]/gi, INVITA = /\s*[([](?:ft|feat|featuring|con|with)\b\.? [^)\]]*[)\]]|\s+(?:ft|feat|featuring)\b\.? .*$/gi;
+  const quien0 = a => limpia(a).replace(/\s*-\s*(?:topic|tema)$/i, '').replace(/\s*(?:vevo|official|oficial)$/i, '').trim(); // el canal de YouTube no siempre se llama igual que quien canta
   const limpia = t => { let s = (t || '').replace(BASURA, '').replace(/\s*\|.*$/, '').replace(/\s+(?:official (?:music )?video|video oficial|lyrics?|letra)\s*$/i, '').trim(); const q = s.replace(INVITA, '').trim(); if (q) s = q; return s.replace(/^["“«]+|["”»]+$/g, '').trim(); };
   const parte = t => { const m = /^(.{1,80}?)\s+[-–—]\s+(.{1,120})$/.exec((t || '').trim()); return m ? { artista: limpia(m[1]), titulo: limpia(m[2]) } : { artista: '', titulo: limpia(t) }; };
 
@@ -21,7 +22,8 @@ const Cancion = (() => {
   };
 
   // ---------- salir a preguntar
-  const pide = async u => { const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); try { const r = await fetch(u, { signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer', headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(t); } };
+  // en Android la pantalla no sale a internet: la app pregunta por ella
+  let sale = null; const pide = async u => { if (sale) { const r = await sale(u); if (r?.e !== 200) throw new Error(r?.e || 0); return JSON.parse(r.t); } const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); try { const r = await fetch(u, { signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer', headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(t); } };
   const ES_CANCION = /canci[oó]n|sencillo|composici[oó]n|corrido|balada|himno|bolero|cumbia|instrumental|\bsong\b|\bsingle\b|\btrack\b|\bcomposition\b|\banthem\b|\bballad\b/i;
   const recorta = (t, n = 900) => { const s = t.replace(/\s*\n+\s*/g, '\n').trim(); if (s.length <= n) return s; const c = s.slice(0, n), i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('.\n')); return i > n * .45 ? c.slice(0, i + 1) : c.slice(0, c.lastIndexOf(' ')) + '…'; };
   // de las páginas que encuentra Wikipedia, la primera que de verdad habla de esa canción y de ese artista
@@ -88,6 +90,6 @@ const Cancion = (() => {
     if (h.texto) { const t = el('div', 'cuento'); t.lang = h.lengua; for (const p of h.texto.split('\n')) t.append(el('p', '', p)); c.append(t); } else c.append(el('p', '', tr('Wikipedia todavía no cuenta su historia.')));
     const f = el('p', 'fuente'); if (h.enlace) f.append(tr('Historia de') + ' ', liga('Wikipedia', h.enlace), ' (', liga('CC BY-SA', 'https://creativecommons.org/licenses/by-sa/4.0/deed.' + (h.lengua || 'es')), ')'); if (h.enlaceMB) f.append(h.enlace ? '. ' : '', tr('Datos del disco de') + ' ', liga('MusicBrainz', h.enlaceMB)); if (f.childNodes.length) c.append(f); return c;
   };
-  return { plano, limpia, parte, deOrden, elige, mejor, historia, fecha, pais, tarjeta, recorta };
+  return { plano, limpia, parte, quien0, deOrden, elige, mejor, historia, fecha, pais, tarjeta, recorta, usa: f => { sale = f; } };
 })();
 if (typeof module !== 'undefined') module.exports = { Cancion };

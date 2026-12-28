@@ -13,7 +13,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Skycloude 3.4, creado por JOSHUARAY432 (@djjshf46): deja pensar a OpenAI y Gemini ademas de Claude, y guarda la personalizacion.
+/** Skycloude 3.5, creado por JOSHUARAY432 (@djjshf46): deja pensar a OpenAI y Gemini ademas de Claude, y guarda la personalizacion.
  *  Traduce los mensajes que arma Cerebro (formato de Claude) al formato de cada IA, y de regreso. */
 final class Motor {
     static final String CLAVE = "sk-ant-[\\w-]{20,}|sk-(?!ant-)[\\w-]{20,}|(AIza|AQ\\.)[\\w.-]{20,}";
@@ -67,8 +67,26 @@ final class Motor {
         e.apply();
     }
 
+    /** Marca el final de la conversacion para que Claude guarde lo que ya se mando: en cada paso solo se paga completo lo nuevo.
+     *  Los mensajes son los mismos objetos de un paso a otro, asi que primero se quitan las marcas de antes. */
+    static void cache(JSONObject a) throws JSONException {
+        JSONArray ms = a.optJSONArray("messages");
+        JSONObject ult = null;
+        for (int i = 0; ms != null && i < ms.length(); i++) {
+            JSONArray c = ms.getJSONObject(i).optJSONArray("content");
+            for (int j = 0; c != null && j < c.length(); j++) {
+                JSONObject b = c.optJSONObject(j);
+                if (b == null) continue;
+                b.remove("cache_control");
+                if (i == ms.length() - 1) ult = b;
+            }
+        }
+        if (ult != null) ult.put("cache_control", new JSONObject().put("type", "ephemeral"));
+    }
+
     static JSONObject extra(Context c, JSONObject o) {
         try {
+            Nuevo.estado(c, o);
             SharedPreferences p = Cfg.de(c);
             o.getJSONObject("cfg").put("prov", p.getString("prov", "claude")).put("estilo", p.getString("estilo", "")).put("ui", p.getString("ui", "")).put("idioma", p.getString("idioma", "")).put("lengua", Idioma.en(c) ? "en" : "es").put("quieto", Estela.sinAnimaciones(c));
             o.put("falla", Idioma.t(c, o.optString("falla")));
@@ -99,6 +117,7 @@ final class Motor {
         String v = prov(clave);
         if (v.equals("claude")) {
             if (!cuadra(v, a.optString("model"))) a.put("model", base(v));
+            cache(a);
             return null;
         }
         boolean oa = v.equals("openai");

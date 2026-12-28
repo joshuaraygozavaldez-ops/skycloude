@@ -20,6 +20,7 @@ final class Idioma {
     /** Mientras nadie elija, se usa el idioma del telefono. */
     static boolean en(Context c) {
         String v = c == null ? "" : Cfg.de(c).getString("idioma", "");
+        Tuya.mira(c); // por aqui pasan todas las ventanas de la app antes de dibujar
         ingles = v.isEmpty() ? Locale.getDefault().getLanguage().equals("en") : v.equals("en");
         return ingles;
     }
@@ -122,6 +123,10 @@ final class Idioma {
             // boton flotante, mosaico y herramientas
             "Activar Skycloude", "Start Skycloude", "Pausar Skycloude", "Pause Skycloude", "Frenar", "Stop", "Skycloude en el aire", "Skycloude flying",
             "Ver pantalla", "See the screen", "Ver captura", "Take a screenshot", "Navegar", "Navigate", "Tocar", "Tap", "Varios pasos", "Several steps", "Mejor jugada de ajedrez", "Best chess move",
+            // rutinas, cuentas, musica y tu flecha
+            "Rutina", "Routine", "Rutina guardada.", "Routine saved.", "Rutina borrada.", "Routine deleted.", "Esa rutina ya no está.", "That routine is gone.", "Ponle un nombre a la rutina.", "Give the routine a name.", "Escribe por lo menos una orden.", "Write at least one command.", "Ya tienes una rutina con ese nombre.", "You already have a routine with that name.", "No pude guardar tus rutinas en este teléfono.", "I couldn't save your routines on this phone.",
+            "Eso lo tiene que pensar una IA. Guarda tu clave en Ajustes, o pídeselo a Claude.", "That one needs an AI. Save your key in Settings, or ask Claude.", "Cayó cara.", "Heads.", "Cayó cruz.", "Tails.", "No se puede dividir entre cero.", "You can't divide by zero.", "Un número negativo no tiene raíz cuadrada real.", "A negative number has no real square root.", "Ese resultado no lo puedo escribir.", "I can't write that result.",
+            "¡Lista! Ya vuela con tu imagen.", "Done! It now flies with your picture.", "Esa imagen no la pude leer.", "I couldn't read that picture.", "Tu flecha volvió a ser la de siempre.", "Your arrow is back to normal.", "Primero activa el permiso, en Volar.", "First turn on the permission, in Fly.",
             // app
             "No pude abrir eso en este teléfono.", "I couldn't open that on this phone.", "No tienes Termux instalado.", "You don't have Termux installed.",
             "Clave borrada.", "Key deleted.", "Eso no parece una clave de API de Claude, OpenAI o Gemini.", "That doesn't look like a Claude, OpenAI or Gemini API key.",
@@ -156,7 +161,8 @@ final class Idioma {
             p("Abriendo (.+)\\.", "Opening $1."), p("Buscando (.+) en (.+)\\.", "Searching for $1 on @2."), p("Toqué «(.*)»\\.", "Tapped “$1”."),
             p("No pude abrir el puente: (.*)", "I couldn't open the bridge: $1"), p("No pude abrir (.+)\\.", "I couldn't open @1."),
             p("No veo «(.*)» en la pantalla\\.", "I don't see “$1” on the screen."), p("No encontré «(.*)» en tu teléfono\\.", "I couldn't find “$1” on your phone."),
-            p("Alarma a las (.+)\\.", "Alarm set for $1."), p("Temporizador de (.+)\\.", "Timer set for $1."), p("Son las (.+)\\.", "It's $1."), p("Te queda (.+) % de batería\\.", "You have $1% battery left."),
+            p("Alarma a las (.+)\\.", "Alarm set for $1."), p("Temporizador de ([^:]+): (.+)\\.", "Timer set for $1: $2."), p("Temporizador de (.+)\\.", "Timer set for $1."), p("Da (.+)\\.", "That's $1."), p("Salió el (\\d+)\\.", "It landed on $1."), p("Rutina «(.+)» lista\\.", "Routine “$1” done."), p("Hice (\\d+) de (\\d+) en «(.+)»\\.", "Did $1 of $2 in “$3”."), p("Rutina (.+)", "Routine $1"),
+            p("Un paso puede tener hasta (\\d+) letras\\.", "A command can have up to $1 characters."), p("Una rutina puede tener hasta (\\d+) órdenes\\.", "A routine can have up to $1 commands."), p("Puedes tener hasta (\\d+) rutinas\\.", "You can have up to $1 routines."), p("Son las (.+)\\.", "It's $1."), p("Te queda (.+) % de batería\\.", "You have $1% battery left."),
             p("No pude hablar con (.+)\\. Revisa tu internet\\.", "I couldn't reach $1. Check your internet."), p("La clave de (.+) no es válida\\.", "The $1 key isn't valid."),
             p("Se acabó tu saldo de (.+)\\.", "Your $1 balance ran out."), p("Llegaste al límite de (.+) por ahora\\.", "You hit the $1 limit for now."),
             p("Tu cuenta de (.+) no tiene el modelo (.+)\\. Elige otro en Ajustes\\.", "Your $1 account doesn't have the model $2. Choose another one in Settings."),

@@ -1,0 +1,54 @@
+# Arma la app de Android a partir del código, la revisa y la prueba en un teléfono virtual.
+# La firma con una llave de un solo uso: ese APK solo sirve para probar aquí, no se publica.
+name: Android
+on:
+  push:
+    paths: ["codigo/android/**", "codigo/pruebas/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  canciones:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Canciones de verdad
+        run: node codigo/pruebas/en-vivo.js
+  telefono:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Herramientas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends apktool apksigner zipalign smali dalvik-exchange libandroid-23-java libandroid-json-org-java python3-pil
+          curl -sSL -o d2j.zip https://github.com/pxb1988/dex2jar/releases/download/v2.4/dex-tools-v2.4.zip
+          unzip -q d2j.zip -d "$RUNNER_TEMP/d2j"
+          chmod +x "$RUNNER_TEMP"/d2j/*/*.sh
+          echo "DEX2JAR=$(ls -d "$RUNNER_TEMP"/d2j/*)" >> "$GITHUB_ENV"
+      - name: Armar y revisar
+        run: TRABAJO="$RUNNER_TEMP/sal" python3 codigo/android/construir.py "$RUNNER_TEMP/app.apk" --probar
+      - name: Firmar con una llave de un solo uso
+        run: |
+          cd "$RUNNER_TEMP"
+          keytool -genkeypair -keystore p.jks -storepass prueba1 -keypass prueba1 -alias p -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Prueba"
+          apksigner sign --ks p.jks --ks-pass pass:prueba1 app.apk
+      - name: Permitir el acelerador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Teléfono virtual
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: /usr/bin/python3 codigo/android/pruebas/emulador.py "$RUNNER_TEMP/app.apk"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pantallas
+          path: "*.png"

@@ -1,3 +1,5 @@
 codigo/pc/sal/
 codigo/pc/testdata/
+codigo/android/sal/
+__pycache__/
 .DS_Store
