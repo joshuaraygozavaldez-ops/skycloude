@@ -33,6 +33,7 @@ public class Lee extends Instrumentation {
         if (n == null || hondo > 60) return;
         CharSequence t = n.getText(), d = n.getContentDescription();
         String q = t != null && t.toString().trim().length() > 0 ? t.toString() : d == null ? "" : d.toString();
+        if (n.isEditable()) q = "CAMPO " + q;
         Rect b = new Rect();
         n.getBoundsInScreen(b);
         if (q.trim().length() > 0 && n.isVisibleToUser()) s.append(b.left).append(' ').append(b.top).append(' ').append(b.right).append(' ').append(b.bottom).append(' ').append(q.replace('\n', ' ').trim()).append('\n');

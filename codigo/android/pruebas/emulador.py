@@ -12,8 +12,11 @@ mal = 0
 
 
 def adb(*a, t=90):
-    r = subprocess.run(['adb', *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=t)
-    return r.stdout.decode('utf-8', 'replace')
+    try:
+        return subprocess.run(['adb', *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=t).stdout.decode('utf-8', 'replace')
+    except subprocess.TimeoutExpired:
+        print('no contestó a tiempo:', a, flush=True)
+        return ''
 
 
 def sh(c, t=90):
@@ -67,10 +70,11 @@ def ve(patron, veces=6):
 def orden(t):
     """Escribe una orden en la app y la manda."""
     l = pantalla()
-    campo = [b for q, b in l if q.startswith(('Dime', 'Dime:'))]
+    campo = [b for q, b in l if q.startswith('CAMPO')]
     if not campo:
+        print('sin campo para escribir', [t for t, _ in l][:12], flush=True)
         return False
-    b = campo[-1]
+    b = campo[0]
     sh(f'input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}')
     time.sleep(1)
     sh("input text '" + t.replace(' ', '%s') + "'")
