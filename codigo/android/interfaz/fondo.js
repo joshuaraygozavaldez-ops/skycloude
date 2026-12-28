@@ -1,4 +1,4 @@
-// Skycloude 3.3: temas, estelas, chispas y todo lo nuevo del cielo. Lo comparten el teléfono, la compu y la página.
+// Skycloude 3.4: temas, estelas, chispas y todo lo nuevo del cielo. Lo comparten el teléfono, la compu y la página.
 // Creado por JOSHUARAY432 (@djjshf46)
 const QUIETO = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rgba = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;

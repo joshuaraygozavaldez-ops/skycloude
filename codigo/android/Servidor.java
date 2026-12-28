@@ -36,7 +36,7 @@ import org.json.JSONObject;
  *  puede mandar a la app a otro lado, y la llave del admin nunca pasa por la pantalla despues de guardarla.
  *  Creado por JOSHUARAY432 (@djjshf46) */
 final class Servidor {
-    static final int CODIGO = 303;
+    static final int CODIGO = 304;
     static final String REPO = "joshuaraygozavaldez-ops/skycloude", ESPACIO = "skycloude.djjshf46";
     static String WEB = "https://joshuaraygozavaldez-ops.github.io/skycloude/", RAW = "https://raw.githubusercontent.com/" + REPO + "/main/", API = "https://api.github.com/repos/" + REPO, CUENTA = "https://abacus.jasoncameron.dev/";
     /** Con esta llave publica se comprueba que una version nueva la hizo quien hace Skycloude. */

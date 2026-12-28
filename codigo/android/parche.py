@@ -51,7 +51,7 @@ s=re.sub(r'const/4 v\d+, 0x4\n\n    const-string v\d+, "color"',f,s); assert n==
 for c in('COLOR','SOMBRA','BRILLO'):
     t=f'    sput-object v0, Lmx/vuelo/tres/Dibujo;->{c}:[I'
     ed('Dibujo.smali',t,f'    sget-object v0, {M}{c}:[I\n\n'+t)
-ed('Principal.smali','const-string v7, "3.0"','const-string v7, "3.3"')
+ed('Principal.smali','const-string v7, "3.0"','const-string v7, "3.4"')
 ed('Principal.smali','    :goto_20d\n    return-object v5',f'    :goto_20d\n    invoke-static {{p0, v5}}, {M}extra(Landroid/content/Context;Lorg/json/JSONObject;)Lorg/json/JSONObject;\n\n    move-result-object v5\n\n    return-object v5')
 # el boton de TikTok usa la misma puerta que el de los conectores
 ed(P,'''    const-string v0, "conectores"
@@ -92,7 +92,7 @@ s=s[:j]+f'''    invoke-static {{p0}}, {M}propia({SO})Z
     :no_propia
 '''+s[j:]
 open(p,'w',encoding='utf8').write(s)
-ed('Puente.smali','"3.0"','"3.3"')
+ed('Puente.smali','"3.0"','"3.4"')
 # ---------- idioma: cada mensaje se traduce justo antes de mostrarse
 I='Lmx/vuelo/tres/Idioma;->'; CTX='Landroid/content/Context;'
 def arriba(f,metodo,codigo):

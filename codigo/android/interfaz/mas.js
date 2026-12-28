@@ -1,4 +1,4 @@
-// Skycloude 3.3: ajustes de estilo, presentación, personalidad e IA propia.
+// Skycloude 3.4: ajustes de estilo, presentación, personalidad e IA propia.
 // Creado por JOSHUARAY432 (@djjshf46)
 { const c = JSON.parse(J.estado()).cfg; Idioma.pon(c.lengua || c.idioma || Idioma.sugiere()); } // antes que nada, el idioma
 const hayE = () => typeof E === 'undefined' ? null : E; // E vive en app.js

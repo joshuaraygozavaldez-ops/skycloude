@@ -13,7 +13,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Skycloude 3.3, creado por JOSHUARAY432 (@djjshf46): deja pensar a OpenAI y Gemini ademas de Claude, y guarda la personalizacion.
+/** Skycloude 3.4, creado por JOSHUARAY432 (@djjshf46): deja pensar a OpenAI y Gemini ademas de Claude, y guarda la personalizacion.
  *  Traduce los mensajes que arma Cerebro (formato de Claude) al formato de cada IA, y de regreso. */
 final class Motor {
     static final String CLAVE = "sk-ant-[\\w-]{20,}|sk-(?!ant-)[\\w-]{20,}|(AIza|AQ\\.)[\\w.-]{20,}";
@@ -48,6 +48,11 @@ final class Motor {
 
     /** Paginas de afuera que abren los botones de la app. */
     static String enlace(String d) {
+        if ("agregar".equals(d)) { // el formulario de Claude con el nombre y la direccion ya puestos; tu das el ultimo toque
+            Servicio y = Servicio.yo;
+            String a = y == null || y.tunel == null ? "" : y.tunel.direccion();
+            return "https://claude.ai/customize/connectors" + (a.isEmpty() ? "" : "?modal=add-custom-connector&connectorName=Skycloude&connectorUrl=" + android.net.Uri.encode(a));
+        }
         return "conectores".equals(d) ? "https://claude.ai/customize/connectors" : "tiktok".equals(d) ? "https://www.tiktok.com/@djjshf46" : null;
     }
 
