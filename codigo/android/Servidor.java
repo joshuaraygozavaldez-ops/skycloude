@@ -129,6 +129,13 @@ final class Servidor {
             Res x = http("GET", u, null, null);
             return r.put("e", x.e).put("t", x.t);
         }
+        if (op.equals("portada")) { // la imagen del disco, de Cover Art Archive
+            String k = q.optString("k");
+            if (!k.matches("[0-9a-f-]{36}")) return r.put("e", 400);
+            Res x = http("GET", "https://coverartarchive.org/release/" + k + "/front-500", null, null);
+            boolean b = x.e == 200 && x.tipo.matches("image/(?:jpeg|png|webp)") && x.crudo.length < TOPE;
+            return r.put("e", x.e).put("dato", b ? "data:" + x.tipo + ";base64," + Base64.encodeToString(x.crudo, Base64.NO_WRAP) : "");
+        }
         if (op.equals("versiones")) {
             JSONArray l = new JSONArray();
             for (JSONObject v : versiones()) l.put(new JSONObject().put("c", v.getInt("c")).put("v", v.getString("v")).put("es", v.optString("es")).put("en", v.optString("en")));
@@ -277,7 +284,7 @@ final class Servidor {
     }
 
     // ---------- internet
-    static final class Res { int e; String t = "", base = ""; long fecha; }
+    static final class Res { int e; String t = "", base = "", tipo = ""; byte[] crudo = {}; long fecha; }
 
     /** Primero la pagina y, si no contesta, directo del repositorio. */
     private static Res servidor(String n, boolean fresco) {
@@ -334,7 +341,9 @@ final class Servidor {
             ByteArrayOutputStream o = new ByteArrayOutputStream();
             byte[] b = new byte[8192];
             for (int n; (n = s.read(b)) > 0 && o.size() < TOPE; ) o.write(b, 0, n);
-            r.t = o.toString("UTF-8");
+            String q = h.getContentType();
+            r.tipo = q == null ? "" : q.split(";")[0].trim();
+            if (r.tipo.startsWith("image/")) r.crudo = o.toByteArray(); else r.t = o.toString("UTF-8");
         }
         return r;
     }

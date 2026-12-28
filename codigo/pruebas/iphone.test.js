@@ -28,6 +28,6 @@ test('el inglés se entiende', () => {
 
 test('las copias compartidas son iguales', () => {
   const raiz = path.join(__dirname, '../..'), lee = f => fs.readFileSync(path.join(raiz, f), 'utf8');
-  for (const f of ['idioma.js', 'comun.js', 'fondo.js', 'cielo.js', 'admin.js', 'vivo.css', 'flecha.js', 'cancion.js', 'vivo.js', 'rutinas.js', 'musica.js', 'estilo.css', 'mas.css']) assert.ok((/^(?:estilo|mas)\.css$/.test(f) || lee('web/' + f) === lee('codigo/pc/panel/' + f)) && lee('web/' + f) === lee('codigo/android/interfaz/' + f), f);
+  for (const f of ['idioma.js', 'comun.js', 'fondo.js', 'cielo.js', 'admin.js', 'vivo.css', 'flecha.js', 'cancion.js', 'escena.js', 'vivo.js', 'rutinas.js', 'musica.js', 'estilo.css', 'mas.css']) assert.ok((/^(?:estilo|mas)\.css$/.test(f) || lee('web/' + f) === lee('codigo/pc/panel/' + f)) && lee('web/' + f) === lee('codigo/android/interfaz/' + f), f);
   for (const f of ['app.js', 'mas.js', 'telefono.css']) assert.ok(lee('demo/' + f) === lee('codigo/android/interfaz/' + f), 'demo/' + f);
 });

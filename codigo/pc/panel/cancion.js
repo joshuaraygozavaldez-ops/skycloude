@@ -56,8 +56,9 @@ const Cancion = (() => {
     const r = hay.find(q => plano(q['artist-credit']?.[0]?.name || '') === gana); return r ? { titulo: r.title, artista: quien(r), principal: r['artist-credit']?.[0]?.name, fecha: r['first-release-date'] || '', enlaceMB: 'https://musicbrainz.org/recording/' + r.id } : null;
   };
   const disco = async (c, pista) => {
-    const busca = async x => mejor((await mb('recording', { query: `recording:${comillas(x.titulo)}` + (x.artista ? ` AND artist:${comillas(x.artista)}` : ' AND status:official'), limit: x.artista ? '25' : '100' })).recordings, x, pista);
-    let m = await busca(c); const p = !m && !c.artista && /^(.+) (?:de|by|del) (.+?)$/i.exec(c.titulo); if (p) m = await busca({ titulo: p[1], artista: p[2] });
+    const busca = async x => mejor((await mb('recording', { query: `recording:${comillas(x.titulo)}` + (x.artista ? ` AND artist:${comillas(x.artista)}` : ' AND status:official'), limit: '100' })).recordings, x, pista);
+    let m = await busca(c); if (m && !c.artista) try { m = await busca({ titulo: m.titulo, artista: m.principal }) || m; } catch { } // ya se sabe de quién es: ahora, su primer disco
+    const p = !m && !c.artista && /^(.+) (?:de|by|del) (.+?)$/i.exec(c.titulo); if (p) m = await busca({ titulo: p[1], artista: p[2] });
     if (m?.id) try { const d = await mb('release/' + m.id, { inc: 'labels' }); m.disquera = [...new Set((d['label-info'] || []).map(x => x.label?.name).filter(x => x && x !== '[no label]'))].join(', '); } catch { }
     return m;
   };
@@ -83,15 +84,18 @@ const Cancion = (() => {
   const fecha = (f, z) => { const [y, m, d] = (f || '').split('-').map(Number); if (!y) return ''; const o = { year: 'numeric' }; if (m) o.month = 'long'; if (m && d) o.day = 'numeric'; return new Intl.DateTimeFormat(z, o).format(new Date(y, (m || 1) - 1, d || 1)); };
   const pais = (p, z) => { if (p === 'XW') return tr('Todo el mundo'); if (p === 'XE') return tr('Europa'); if (!/^[A-Z]{2}$/.test(p || '')) return ''; try { const n = new Intl.DisplayNames([z], { type: 'region' }).of(p); return n === p ? '' : n; } catch { return ''; } };
   const TIPO = { Single: 'Sencillo', Album: 'Álbum', EP: 'EP' };
-  const tarjeta = h => {
+  // o: { arte: promesa con la portada, grande: lo que hace el botón «Ver en grande» }
+  const tarjeta = (h, o = {}) => {
     const z = Idioma.zona, el = (n, c, t) => { const e = document.createElement(n); if (c) e.className = c; if (t) e.textContent = t; return e; }, liga = (t, u) => { const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
     const c = el('article', 'caja rola'), dl = el('dl'), dato = (t, v) => { if (v) { const d = el('div'); d.append(el('dt', '', tr(t)), el('dd', '', v)); dl.append(d); } };
-    c.append(el('h3', '', h.titulo)); if (h.artista) c.append(el('p', 'de', h.artista));
+    const enc = el('div', 'encabezado'), nom = el('div'); nom.append(el('h3', '', h.titulo)); if (h.artista) nom.append(el('p', 'de', h.artista)); if (o.arte) o.arte.then(u => { if (!u) return; const g = new Image(); g.className = 'mini'; g.alt = ''; g.referrerPolicy = 'no-referrer'; g.onload = () => enc.prepend(g); g.src = u; }).catch(() => { }); enc.append(nom); c.append(enc); if (o.grande) { const b = el('button', 'b1 verla', tr('Ver en grande')); b.type = 'button'; b.onclick = o.grande; c.append(b); }
     dato('Salió', fecha(h.fecha, z)); dato(TIPO[h.tipo] || 'Disco', h.disco); dato('Dónde se publicó', pais(h.pais, z)); dato('Disquera', h.disquera); if (dl.children.length) c.append(dl);
     if (h.texto && h.duda) c.append(el('p', 'duda', tr('Wikipedia habla de una canción con este nombre. Puede ser otra versión.')));
     if (h.texto) { const t = el('div', 'cuento'); t.lang = h.lengua; for (const p of h.texto.split('\n')) t.append(el('p', '', p)); c.append(t); } else c.append(el('p', '', tr('Wikipedia todavía no cuenta su historia.')));
-    const f = el('p', 'fuente'); if (h.enlace) f.append(tr('Historia de') + ' ', liga('Wikipedia', h.enlace), ' (', liga('CC BY-SA', 'https://creativecommons.org/licenses/by-sa/4.0/deed.' + (h.lengua || 'es')), ')'); if (h.enlaceMB) f.append(h.enlace ? '. ' : '', tr('Datos del disco de') + ' ', liga('MusicBrainz', h.enlaceMB)); if (f.childNodes.length) c.append(f); return c;
+    const f = el('p', 'fuente'); if (h.enlace) f.append(tr('Historia de') + ' ', liga('Wikipedia', h.enlace), ' (', liga('CC BY-SA', 'https://creativecommons.org/licenses/by-sa/4.0/deed.' + (h.lengua || 'es')), ')'); if (h.enlaceMB) f.append(h.enlace ? '. ' : '', tr('Datos del disco de') + ' ', liga('MusicBrainz', h.enlaceMB)); if (h.id) f.append(' · ', liga(tr('Portada'), 'https://coverartarchive.org/release/' + h.id)); if (f.childNodes.length) c.append(f); return c;
   };
-  return { plano, limpia, parte, quien0, deOrden, elige, mejor, historia, fecha, pais, tarjeta, recorta, usa: f => { sale = f; } };
+  // las portadas las guarda Cover Art Archive, por el número del disco en MusicBrainz
+  const portada = h => /^[0-9a-f-]{36}$/.test(h?.id || '') ? `https://coverartarchive.org/release/${h.id}/front-500` : null;
+  return { portada, plano, limpia, parte, quien0, deOrden, elige, mejor, historia, fecha, pais, tarjeta, recorta, usa: f => { sale = f; } };
 })();
 if (typeof module !== 'undefined') module.exports = { Cancion };

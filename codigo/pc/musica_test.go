@@ -2,7 +2,10 @@
 
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestRola(t *testing.T) {
 	for _, c := range []struct{ app, titulo, artista, cancion, de string }{
@@ -23,5 +26,21 @@ func TestRola(t *testing.T) {
 	r, ok := rolaEn([]ventana{{"chrome", "A - B - YouTube - Google Chrome"}, {"spotify", "C - D"}})
 	if !ok || r.Titulo != "D" {
 		t.Errorf("primero Spotify: %+v", r)
+	}
+}
+
+func TestLetras(t *testing.T) {
+	limpiaSim(t)
+	if leerLetra("a|b") != "" {
+		t.Error("todavía no hay")
+	}
+	if err := ponLetra("a|b", " línea uno\nlínea dos \n"); err != nil || leerLetra("a|b") != "línea uno\nlínea dos" {
+		t.Errorf("%v %q", err, leerLetra("a|b"))
+	}
+	if ponLetra("", "x") == nil || ponLetra("a|b", strings.Repeat("x", 20000)) == nil {
+		t.Error("aceptó algo que no debía")
+	}
+	if ponLetra("a|b", "") != nil || leerLetra("a|b") != "" {
+		t.Error("no se borró")
 	}
 }

@@ -17,6 +17,10 @@ jobs:
   telefono:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        android: [30, 33]
     steps:
       - uses: actions/checkout@v4
       - name: Herramientas
@@ -34,6 +38,8 @@ jobs:
           cd "$RUNNER_TEMP"
           keytool -genkeypair -keystore p.jks -storepass prueba1 -keypass prueba1 -alias p -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Prueba"
           apksigner sign --ks p.jks --ks-pass pass:prueba1 app.apk
+          python3 "$GITHUB_WORKSPACE/codigo/android/pruebas/sonadora/armar.py" "$RUNNER_TEMP/son.apk"
+          apksigner sign --ks p.jks --ks-pass pass:prueba1 son.apk
       - name: Permitir el acelerador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -41,14 +47,17 @@ jobs:
       - name: Teléfono virtual
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: ${{ matrix.android }}
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          profile: pixel_4
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
           disable-animations: false
-          script: /usr/bin/python3 codigo/android/pruebas/emulador.py "$RUNNER_TEMP/app.apk"
+          script: /usr/bin/python3 codigo/android/pruebas/emulador.py "$RUNNER_TEMP/app.apk" "$RUNNER_TEMP/son.apk"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pantallas
+          name: pantallas-${{ matrix.android }}
           path: "*.png"

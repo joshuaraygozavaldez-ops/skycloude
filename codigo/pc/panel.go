@@ -12,6 +12,7 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -381,6 +382,22 @@ func (p *panel) api(w http.ResponseWriter, q *http.Request) {
 		}
 		json.NewEncoder(w).Encode(o)
 		return
+	case "media":
+		if m.K == "play" || m.K == "next" || m.K == "prev" {
+			multimedia(m.K)
+		}
+	case "buscaweb":
+		if t := corta(m.V, 200); t != "" {
+			abrir("https://www.google.com/search?q=" + url.QueryEscape(t))
+		}
+	case "letra":
+		json.NewEncoder(w).Encode(obj{"ok": true, "dato": leerLetra(m.K)})
+		return
+	case "ponletra":
+		if err := ponLetra(m.K, m.V); err != nil {
+			res(false, err.Error())
+			return
+		}
 	case "flecha":
 		if m.V == "" {
 			quitarFlecha()
@@ -524,7 +541,7 @@ func correrPanel(abre bool) error {
 			})(w, q)
 			return
 		}
-		h.Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' https://es.wikipedia.org https://en.wikipedia.org https://musicbrainz.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://joshuaraygozavaldez-ops.github.io https://raw.githubusercontent.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+		h.Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' https://es.wikipedia.org https://en.wikipedia.org https://musicbrainz.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://joshuaraygozavaldez-ops.github.io https://raw.githubusercontent.com https://coverartarchive.org https://archive.org https://*.archive.org; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("Cache-Control", "no-store")

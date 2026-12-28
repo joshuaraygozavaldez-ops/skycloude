@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Prueba Skycloude en un teléfono Android virtual, como lo usaría una persona: abre la app, escribe órdenes y lee lo que contesta.
 
-Uso: python3 emulador.py app-firmada.apk   (con un emulador encendido, de imagen sin Play Store para poder usar «adb root»)
+Uso: python3 emulador.py app-firmada.apk sonadora.apk   (con un emulador encendido, de imagen sin Play Store para poder usar «adb root»)
 Antes de abrirla por primera vez apaga el contador público: una prueba no es una persona.
 """
-import re, subprocess, sys, time, html
+import base64, html, io, re, subprocess, sys, threading, time
 
-APK, P = sys.argv[1], 'mx.skycloude'
+APK, SONADORA, P = sys.argv[1], sys.argv[2], 'mx.skycloude'
 S = P + '/mx.vuelo.tres.Servicio'
 mal = 0
 
@@ -74,13 +74,27 @@ def orden(t):
     return True
 
 
-def morado(nombre):
-    """Cuenta los puntos magenta puro de la pantalla: solo los tiene la flecha de prueba."""
+def foto(nombre, mira=True):
+    """Guarda la pantalla y deja una copia chiquita en la bitácora, para poder ver qué pasó."""
     from PIL import Image
     with open(nombre, 'wb') as f:
         f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], stdout=subprocess.PIPE, timeout=60).stdout)
     im = Image.open(nombre).convert('RGB')
-    return sum(c for c, (r, g, b) in im.getcolors(1 << 24) if r > 225 and b > 225 and g < 60)
+    if mira:
+        b = io.BytesIO()
+        im.resize((im.width // 4, im.height // 4)).save(b, 'JPEG', quality=60)
+        print('FOTO ' + nombre + ' ' + base64.b64encode(b.getvalue()).decode(), flush=True)
+    return im
+
+
+def puntos(im, r, g, b, k=60):
+    """Cuántos puntos de la pantalla son de ese color."""
+    return sum(c for c, q in im.getcolors(1 << 24) if all(abs(x - y) < k for x, y in zip(q, (r, g, b))))
+
+
+def morado(nombre):
+    """Cuenta los puntos magenta puro de la pantalla: solo los tiene la flecha de prueba."""
+    return puntos(foto(nombre), 255, 0, 255, 32)
 
 
 def main():
@@ -113,15 +127,30 @@ def main():
             break
     di('kycloude' in x, 'arranca el permiso de accesibilidad', x.strip()[:200])
     time.sleep(4)
-    n = morado('inicio.png')
-    di(n > 150, 'la flecha con imagen vuela sobre el teléfono', f'{n} puntos')
-
-    sh(f'am start -W -n {P}/mx.vuelo.tres.Principal')
+    foto('inicio.png')
+    x = sh(f'am start -W -n {P}/mx.vuelo.tres.Principal')
+    di('Status: ok' in x, 'arranca la pantalla', x.strip()[-300:] or 'sin respuesta')
     time.sleep(9)
     ok, l = ve(r'(?m)^(?:En tierra|En el aire)$')
     di(ok, 'abre la app', ' · '.join(t for t, _ in l)[:500])
     n = morado('app.png')
     di(n > 300, 'la flecha con imagen vuela en el cielo de la app', f'{n} puntos')
+
+    # la flecha solo sale del botón mientras hace algo: se le pide abrir una app y se mira en el camino
+    fotos = []
+    h = threading.Thread(target=orden, args=('abre ajustes',))
+    h.start()
+    while h.is_alive() or len(fotos) < 5 or time.time() < fin:
+        if len(fotos) < 5:
+            fin = time.time() + 5
+        fotos.append(puntos(foto('vuelo.png', False), 255, 0, 255, 32))
+    h.join()
+    foto('vuelo.png')
+    x = sh('dumpsys activity activities | grep -m1 -i resumed')
+    di('ettings' in x, 'abre Ajustes', x.strip()[:200])
+    di(max(fotos) > 150 and fotos.count(0) < len(fotos), 'la flecha con imagen vuela sobre el teléfono', fotos)
+    sh(f'am start -W -n {P}/mx.vuelo.tres.Principal')
+    time.sleep(3)
 
     orden('cuanto es 15% de 340')
     ok, l = ve(r'Da 51\.')
@@ -145,7 +174,38 @@ def main():
     ok, l = ve(r'Queen', 14)
     t = '\n'.join(q for q, _ in l)
     di(ok and 'Dónde se publicó' in t, 'cuenta la historia de una canción de verdad', t[t.find('Bohemian'):][:700])
-    morado('musica.png')
+    foto('musica.png')
+    sh('input keyevent 4')
+    time.sleep(1.5)
+    ok, l = ve(r'Ver en grande')
+    di(ok, 'con Atrás se cierra la pantalla grande', ' · '.join(t for t, _ in l)[:300])
+
+    # lo que suena en otra app: con su portada, sus tiempos y sus botones
+    x = adb('install', SONADORA, t=120)
+    di('Success' in x, 'se instala la app de música de mentira', x.strip()[-200:])
+    sh('am start -W -n mx.skycloude.sonadora/.Sonadora')
+    time.sleep(2)
+    sh(f'am start -W -n {P}/mx.vuelo.tres.Principal')
+    time.sleep(2)
+    toca('Música')
+    ok, l = ve(r'Hasta la Raíz')
+    di(ok and 'Natalia Lafourcade · Sonadora' in '\n'.join(t for t, _ in l), 've qué canción suena', ' · '.join(t for t, _ in l)[:400])
+    di(toca('Ver su historia'), 'abre la canción en grande')
+    ok, l = ve(r'(?m)^Pausa$')
+    t = [q for q, _ in l]
+    di(ok and any(re.match(r'0:[45]\d|1:', q) for q in t), 'dice por dónde va la canción', ' · '.join(t)[:400])
+    toca('Portada', l)
+    n = puntos(foto('grande.png'), 0, 255, 0)
+    di(n > 200000, 'la portada es la que trae la app de música', f'{n} puntos verdes')
+    toca('Pausa')
+    ok, l = ve(r'(?m)^Reproducir$')
+    x = sh('dumpsys media_session | grep -A12 -i sonadora | grep -m1 -i "state=PlaybackState"')
+    di(ok and re.search(r'state=(?:2|PAUSED)', x.split('PlaybackState', 1)[-1]), 'la pausa pone en pausa de verdad', x.strip()[:200])
+    toca('Siguiente')
+    ok, l = ve(r'Bohemian Rhapsody', 8)
+    n = puntos(foto('grande2.png'), 255, 0, 0)
+    di(ok and n > 20000, 'al cambiar de canción cambia la pantalla', f'{n} puntos rojos · ' + ' · '.join(t for t, _ in l)[:300])
+    sh('am force-stop mx.skycloude.sonadora')
 
     x = sh('logcat -d')
     f = [q for q in x.split('\n') if 'FATAL EXCEPTION' in q or 'VerifyError' in q and P in q or 'AndroidRuntime' in q and 'mx.vuelo' in q]
@@ -157,9 +217,14 @@ def main():
 
 
 def fallas():
+    print(subprocess.run('adb devices; sudo dmesg | tail -25; free -m', shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout.decode('utf-8', 'replace'), flush=True)
+    try:
+        foto('falla.png')
+    except Exception as e:
+        print(repr(e))
     x = sh('logcat -d')
     l = [q for q in x.split('\n') if re.search(r'AndroidRuntime|mx\.vuelo|mx\.skycloude|VerifyError|dex2oat.*kycloude', q)]
-    di(False, 'bitácora', '\n'.join(q[31:] for q in l[:14]))
+    di(False, 'bitácora', '\n'.join(q[31:] for q in l[:14]) or 'vacía: el teléfono virtual ya no contesta')
     di(False, 'bitácora, final', '\n'.join(q[31:] for q in l[-10:]))
 
 

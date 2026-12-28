@@ -40,6 +40,15 @@ public final class Prueba {
         igual("what's 15% of 340", Cuentas.resuelve(Nuevo.llano("What's 15% of 340?")), "Da 51.");
         igual("25 times 4", o("25 times 4"), "[di:Da 100.]");
 
+        // ---------- por donde va la cancion, y las letras que caben
+        igual("va, sonando", Rola.va(10000, 5000, 8000, 1f, 200000, true), 13000L);
+        igual("va, en pausa", Rola.va(10000, 5000, 8000, 1f, 200000, false), 10000L);
+        igual("va, no pasa del final", Rola.va(199000, 5000, 9000, 1f, 200000, true), 200000L);
+        igual("va, al doble y sin duracion", Rola.va(1000, 1000, 3000, 2f, 0, true), 5000L);
+        igual("va, no se sabe", Rola.va(-1, 0, 3000, 1f, 0, true), -1L);
+        igual("letra que cabe", Letras.cabe("a|b", "hola"), true);
+        igual("letra sin nombre", Letras.cabe("", "hola"), false);
+
         // ---------- lo de siempre sigue igual
         for (String[] q : new String[][] {
             {"abre YouTube y busca gatos", "[busca:gatos@youtube]"}, {"busca feliz año nuevo", "[busca:feliz año nuevo@google]"}, {"pon Bad Bunny en Spotify", "[busca:Bad Bunny@spotify]"}, {"prende la linterna", "[linterna#1,0]"}, {"pon el volumen al 40", "[paso:volume@40]"},

@@ -43,7 +43,10 @@ const alto0 = innerHeight; addEventListener('resize', () => document.body.classL
 
 // ---------- la historia de una canción
 let rvez = 0; const dirola = t => { const p = document.createElement('p'); p.className = 'res mal'; p.textContent = tr(t); $('rolas').replaceChildren(p); son('mal'); };
-const cuenta = async t => { const yo = ++rvez; $('rolas').innerHTML = '<div class="caja rola buscando" aria-busy="true"><i></i><i></i><i></i></div>'; let h; try { h = await Cancion.historia(Cancion.parte(t), Idioma.en ? 'en' : 'es'); } catch { if (yo === rvez) dirola('No pude buscarla. Revisa tu internet e inténtalo otra vez.'); return; } if (yo !== rvez) return; if (!h) return dirola('No encontré esa canción. Escribe su nombre y quién la canta.'); $('rolas').replaceChildren(Cancion.tarjeta(h)); son('listo'); };
+const cuenta = async t => { const yo = ++rvez; $('rolas').innerHTML = '<div class="caja rola buscando" aria-busy="true"><i></i><i></i><i></i></div>'; let h; try { h = await Cancion.historia(Cancion.parte(t), Idioma.en ? 'en' : 'es'); } catch { if (yo === rvez) dirola('No pude buscarla. Revisa tu internet e inténtalo otra vez.'); return; } if (yo !== rvez) return; if (!h) return dirola('No encontré esa canción. Escribe su nombre y quién la canta.'); $('rolas').replaceChildren(Cancion.tarjeta(h, { arte: casaM.arte(h), grande: () => { son('vuela'); Escena.abre(h); } })); son('listo'); Escena.abre(h); };
+// las letras que se pegan se quedan en este aparato
+const LE = 'skycloude-letras', letras = () => { try { return JSON.parse(localStorage.getItem(LE) || '{}') || {}; } catch { return {}; } };
+const casaM = { arte: async h => Cancion.portada(h), letra: async k => letras()[k] || '', ponLetra: async (k, v) => { const l = letras(); if (v) l[k] = v; else delete l[k]; try { localStorage.setItem(LE, JSON.stringify(l)); return { ok: true }; } catch { return { ok: false, t: 'No pude guardar la letra en este aparato.' }; } }, control: null, busca: t => abre('https://www.google.com/search?q=' + encodeURIComponent(t)) }; Escena.monta(casaM);
 $('rolaf').onsubmit = e => { e.preventDefault(); const t = $('rolaq').value.trim(); if (!t) return $('rolaq').focus(); $('rolaq').blur(); son('vuela'); cuenta(t); };
 
 // ---------- estilo

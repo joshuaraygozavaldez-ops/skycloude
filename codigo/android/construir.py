@@ -21,7 +21,7 @@ SALIDA = os.path.abspath(A[0] if A else os.path.join(T, 'Skycloude-3.5-Android-s
 SDK = '/usr/share/java/com.android.android-23.jar'
 D = os.path.join(T, 'sm/mx/vuelo/tres/')
 CODIGO, VERSION, VIEJA = 38, '3.5', '3.4'
-MIAS = 'Cuentas Estela Fotos Idioma Ingles Motor Nuevo Oreja Rola Rutinas Servidor Tiempo Tuya Tunel'.split()
+MIAS = 'Cuentas Estela Fotos Idioma Ingles Letras Motor Nuevo Oreja Rola Rutinas Servidor Tiempo Tuya Tunel'.split()
 N, SO, JS = 'Lmx/vuelo/tres/Nuevo;->', 'Ljava/lang/String;', 'Lorg/json/JSONObject;'
 
 

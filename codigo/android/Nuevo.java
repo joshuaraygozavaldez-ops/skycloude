@@ -228,6 +228,14 @@ final class Nuevo {
         JSONObject r = new JSONObject();
         String k = q.optString("k"), v = q.optString("v");
         if (op.equals("sonando")) return Rola.suena(c);
+        if (op.equals("arte")) return r.put("ok", true).put("dato", Rola.arte(c));
+        if (op.equals("media")) return r.put("ok", Rola.control(c, k));
+        if (op.equals("letra")) return r.put("ok", true).put("dato", Letras.dame(c, k));
+        if (op.equals("ponletra")) { boolean b = Letras.pon(c, k, v); return r.put("ok", b).put("t", b ? "" : "No pude guardar la letra en este aparato."); }
+        if (op.equals("buscaweb")) {
+            try { c.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com/search?q=" + android.net.Uri.encode(Reglas.corta(v, 200)))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException e) { return r.put("ok", false); }
+            return r.put("ok", true);
+        }
         if (op.equals("permisomusica")) { try { Rola.pidePermiso(c); return r.put("ok", true); } catch (RuntimeException e) { return r.put("ok", false); } }
         if (op.equals("gratis")) {
             JSONArray a = new JSONArray(v), g = new JSONArray();
