@@ -18,11 +18,16 @@
     const a = d.adelantos.map(o => { const e = Vivo.tarjeta({ ...o, es: L(o.es || o.en, o.en || o.es), en: '' }), t = e.querySelector('time'); if (t && o.f) t.textContent = fecha(o.f); return e; }); c.replaceChildren(...s, ...a); if (!c.childNodes.length) c.append(el('p', 'vacio', L('Todavía no hay adelantos. Aquí va a avisar JOSHUARAY432 lo que viene.', "No sneak peeks yet. JOSHUARAY432 will post what's coming here.")));
   };
   // ---------- las descargas siempre son las de la versión que ya se soltó para todos
+  let vers = [], elegida = null;
+  const pintaLista = () => {
+    const l = vers.filter(x => d?.version && x.c <= d.version.c), c = $('otraver'); if (!c || !l.length) return; c.hidden = false; const { el } = Vivo, y = elegida || l[0];
+    c.querySelector('.versiones').replaceChildren(...l.map((x, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.ariaChecked = String(x.c === y.c); b.append(el('b', '', x.v), el('span', '', i ? L('anterior', 'older') : L('la más nueva', 'the newest'))); b.onclick = () => { elegida = x; pintaVer(); pintaLista(); }; return b; }));
+  };
   const pintaVer = () => {
-    const v = d?.version; if (!v?.archivos) return; const T = { android: 'Android 7+', windows: 'Windows 10/11, 64 bits', mac: 'macOS 13+' }; if (!Object.keys(T).every(k => /^Skycloude-[\d.]+-(Android\.apk|Windows\.zip|Mac\.zip)$/.test(v.archivos[k]?.[0]))) return; const era = document.querySelector('a[data-so=android]').getAttribute('href'); if (era.endsWith(v.archivos.android[0])) return;
+    const v = elegida || d?.version; if (!v?.archivos) return; const T = { android: 'Android 7+', windows: 'Windows 10/11, 64 bits', mac: 'macOS 13+' }; if (!Object.keys(T).every(k => /^Skycloude-[\d.]+-(Android\.apk|Windows\.zip|Mac\.zip)$/.test(v.archivos[k]?.[0]))) return; const era = document.querySelector('a[data-so=android]').getAttribute('href'); if (era.endsWith(v.archivos.android[0])) return;
     for (const k in T) { document.querySelectorAll(`a[data-so=${k}]`).forEach(a => { a.href = 'descargas/' + v.archivos[k][0]; }); const s = document.querySelector(`.tarjetas a[data-so=${k}]`)?.parentNode.querySelector('small'); if (s && v.archivos[k][2]) s.textContent = `${T[k]} · ${Math.round(v.archivos[k][2] / 1048576)} MB`; }
     document.title = 'Skycloude ' + v.v; document.querySelector('.marca b').textContent = v.v; const p = document.querySelector('.huellas pre'); if (p) p.textContent = Object.keys(T).map(k => v.archivos[k][1] + '  ' + v.archivos[k][0]).join('\n');
   };
-  const todo = () => { pintaNum(); pintaAd(); pintaVer(); }, ciclo = async () => { ult = Date.now(); const r = await RedWeb('vivo'); if (r.e === 200) try { d = Vivo.limpia(JSON.parse(r.t)) || d; } catch { } todo(); cuenta(); };
+  const todo = () => { pintaNum(); pintaAd(); pintaVer(); pintaLista(); }, ciclo = async () => { ult = Date.now(); const r = await RedWeb('vivo'); if (r.e === 200) try { d = Vivo.limpia(JSON.parse(r.t)) || d; } catch { } const w = await RedWeb('versiones'); if (Array.isArray(w.l) && w.l.length) vers = w.l.filter(x => Number.isInteger(x?.c) && /^[\d.]{1,12}$/.test(x.v) && x.archivos).sort((a, b) => b.c - a.c); todo(); cuenta(); };
   new MutationObserver(todo).observe(R, { attributes: true, attributeFilter: ['data-l'] }); setTimeout(ciclo, 500); setInterval(() => { if (!document.hidden && Date.now() - ult > 15e4) ciclo(); }, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ult > 6e4) ciclo(); });
 }

@@ -79,7 +79,7 @@ func ponCursor(x, y int) { pSetCursor.Call(uintptr(int32(x)), uintptr(int32(y)))
 func marcar()            { p := cursor(); ux, uy = p.X, p.Y }
 
 // lleva mueve el mouse y deja la estela que eligió la persona
-func lleva(x, y int) { ponCursor(x, y); capa.pasa(x, y) }
+func lleva(x, y int) { ponCursor(x, y); capa.pasa(x, y); flecha.vuela() }
 
 // tomado dice si la persona movió el mouse desde la última marca: entonces ella manda.
 func tomado() bool {
@@ -399,6 +399,14 @@ func todas() []uintptr {
 	halla = nil
 	user.NewProc("EnumWindows").Call(hallCB, 0)
 	return append([]uintptr(nil), halla...)
+}
+
+func sonando() (rola, bool) {
+	var l []ventana
+	for _, h := range todas() {
+		l = append(l, deVentana(h))
+	}
+	return rolaEn(l)
 }
 
 func ventanas() (r []string) {

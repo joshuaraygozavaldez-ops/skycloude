@@ -1,0 +1,34 @@
+# Revisa Skycloude cada vez que cambia el código: pruebas, y que se pueda construir para Windows y macOS.
+name: Pruebas
+on:
+  push:
+    paths: ["codigo/**", "iphone/**", "web/**", "servidor/**", ".github/workflows/**"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  simulador:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24", cache: false }
+      - name: Formato y revisión
+        working-directory: codigo/pc
+        run: test -z "$(gofmt -l .)" && go vet . && GOOS=darwin go vet . && GOOS=windows go vet -unsafeptr=false .
+      - name: Pruebas del programa
+        working-directory: codigo/pc
+        run: go test -race .
+      - name: Pruebas de la página y del iPhone
+        run: node --test codigo/pruebas/*.test.js
+      - name: Construir
+        run: bash codigo/pc/construir.sh
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24", cache: false }
+      - name: Pruebas en Windows
+        working-directory: codigo/pc
+        run: go test -v .

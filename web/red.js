@@ -8,6 +8,7 @@ const RedWeb = (() => {
   const cuenta = async (h, k) => { const r = await fetch(`${CUENTA}${h}/${ESPACIO}/${k}`, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }), j = await r.json().catch(() => ({})); return { e: r.status, v: j.value }; };
   const ops = {
     async vivo({ fresco } = {}) { const t = Math.floor(Date.now() / (fresco ? 4e3 : 6e4)); for (const b of [RAIZ, RAW]) try { const r = await fetch(`${b}servidor/vivo.json?t=${t}`, { cache: 'no-store' }); if (r.ok) return { e: 200, t: await r.text(), d: Date.parse(r.headers.get('date') || '') || 0 }; } catch { } return { e: 0 }; },
+    async versiones() { for (const b of [RAIZ, RAW]) try { const r = await fetch(`${b}servidor/versiones.json?t=${Math.floor(Date.now() / 6e4)}`, { cache: 'no-store' }); if (r.ok) return { l: await r.json() }; } catch { } return { l: [] }; },
     async cuenta({ k }) { return cuenta('get', k); },
     // suma este aparato: una vez cada diez minutos, una vez al día y una sola vez en la vida
     async late({ so = 'iphone' } = {}) { const u = memo(); if (u.no) return { e: 0 }; const t = Vivo.turno(), d = Vivo.dia(), q = []; if (u.t !== t) q.push(['a-' + t, () => { u.t = t; }]); if (u.d !== d) q.push(['d-' + d, () => { u.d = d; }]); if (!u.p) q.push(['total', () => { u.p = 1; }], ['total-' + so, () => { }]); for (const [k, f] of q) if ((await cuenta('hit', k)).e === 200) { f(); memo(u); } return { e: 200 }; },

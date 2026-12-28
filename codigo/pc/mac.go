@@ -70,7 +70,8 @@ func jxa(ms int, codigo string, a any, sale any) error {
 	return nil
 }
 
-func iniciar() {}
+func iniciar()      {}
+func revisaFlecha() {}
 
 var tam struct{ w, h int }
 
@@ -260,6 +261,20 @@ func enPunto(x, y int) ventana {
 		return f
 	}
 	return ventana{App: strings.ToLower(r.App)}
+}
+
+// sonando le pregunta a Spotify y a Música, solo si ya están abiertas, y si no, mira los títulos de los navegadores.
+func sonando() (rola, bool) {
+	var r struct {
+		A, T, De string
+		V        []ventana
+	}
+	jxa(8000, `function go(){const hay=$.NSWorkspace.sharedWorkspace.runningApplications.js.map(a=>a.bundleIdentifier.js||'');for(const [id,n,de] of [['com.spotify.client','Spotify','Spotify'],['com.apple.Music','Music','Música']]){if(!hay.includes(id))continue;try{const a=Application(n);if(a.playerState()!=='playing')continue;const t=a.currentTrack;return{A:String(t.artist()||''),T:String(t.name()||''),De:de}}catch(e){}}
+const v=[],S=Application('System Events');for(const n of ['Google Chrome','Safari','Firefox','Microsoft Edge','Brave Browser','Arc']){try{const p=S.processes.whose({name:n});if(p.length)for(const t of p[0].windows.name())v.push({App:n,Titulo:String(t||'')})}catch(e){}}return{V:v}}`, nil, &r)
+	if r.T != "" {
+		return rola{r.A, r.T, r.De}, true
+	}
+	return rolaEn(r.V)
 }
 
 func ventanas() (o []string) {

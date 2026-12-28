@@ -16,6 +16,8 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -27,7 +29,7 @@ import (
 // mandar al programa a otro lado, y la llave del admin no vuelve a pasar por la página después de guardarla.
 
 const (
-	codigo  = 304
+	codigo  = 305
 	espacio = "skycloude.djjshf46"
 	crear   = "https://github.com/settings/personal-access-tokens/new?name=Skycloude+admin&description=Panel+de+admin+de+Skycloude&target_name=joshuaraygozavaldez-ops&expires_in=180&contents=write"
 )
@@ -98,6 +100,8 @@ func traer(u string) (respuesta, error) { return salir("GET", u, nil, "", 3<<20)
 type edicion struct {
 	C        int              `json:"c"`
 	V        string           `json:"v"`
+	Es       string           `json:"es"`
+	En       string           `json:"en"`
 	Archivos map[string][]any `json:"archivos"`
 	Firma    string           `json:"firma"`
 }
@@ -170,6 +174,31 @@ func edicionDe(b []byte, suelta bool) *edicion {
 	return o.Version
 }
 
+// versiones junta las que se pueden elegir, de la más nueva a la más vieja: solo las que trae firmadas el dueño y
+// que ya soltó para todos. Una que todavía está esperando no aparece.
+func versiones() (l []edicion, base string) {
+	r, base := leerServidor("vivo.json", true)
+	ya := edicionDe(r.t, false)
+	if r.e != 200 || !ya.firmada() {
+		return nil, base
+	}
+	r, _ = leerServidor("versiones.json", true)
+	return juntaVersiones(*ya, r.t), base
+}
+
+func juntaVersiones(ya edicion, historial []byte) []edicion {
+	var h []edicion
+	json.Unmarshal(historial, &h)
+	l := []edicion{ya}
+	for i := range h {
+		if h[i].C < ya.C && h[i].firmada() && !slices.ContainsFunc(l, func(e edicion) bool { return e.C == h[i].C }) {
+			l = append(l, h[i])
+		}
+	}
+	slices.SortFunc(l, func(a, b edicion) int { return b.C - a.C })
+	return l
+}
+
 // ---------- el contador: suma uno por aparato, sin mandar nada más
 type usoT struct {
 	T  int64  `json:"t"`
@@ -204,7 +233,7 @@ func late() {
 	unoSolo.Lock()
 	defer unoSolo.Unlock()
 	u := leerUso()
-	if u.No {
+	if u.No || so == "simulador" { // las pruebas no son personas
 		return
 	}
 	ya := time.Now().UnixMilli() + desfase.Load()
@@ -326,16 +355,40 @@ func atender(op, k, metodo, ruta, de string, v any, b json.RawMessage, fresco bo
 		return obj{"hay": leerSecreto("admin") != ""}
 	case "crear":
 		return obj{"ok": abrir(crear) == nil}
+	case "versiones":
+		l, _ := versiones()
+		o := []obj{}
+		for _, e := range l {
+			o = append(o, obj{"c": e.C, "v": e.V, "es": e.Es, "en": e.En})
+		}
+		return obj{"l": o, "mia": codigo}
 	case "baja", "actualiza":
-		n := "vivo.json"
-		if de == "lista" {
-			n = "lista.json"
+		var e *edicion
+		var base string
+		if de == "otra" { // una que eligió la persona, por su número
+			var l []edicion
+			if l, base = versiones(); l == nil {
+				return obj{"ok": false}
+			}
+			for i := range l {
+				if strconv.Itoa(l[i].C) == k {
+					e = &l[i]
+				}
+			}
+			if e == nil {
+				return obj{"ok": false, "t": "Esa versión ya no está."}
+			}
+		} else {
+			n := "vivo.json"
+			if de == "lista" {
+				n = "lista.json"
+			}
+			var r respuesta
+			if r, base = leerServidor(n, true); r.e != 200 {
+				return obj{"ok": false}
+			}
+			e = edicionDe(r.t, de == "lista")
 		}
-		r, base := leerServidor(n, true)
-		if r.e != 200 {
-			return obj{"ok": false}
-		}
-		e := edicionDe(r.t, de == "lista")
 		if !e.firmada() {
 			return obj{"ok": false, "t": "Esa versión no trae la firma de Skycloude, así que no la abrí."}
 		}
@@ -343,7 +396,7 @@ func atender(op, k, metodo, ruta, de string, v any, b json.RawMessage, fresco bo
 		if op == "actualiza" && so == "windows" {
 			err := cambiarme(base+"descargas/"+f, h)
 			if err == nil {
-				return obj{"ok": true, "t": "Listo. Se abre la versión nueva."}
+				return obj{"ok": true, "t": map[bool]string{true: "Listo. Se abre la " + e.V + ".", false: "Listo. Se abre la versión nueva."}[de == "otra"]}
 			}
 			if !errors.Is(err, os.ErrPermission) {
 				return obj{"ok": false, "t": mayus(err.Error())}

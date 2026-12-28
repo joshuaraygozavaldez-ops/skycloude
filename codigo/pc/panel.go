@@ -14,8 +14,10 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -34,6 +36,10 @@ type ajustes struct {
 	Estilo string `json:"estilo"`
 	Idioma string `json:"idioma"`
 	Leidos int    `json:"leidos"` // el último aviso del servidor que ya vio
+	Musica bool   `json:"musica"` // buscar sola la historia de la canción que suena
+	Mia    bool   `json:"mia"`    // usar la flecha con su imagen
+	// lo guardo al revés para que quien no lo ha tocado lo tenga prendido
+	MiaNoMouse bool `json:"mianomouse"`
 }
 
 type panel struct {
@@ -50,20 +56,23 @@ type panel struct {
 	llave   string
 	host    string
 	perm    map[string]any
+	reloj   *reloj
+	avisos  atomic.Int32 // ventanitas de aviso abiertas
 }
 
 func archivoCfg() string { return filepath.Join(dirDatos(), "ajustes.json") }
 
 func (p *panel) guarda() {
-	os.MkdirAll(dirDatos(), 0o755)
 	b, _ := json.MarshalIndent(p.cfg, "", "  ")
-	os.WriteFile(archivoCfg(), b, 0o600)
+	escribe(archivoCfg(), b)
 }
 
 func (p *panel) estado() obj {
+	rs, _ := leerRutinas()
+	ts, fl := p.reloj.lista(), marcaFlecha()
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	return obj{"so": so, "version": version, "claude": hayClaude(), "conectado": conectado(), "reiniciar": p.reinic, "ocupado": p.ocupado, "cfg": p.cfg, "prov": p.prov, "modelos": modelos, "gasto": p.gasto, "permisos": p.perm}
+	return obj{"so": so, "version": version, "claude": hayClaude(), "conectado": conectado(), "reiniciar": p.reinic, "ocupado": p.ocupado, "cfg": p.cfg, "prov": p.prov, "modelos": modelos, "gasto": p.gasto, "permisos": p.perm, "rutinas": rs, "tiempos": ts, "flecha": fl}
 }
 
 func (p *panel) manda(tipo string, v any) {
@@ -93,6 +102,48 @@ func (p *panel) orden(t, enEsp string) {
 	if r := []rune(t); len(r) > 1500 {
 		t = string(r[:1500])
 	}
+	if enEsp == "" {
+		enEsp = t
+	}
+	if l, _ := leerRutinas(); len(l) > 0 {
+		if r := buscarRutina(l, t, enEsp); r != nil {
+			p.rutina(*r)
+			return
+		}
+	}
+	p.trabaja(t, func(ctx context.Context, cfg ajustes, antes string) (string, error) {
+		return p.cumple(ctx, t, enEsp, cfg, antes)
+	})
+}
+
+func (p *panel) rutina(r rutina) {
+	p.trabaja("Rutina «"+r.Nombre+"»", func(ctx context.Context, cfg ajustes, antes string) (string, error) {
+		return correrRutina(ctx, r, p.reloj, p.nota, func(ctx context.Context, q pasoR) (string, error) {
+			return p.piensa(ctx, q.T, cfg, antes)
+		})
+	})
+}
+
+// cumple hace una orden: de memoria si la conoce y, si no, con la IA de la persona.
+func (p *panel) cumple(ctx context.Context, t, enEsp string, cfg ajustes, antes string) (string, error) {
+	if r, ok, err := alInstante(ctx, enEsp, p.reloj, p.nota); ok {
+		return r, err
+	}
+	return p.piensa(ctx, t, cfg, antes)
+}
+
+func (p *panel) piensa(ctx context.Context, t string, cfg ajustes, antes string) (string, error) {
+	clave := leerClave()
+	if clave == "" {
+		return "", errors.New("Eso lo tiene que pensar una IA. Conéctame con Claude y pídeselo ahí, o guarda tu clave en «Tu IA».")
+	}
+	quieto(ctx)
+	a := &agente{clave: clave, modelo: cfg.Modelo, estilo: cfg.Estilo, nota: p.nota, gasto: func(n int64) { p.mu.Lock(); p.gasto += n; p.mu.Unlock(); p.cambio() }}
+	return a.cumplir(ctx, t, antes)
+}
+
+// trabaja corre una sola cosa a la vez y cuenta en la bitácora cómo terminó.
+func (p *panel) trabaja(t string, haz func(ctx context.Context, cfg ajustes, antes string) (string, error)) {
 	p.mu.Lock()
 	if p.ocupado {
 		p.mu.Unlock()
@@ -107,20 +158,7 @@ func (p *panel) orden(t, enEsp string) {
 	p.cambio()
 	go func() {
 		defer fin()
-		if enEsp == "" {
-			enEsp = t
-		}
-		r, ok, err := alInstante(ctx, enEsp)
-		if !ok {
-			clave := leerClave()
-			if clave == "" {
-				err = errors.New("Eso lo tiene que pensar una IA. Conéctame con Claude y pídeselo ahí, o guarda tu clave en «Tu IA».")
-			} else {
-				quieto(ctx)
-				a := &agente{clave: clave, modelo: cfg.Modelo, estilo: cfg.Estilo, nota: p.nota, gasto: func(n int64) { p.mu.Lock(); p.gasto += n; p.mu.Unlock(); p.cambio() }}
-				r, err = a.cumplir(ctx, t, antes)
-			}
-		}
+		r, err := haz(ctx, cfg, antes)
 		p.mu.Lock()
 		p.ocupado, p.frenar = false, nil
 		if err == nil {
@@ -144,6 +182,32 @@ func (p *panel) orden(t, enEsp string) {
 	}()
 }
 
+// suena avisa que se acabó un temporizador: en el panel, y en una ventanita por si está cerrado o tapado.
+func (p *panel) suena(a alarma) {
+	que := mayus(a.Que)
+	if que == "" {
+		que = dura(time.Duration(a.Total) * time.Millisecond)
+	}
+	p.nota("¡Tiempo! "+que, "suena")
+	p.avisos.Add(1)
+	go func() {
+		defer p.avisos.Add(-1)
+		for p.trabajando() { // no le quito la ventana a la IA a medio trabajo
+			time.Sleep(300 * time.Millisecond)
+		}
+		if enIngles() {
+			if a.Que == "" {
+				que = strings.NewReplacer("horas", "hours", "hora", "hour", "minutos", "minutes", "minuto", "minute", "segundos", "seconds", "segundo", "second", " y ", " and ").Replace(que)
+			}
+			avisar("Time's up!\n\n"+que, false)
+			return
+		}
+		avisar("¡Tiempo!\n\n"+que, false)
+	}()
+}
+
+func (p *panel) trabajando() bool { p.mu.Lock(); defer p.mu.Unlock(); return p.ocupado }
+
 // quieto espera a que la persona suelte el mouse después de mandar la orden.
 func quieto(ctx context.Context) {
 	for i := 0; i < 10 && ctx.Err() == nil; i++ {
@@ -165,7 +229,7 @@ func mayus(s string) string {
 
 func (p *panel) api(w http.ResponseWriter, q *http.Request) {
 	var m struct{ Op, K, V string }
-	if q.Method != "POST" || json.NewDecoder(http.MaxBytesReader(w, q.Body, 64<<10)).Decode(&m) != nil {
+	if q.Method != "POST" || json.NewDecoder(http.MaxBytesReader(w, q.Body, 1<<20)).Decode(&m) != nil {
 		http.Error(w, "no", 400)
 		return
 	}
@@ -245,6 +309,12 @@ func (p *panel) api(w http.ResponseWriter, q *http.Request) {
 			c.Modelo = corta(m.V, 80)
 		case "estilo":
 			c.Estilo = corta(m.V, 300)
+		case "musica":
+			c.Musica = m.V == "true"
+		case "mia":
+			c.Mia = m.V == "true"
+		case "mianomouse":
+			c.MiaNoMouse = m.V == "true"
 		case "leidos":
 			fmt.Sscanf(m.V, "%d", &c.Leidos)
 		case "idioma":
@@ -255,6 +325,90 @@ func (p *panel) api(w http.ResponseWriter, q *http.Request) {
 		p.guarda()
 		p.mu.Unlock()
 		p.cambio()
+	case "rutina":
+		var r struct {
+			Viejo string `json:"viejo"`
+			rutina
+		}
+		err := json.Unmarshal([]byte(m.V), &r)
+		if err == nil {
+			err = ponRutina(r.Viejo, r.rutina)
+		}
+		if err != nil {
+			res(false, mayus(err.Error()))
+			return
+		}
+		p.cambio()
+		res(true, "Rutina guardada.")
+		return
+	case "rutinaborra":
+		if err := borrarRutina(m.K); err != nil {
+			res(false, err.Error())
+			return
+		}
+		p.cambio()
+		res(true, "Rutina borrada.")
+		return
+	case "rutinava":
+		l, _ := leerRutinas()
+		for _, r := range l {
+			if r.Nombre == m.K {
+				p.rutina(r)
+				res(true, "")
+				return
+			}
+		}
+		res(false, "Esa rutina ya no está.")
+		return
+	case "gratis": // qué órdenes de una rutina no necesitan IA
+		var l []string
+		json.Unmarshal([]byte(m.V), &l)
+		g := make([]bool, min(len(l), 40))
+		for i := range g {
+			g[i] = planeaTodo(l[i], p.reloj) != nil
+		}
+		json.NewEncoder(w).Encode(obj{"ok": true, "l": g})
+		return
+	case "tiempo":
+		n, _ := strconv.Atoi(m.K)
+		if n > 0 {
+			p.reloj.quita(n)
+		}
+	case "sonando":
+		o := obj{"ok": true, "rola": nil}
+		if r, ok := sonando(); ok {
+			o["rola"] = r
+		}
+		json.NewEncoder(w).Encode(o)
+		return
+	case "flecha":
+		if m.V == "" {
+			quitarFlecha()
+			p.mu.Lock()
+			p.cfg.Mia = false
+			p.guarda()
+			p.mu.Unlock()
+			p.cambio()
+			res(true, "Tu flecha volvió a ser la de siempre.")
+			return
+		}
+		if err := guardarFlecha(m.V); err != nil {
+			res(false, err.Error())
+			return
+		}
+		p.mu.Lock()
+		p.cfg.Mia = true
+		p.guarda()
+		p.mu.Unlock()
+		p.cambio()
+		res(true, "¡Lista! Ya vuela con tu imagen.")
+		return
+	case "diagnostico":
+		p.mu.Lock()
+		c, q := p.cfg, p.prov
+		p.mu.Unlock()
+		res(true, diagnostico(c, q))
+		return
 	case "demo":
 		go demo()
 	case "permiso":
@@ -336,6 +490,7 @@ func correrPanel(abre bool) error {
 	b := make([]byte, 24)
 	rand.Read(b)
 	p := &panel{cfg: ajustes{Tema: "noche", Estela: "puntos", Avion: true, Sonido: true, Intro: true, Modelo: modelos[0][0]}, oyentes: map[chan []byte]bool{}, vacio: time.Now().Add(80 * time.Second), llave: hex.EncodeToString(b), host: l.Addr().String()}
+	p.reloj = nuevoReloj(p.suena, p.cambio)
 	if b, err := os.ReadFile(archivoCfg()); err == nil {
 		json.Unmarshal(b, &p.cfg)
 	}
@@ -356,7 +511,20 @@ func correrPanel(abre bool) error {
 			return
 		}
 		h := w.Header()
-		h.Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://joshuaraygozavaldez-ops.github.io https://raw.githubusercontent.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+		if q.URL.Path == "/flecha.png" {
+			p.protege(func(w http.ResponseWriter, q *http.Request) {
+				b, err := os.ReadFile(archivoFlecha())
+				if err != nil {
+					http.NotFound(w, q)
+					return
+				}
+				w.Header().Set("Content-Type", "image/png")
+				w.Header().Set("X-Content-Type-Options", "nosniff")
+				w.Write(b)
+			})(w, q)
+			return
+		}
+		h.Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' https://es.wikipedia.org https://en.wikipedia.org https://musicbrainz.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://joshuaraygozavaldez-ops.github.io https://raw.githubusercontent.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("Cache-Control", "no-store")
@@ -382,8 +550,9 @@ func correrPanel(abre bool) error {
 	}
 	go func() {
 		for range time.Tick(2 * time.Second) {
+			pendiente := len(p.reloj.lista()) > 0 || p.avisos.Load() > 0 // un temporizador suena aunque se cierre la ventana
 			p.mu.Lock()
-			solo := len(p.oyentes) == 0 && time.Since(p.vacio) > 9*time.Second
+			solo := !pendiente && len(p.oyentes) == 0 && time.Since(p.vacio) > 9*time.Second
 			if solo && p.frenar != nil {
 				p.frenar()
 			}

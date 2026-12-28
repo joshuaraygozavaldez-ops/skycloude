@@ -5,7 +5,10 @@ const TAU = Math.PI * 2, lerp = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => 
 // la punta está en 0,0: es donde toca
 const AVION = [[0, 0], [1, .5], [.62, .6], [.66, .92], [.5, .72], [.44, 1]], PLIEGUE = [[0, 0], [.62, .6], [.5, .72]], ALA = [[0, 0], [1, .5], [.62, .6]], FLECHA = [[0, 0], [1, .42], [.53, .56], [.36, 1]];
 const traza = (c, p, s) => { c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x * s, y * s) : c.moveTo(0, 0)); c.closePath(); };
+// la flecha con tu propia imagen, ya recortada, o null. Es un cuadro con la punta a MARGEN de la esquina
+let MIA = null; const MARGEN = .06;
 function dibuja(c, s, col, avion, { luz = 0, vivo = 1 } = {}) {
+  if (MIA) { const q = s / (1 - 2 * MARGEN); c.drawImage(MIA, -q * MARGEN, -q * MARGEN, q, q); return; }
   c.lineJoin = 'round'; const g = c.createLinearGradient(0, 0, s, s); g.addColorStop(0, BRILLO[col]); g.addColorStop(.35, COLORES[col]); g.addColorStop(1, SOMBRA[col]);
   if (avion) { traza(c, AVION, s); c.fillStyle = SOMBRA[col]; c.fill(); traza(c, ALA, s); c.fillStyle = g; c.fill(); traza(c, [[0, 0], [.5, .72], [.44, 1]], s); c.fillStyle = COLORES[col]; c.fill(); traza(c, PLIEGUE, s); c.fillStyle = SOMBRA[col]; c.fill(); traza(c, AVION, s); c.strokeStyle = `rgba(21,17,31,${.55 * vivo})`; c.lineWidth = Math.max(1, s * .035); c.stroke(); }
   else { traza(c, FLECHA, s); c.fillStyle = g; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = Math.max(1.4, s * .06); c.stroke(); }

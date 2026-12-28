@@ -41,6 +41,8 @@ La página y las apps leen un solo archivo público, `servidor/vivo.json`: los a
 
 Para saber cuánta gente la usa, cada aparato suma uno a un contador público y gratuito, [Abacus](https://github.com/JasonLovesDoggo/abacus). No manda tu nombre, tu cuenta ni nada de tu pantalla, y se apaga en **En vivo**. El número es aproximado.
 
+Si pides la historia de una canción, el aparato le pregunta a Wikipedia y a MusicBrainz por su nombre y quién la canta, y nada más. · If you ask for the story of a song, the device asks Wikipedia and MusicBrainz for its name and artist, and nothing else.
+
 The website and the apps read one public file, `servidor/vivo.json`: sneak peeks, what has been released and the latest version. It's data only; nothing in it is ever executed. Only the owner can change it, from the admin panel, with a GitHub key limited to this repository. Every new version is signed, and Skycloude won't open or install one without that signature. To know how many people use it, each device adds one to a free public counter, Abacus. It doesn't send your name, your account or anything from your screen, and you can turn it off in **Live**. The number is approximate.
 
 ## Reseñas y estrellas · Reviews and stars
@@ -51,10 +53,13 @@ The page shows this repository's real reviews. Each one is an issue whose title 
 
 ## Código · Source code
 
-- `codigo/pc`: Windows y macOS (Go, sin dependencias). Se construye con `construir.sh`.
+- `codigo/pc`: Windows y macOS (Go, sin dependencias). Se construye con `construir.sh` y se prueba con `go test`: `simulador.go` es una computadora de mentira, así que no hace falta Windows ni Mac.
+- `codigo/pruebas`: pruebas de la app del iPhone, de las órdenes en inglés y de la historia de las canciones. Se corren con `node --test codigo/pruebas/*.test.js`.
 - `codigo/android`: la interfaz de la app y lo que cambió desde Vuelo 3.
 - `iphone`, `demo`, `web`, `admin`: la página, la app web y el panel de admin.
 - `servidor`: lo que leen todos en vivo.
+
+Lo que cambia en cada versión está en [CAMBIOS.md](CAMBIOS.md). · What changes in each version is in [CAMBIOS.md](CAMBIOS.md).
 
 Skycloude se publica bajo la licencia [GPL-3.0](LICENSE). Las piezas de terceros conservan la suya. · Skycloude is released under the [GPL-3.0](LICENSE) license. Third-party parts keep their own.
 

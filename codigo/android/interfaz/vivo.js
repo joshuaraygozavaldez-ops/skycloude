@@ -73,7 +73,19 @@ const Vivo = (() => {
   };
   const cajaVersion = () => {
     const c = el('div', 'caja version'), h = el('h3'); if (hayNueva()) { c.classList.add('hay'); h.textContent = T('Ya salió Skycloude') + ' ' + d.version.v; c.append(h); const t = nota(d.version); if (t) c.append(el('p', 'salto', t)); const b = el('button', 'b1', T(M.so === 'iphone' ? 'Actualizar ahora' : 'Actualizar')); b.type = 'button'; b.onclick = () => { suena('despega'); M.actualiza(b); }; c.append(b); }
-    else { h.textContent = T('Tienes la más nueva'); c.append(h, el('p', '', 'Skycloude ' + VERSION)); } return c;
+    else { h.textContent = T('Tienes la más nueva'); c.append(h, el('p', '', 'Skycloude ' + VERSION)); } if (M.so === 'windows' || M.so === 'macos' || M.so === 'android') c.append(otras()); return c;
+  };
+  // ---------- elegir qué versión instalar
+  const otras = () => {
+    const d = el('details', 'otras'), s = el('summary', '', T('Elegir qué versión instalar')), z = el('div'); z.append(el('p', '', T('Un momento…'))); d.append(s, z); let ya = false;
+    d.ontoggle = async () => {
+      if (!d.open || ya) return; ya = true; suena('boton'); const r = await red('versiones'), l = r?.l || []; if (!l.length) { ya = false; z.replaceChildren(el('p', '', T('No se pudo. Revisa tu internet.'))); return; }
+      const g = el('div', 'versiones'), b = el('button', 'b1'), res = el('p', 'res'), que = el('p', 'salto'); let sel = null; g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', T('Versión')); b.type = 'button'; res.hidden = true;
+      const elige = (v, q) => { sel = v; for (const o of g.children) o.ariaChecked = String(o === q); que.textContent = nota(v) || ''; const mia = v.c === CODIGO; b.disabled = mia; b.textContent = mia ? T('Es la que tienes') : `${T('Instalar la')} ${v.v}`; };
+      for (const v of l) { const q = el('button'); q.type = 'button'; q.setAttribute('role', 'radio'); q.append(el('b', '', v.v), el('span', '', T(v.c === CODIGO ? 'la que tienes' : v === l[0] ? 'la más nueva' : 'anterior'))); q.onclick = () => { suena('toc'); elige(v, q); }; g.append(q); }
+      b.onclick = async () => { suena('despega'); b.disabled = true; const t = b.textContent, win = M.so === 'windows'; b.textContent = T(win ? 'Bajando…' : 'Abriendo la descarga…'); const r = await red(win ? 'actualiza' : 'baja', { de: 'otra', k: String(sel.c) }); if (r?.ok && win) M.cambiada = true; b.disabled = false; b.textContent = t; res.hidden = false; res.className = 'res ' + (r?.ok ? 'ok' : 'mal'); res.textContent = T(r?.t || (r?.ok ? 'Se está bajando. Ábrelo y reemplaza la versión que ya tienes.' : 'No se pudo. Revisa tu internet.')); suena(r?.ok ? 'listo' : 'mal'); };
+      z.replaceChildren(g, que, el('p', 'ojo', T('Una versión anterior puede tener errores que ya se corrigieron.')), b, res); elige(l[0], g.firstChild);
+    }; return d;
   };
 
   // ---------- adelantos

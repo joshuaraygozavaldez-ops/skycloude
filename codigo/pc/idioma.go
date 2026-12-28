@@ -39,7 +39,7 @@ var aIngles = []struct {
 	{regexp.MustCompile(`\nVentana: `), "\nWindow: "},
 	{regexp.MustCompile(`^No pude abrir el panel: `), "I couldn't open the panel: "},
 	{regexp.MustCompile(`^Skycloude pregunta$`), "Skycloude asks"},
-	{regexp.MustCompile(`^Ver pantalla$`), "See the screen"}, {regexp.MustCompile(`^Ver captura$`), "Take a screenshot"}, {regexp.MustCompile(`^Navegar$`), "Navigate"}, {regexp.MustCompile(`^Tocar$`), "Click and type"}, {regexp.MustCompile(`^Varios pasos$`), "Several steps"},
+	{regexp.MustCompile(`^Ver pantalla$`), "See the screen"}, {regexp.MustCompile(`^Ver captura$`), "Take a screenshot"}, {regexp.MustCompile(`^Navegar$`), "Navigate"}, {regexp.MustCompile(`^Tocar$`), "Click and type"}, {regexp.MustCompile(`^Varios pasos$`), "Several steps"}, {regexp.MustCompile(`^Rutina$`), "Routine"},
 }
 
 // tr traduce lo que ve la persona; si eligió español, lo deja igual.

@@ -3,7 +3,7 @@
 // Aquí no hay ninguna contraseña escondida. Quien decide si puedes soltar algo es GitHub: sin una llave con permiso
 // sobre el repositorio, este panel no cambia nada. La llave la guarda cada aparato cifrada y nunca llega a esta parte del código.
 const Admin = (() => {
-  const { el, svg, CORONA, EQUIS } = Vivo, VIVO = 'contents/servidor/vivo.json', QUIEN = { name: 'JOSHUARAY432', email: '346246627+joshuaraygozavaldez-ops@users.noreply.github.com' }, CARAS = ['🚀', '🔥', '🌌', '⚡', '❄️', '👑', '🎨', '🎮', '🤖', '🎁', '👀', '💥'], REINTENTO = 'No pude hablar con GitHub. Revisa tu internet e inténtalo otra vez.';
+  const { el, svg, CORONA, EQUIS } = Vivo, VIVO = 'contents/servidor/vivo.json', VERS = 'contents/servidor/versiones.json', QUIEN = { name: 'JOSHUARAY432', email: '346246627+joshuaraygozavaldez-ops@users.noreply.github.com' }, CARAS = ['🚀', '🔥', '🌌', '⚡', '❄️', '👑', '🎨', '🎮', '🤖', '🎁', '👀', '💥'], REINTENTO = 'No pude hablar con GitHub. Revisa tu internet e inténtalo otra vez.';
   let base = null, borr = null, sha = null, lista = null, fotos = {}, pones = false, cara = CARAS[0], foto = null, h = null, z = null, B = null, ocupado = false, tseg = 0, dias = null;
   const red = (...a) => Vivo.red(...a), boton = (t, c, f) => { const b = el('button', c, t); b.type = 'button'; b.onclick = f; return b; }, copia = o => JSON.parse(JSON.stringify(o));
   // GitHub contesta en base64: hay que pasar por bytes para que los acentos y las caritas salgan bien
@@ -76,6 +76,13 @@ const Admin = (() => {
   };
   const salir = () => boton('Salir del panel en este aparato', 'b3', async () => { await red('llave', { v: '' }); Vivo.haceAdmin(false); sonar('aterriza'); entrada(); });
 
+  // la que se suelta y la que había quedan en la lista de versiones que la gente puede elegir
+  const archiva = async (...vs) => {
+    const v = await gh('GET', VERS + '?ref=main'); if (v.e !== 200 && v.e !== 404) return; let l = []; if (v.e === 200) try { l = JSON.parse(aTexto(v.j.content)); } catch { return; } if (!Array.isArray(l)) return;
+    const n = l.length; for (const x of vs) if (x?.c && x.firma && !l.some(q => q.c === x.c)) l.push(x); if (l.length === n) return;
+    l.sort((a, b) => b.c - a.c); const b = { message: 'Lista de versiones', content: aBase(JSON.stringify(l, null, 1) + '\n'), branch: 'main', author: QUIEN, committer: QUIEN }; if (v.e === 200) b.sha = v.j.sha; await gh('PUT', VERS, b);
+  };
+
   // ---------- el botón grande
   const espera = ms => new Promise(r => setTimeout(r, ms)), paso = (p, t, s) => { B.style.setProperty('--p', p); B.querySelector('b').textContent = t; B.querySelector('small').textContent = s; };
   const lanza = async () => {
@@ -85,6 +92,7 @@ const Admin = (() => {
       paso(.12, 'Guardando…', 'Paso 1 de 2'); const nuevo = { n: 0, sello: new Date().toISOString(), version: pones && lista ? lista : base.version, funciones: borr.funciones, adelantos: borr.adelantos }; if (base.contador) nuevo.contador = base.contador;
       for (const a of borr.adelantos) if (fotos[a.id]) { const r = await gh('PUT', 'contents/' + a.foto, { message: 'Foto de un adelanto', content: fotos[a.id], branch: 'main', author: QUIEN, committer: QUIEN }); if (r.e !== 201 && r.e !== 200 && r.e !== 422) return fin(porque(r.e)); delete fotos[a.id]; }
       paso(.3, 'Guardando…', 'Paso 1 de 2'); let r; for (let i = 0; i < 2; i++) { const v = await gh('GET', VIVO + '?ref=main'); if (v.e !== 200 && v.e !== 404) return fin(porque(v.e)); let n = base.n; try { n = Math.max(n, JSON.parse(aTexto(v.j.content)).n | 0); } catch { } nuevo.n = n + 1; const b = { message: 'Servidor actualizado para todos', content: aBase(JSON.stringify(nuevo, null, 1) + '\n'), branch: 'main', author: QUIEN, committer: QUIEN }; if (v.e === 200) b.sha = v.j.sha; r = await gh('PUT', VIVO, b); if (r.e !== 409) break; } if (r.e !== 200 && r.e !== 201) return fin(porque(r.e));
+      if (pones && lista) await archiva(base.version, lista); // si falla no importa: la nueva ya salió
       for (const a of base.adelantos) if (a.foto && !borr.adelantos.some(b => b.id === a.id)) { const f = await gh('GET', 'contents/' + a.foto + '?ref=main'); if (f.j?.sha) await gh('DELETE', 'contents/' + a.foto, { message: 'Quitar la foto de un adelanto', sha: f.j.sha, branch: 'main', author: QUIEN, committer: QUIEN }); }
       // ya está en GitHub: falta que lo publique. Se comprueba leyendo lo mismo que leen todos
       const t0 = Date.now(); let ya = false; while (Date.now() - t0 < 3e5) { const s = Math.round((Date.now() - t0) / 1000); paso(Math.min(.95, .4 + s / 130), 'Mandándolo a todos…', `Paso 2 de 2 · ${s} s`); const v = await red('vivo', { fresco: true }); try { const o = JSON.parse(v.t); if (o.n >= nuevo.n) { Vivo.recibe(o, v.f); ya = true; break; } } catch { } for (let i = 0; i < 4 && Date.now() - t0 < 3e5; i++) { await espera(1000); const q = Math.round((Date.now() - t0) / 1000); paso(Math.min(.95, .4 + q / 130), 'Mandándolo a todos…', `Paso 2 de 2 · ${q} s`); } }
