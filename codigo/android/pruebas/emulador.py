@@ -68,20 +68,28 @@ def ve(patron, veces=6):
 
 
 def orden(t):
-    """Escribe una orden en la app y la manda."""
-    l = pantalla()
-    campo = [b for q, b in l if q.startswith('CAMPO')]
-    if not campo:
-        print('sin campo para escribir', [t for t, _ in l][:12], flush=True)
-        return False
-    b = campo[0]
-    sh(f'input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}')
-    time.sleep(1)
-    sh("input text '" + t.replace(' ', '%s') + "'")
-    time.sleep(.6)
-    sh('input keyevent 66')
-    time.sleep(2.5)
-    return True
+    """Escribe una orden en la app, revisa que haya quedado completa y la manda. El teléfono virtual es lento y a veces se come letras."""
+    for vez in range(4):
+        campo = [(q, b) for q, b in pantalla() if q.startswith('CAMPO')]
+        if not campo:
+            print('sin campo para escribir', flush=True)
+            time.sleep(2)
+            continue
+        q, b = campo[0]
+        if q[6:].strip() == t:
+            sh('input keyevent 66')
+            time.sleep(2.5)
+            return True
+        sh(f'input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}')
+        time.sleep(1.5)
+        if q[6:].strip():
+            sh('input keyevent 123; input keyevent ' + ' '.join(['67'] * (len(q) + 4)))
+        for i, w in enumerate(t.split(' ')):
+            sh(('input keyevent 62; ' if i else '') + f"input text '{w}'")
+            time.sleep(.3)
+        time.sleep(2)
+        print('escribí', [q for q, _ in pantalla() if q.startswith('CAMPO')], flush=True)
+    return False
 
 
 def foto(nombre, mira=True):
