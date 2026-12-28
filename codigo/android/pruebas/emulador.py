@@ -106,8 +106,13 @@ def main():
     sh(f'chown -R {dueno}:{dueno} {D}/shared_prefs {D}/files; chmod 660 {D}/shared_prefs/cfg.xml {D}/files/flecha.png; restorecon -R {D}')
     sh('logcat -c')
     sh(f'settings put secure enabled_accessibility_services {S}; settings put secure accessibility_enabled 1')
-    time.sleep(5)
-    di(P in sh('dumpsys accessibility | grep -i "Bound services" -A4'), 'arranca el permiso de accesibilidad', sh('dumpsys accessibility | grep -i "bound services" -A2').strip()[:200])
+    for _ in range(20):
+        time.sleep(2)
+        x = sh('dumpsys accessibility | grep -i "Bound services"')
+        if 'kycloude' in x:
+            break
+    di('kycloude' in x, 'arranca el permiso de accesibilidad', x.strip()[:200])
+    time.sleep(4)
     n = morado('inicio.png')
     di(n > 150, 'la flecha con imagen vuela sobre el teléfono', f'{n} puntos')
 
@@ -151,4 +156,21 @@ def main():
     sys.exit(1 if mal else 0)
 
 
-main()
+def fallas():
+    x = sh('logcat -d')
+    l = [q for q in x.split('\n') if re.search(r'AndroidRuntime|mx\.vuelo|mx\.skycloude|VerifyError|dex2oat.*kycloude', q)]
+    di(False, 'bitácora', '\n'.join(q[31:] for q in l[:14]))
+    di(False, 'bitácora, final', '\n'.join(q[31:] for q in l[-10:]))
+
+
+try:
+    main()
+except SystemExit as e:
+    if e.code:
+        fallas()
+    raise
+except Exception as e:
+    import traceback
+    di(False, 'la prueba se cayó', traceback.format_exc()[-800:])
+    fallas()
+    sys.exit(1)

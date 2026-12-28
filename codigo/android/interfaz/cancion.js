@@ -40,13 +40,13 @@ const Cancion = (() => {
     return r.query?.pages || [];
   };
   // MusicBrainz pide no hacer más de una pregunta por segundo
-  let ultima = 0; const mb = async (ruta, q) => { const falta = ultima + 1100 - Date.now(); ultima = Date.now() + Math.max(0, falta); if (falta > 0) await espera(falta); return pide(`https://musicbrainz.org/ws/2/${ruta}?` + new URLSearchParams({ ...q, fmt: 'json' })); };
+  let ultima = 0; const mb = async (ruta, q) => { const falta = ultima + 1100 - Date.now(); ultima = Date.now() + Math.max(0, falta); if (falta > 0) await espera(falta); const u = `https://musicbrainz.org/ws/2/${ruta}?` + new URLSearchParams({ ...q, fmt: 'json' }); for (let i = 0; ; i++) try { return await pide(u); } catch (e) { if (i > 1 || !/50[0-9]|429/.test(e.message)) throw e; await espera(1500 * (i + 1)); ultima = Date.now(); } }; // si está lleno contesta 503: se espera y se insiste
   const comillas = s => '"' + s.replace(/[\\"]/g, ' ').trim() + '"', quien = r => (r['artist-credit'] || []).map(x => (x.name || x.artist?.name || '') + (x.joinphrase || '')).join('').trim();
   // varias grabaciones se llaman igual: gana quien más discos tiene con ella y, de esas, la que salió primero
   const dia = f => (f + '-99-99').slice(0, 10); // «1982» a secas cuenta después de «1982-11-30»: la fecha completa dice más
-  const mejor = (l, { titulo, artista }) => {
+  const mejor = (l, { titulo, artista }, pista = '') => { // pista: lo que cuenta Wikipedia, por si nombra a quien la canta
     const t = plano(titulo), a = plano(artista), hay = (l || []).filter(r => (r.score ?? 100) >= 80 && plano(limpia(r.title)) === t && (!a || plano(quien(r)).includes(a) || a.includes(plano(quien(r))))), por = new Map();
-    for (const r of hay) { const k = plano(r['artist-credit']?.[0]?.name || ''); por.set(k, (por.get(k) || 0) + (r.releases?.length || 0)); }
+    for (const r of hay) { const k = plano(r['artist-credit']?.[0]?.name || ''); por.set(k, (por.get(k) || (k.length > 2 && ` ${pista} `.includes(` ${k} `) ? 1000 : 0)) + (r.releases?.length || 0)); }
     const gana = [...por].sort((x, y) => y[1] - x[1])[0]?.[0]; let m = null;
     for (const r of hay) if (plano(r['artist-credit']?.[0]?.name || '') === gana) for (const d of r.releases || []) {
       if (d.status && d.status !== 'Official' || (d['release-group']?.['secondary-types'] || []).some(q => /Compilation|Live|Remix|DJ-mix|Mixtape/.test(q)) || !/^\d{4}/.test(d.date || '')) continue;
@@ -55,8 +55,8 @@ const Cancion = (() => {
     if (m) return { titulo: m.r.title, artista: quien(m.r), principal: m.r['artist-credit']?.[0]?.name, fecha: m.d.date, disco: m.d.title, tipo: m.d['release-group']?.['primary-type'] || '', pais: m.d.country || '', id: m.d.id, enlaceMB: 'https://musicbrainz.org/release/' + m.d.id };
     const r = hay.find(q => plano(q['artist-credit']?.[0]?.name || '') === gana); return r ? { titulo: r.title, artista: quien(r), principal: r['artist-credit']?.[0]?.name, fecha: r['first-release-date'] || '', enlaceMB: 'https://musicbrainz.org/recording/' + r.id } : null;
   };
-  const disco = async c => {
-    const busca = async x => mejor((await mb('recording', { query: `recording:${comillas(x.titulo)}` + (x.artista ? ` AND artist:${comillas(x.artista)}` : ''), limit: '25' })).recordings, x);
+  const disco = async (c, pista) => {
+    const busca = async x => mejor((await mb('recording', { query: `recording:${comillas(x.titulo)}` + (x.artista ? ` AND artist:${comillas(x.artista)}` : ' AND status:official'), limit: x.artista ? '25' : '100' })).recordings, x, pista);
     let m = await busca(c); const p = !m && !c.artista && /^(.+) (?:de|by|del) (.+?)$/i.exec(c.titulo); if (p) m = await busca({ titulo: p[1], artista: p[2] });
     if (m?.id) try { const d = await mb('release/' + m.id, { inc: 'labels' }); m.disquera = [...new Set((d['label-info'] || []).map(x => x.label?.name).filter(x => x && x !== '[no label]'))].join(', '); } catch { }
     return m;
@@ -67,11 +67,13 @@ const Cancion = (() => {
   const historia = async (c, lengua = 'es') => {
     c = { titulo: limpia(c.titulo).slice(0, 120), artista: limpia(c.artista).slice(0, 80) }; if (!plano(c.titulo)) return null;
     const k = [lengua, plano(c.artista), plano(c.titulo)].join('|'); if (memoria.has(k)) return memoria.get(k);
-    let fallas = 0; const m = await disco(c).catch(() => { fallas++; return null; }), x = m ? { titulo: limpia(m.titulo), artista: m.principal || c.artista } : c;
+    let fallas = 0; const orden = lengua === 'en' ? ['en', 'es'] : ['es', 'en'], pags = {}; let w = null;
+    // sin saber quién la canta, primero se lee Wikipedia: suele decirlo, y así no gana una versión cualquiera
+    let previa = null; if (!c.artista) for (const l of orden) { pags[l] = await wiki(c, l).catch(() => { fallas++; return []; }); if (previa = elige(pags[l], c)) break; }
+    const m = await disco(c, previa ? plano(previa.extract) : '').catch(() => { fallas++; return null; }), x = m ? { titulo: limpia(m.titulo), artista: m.principal || c.artista } : c;
     // primero, la página que nombra a quien la canta, en cualquiera de los dos idiomas. Si no hay, la de una canción que se llama igual: muchas tienen cien versiones
-    const orden = lengua === 'en' ? ['en', 'es'] : ['es', 'en'], pags = {}; let w = null;
     const mira = (l, q, duda) => { const p = elige(pags[l], q); if (p) w = { texto: recorta(p.extract), enlace: p.fullurl, lengua: l, duda }; return !!p; };
-    for (const l of orden) { pags[l] = await wiki(x, l).catch(() => { fallas++; return []; }); if (mira(l, x, false)) break; }
+    for (const l of orden) { pags[l] ||= await wiki(x, l).catch(() => { fallas++; return []; }); if (mira(l, x, false)) break; }
     if (!w && x.artista) orden.some(l => mira(l, { titulo: x.titulo, artista: '' }, !!c.artista));
     if (!m && !w) { if (fallas) throw new Error('red'); memoria.set(k, null); return null; }
     const r = { titulo: m?.titulo || c.titulo, artista: m?.artista || c.artista, ...m, ...w }; if (!fallas) { if (memoria.size > 60) memoria.delete(memoria.keys().next().value); memoria.set(k, r); } return r;
