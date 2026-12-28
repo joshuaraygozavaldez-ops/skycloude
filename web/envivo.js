@@ -1,0 +1,28 @@
+// La sección «En vivo» de la página: cuánta gente, lo que viene y la versión que el admin ya soltó.
+// Creado por JOSHUARAY432 (@djjshf46)
+{
+  const R = document.documentElement, ES = () => R.dataset.l !== 'en', L = (es, en) => ES() ? es : en, N = v => v.toLocaleString(ES() ? 'es-MX' : 'en-US'), S = $('envivo'); let d = null, q = null, ult = 0;
+  Vivo.cielito(S.querySelector('.gentio'));
+  // ---------- números: aquí la página solo mira, no se cuenta a sí misma
+  const lee = async k => { const r = await RedWeb('cuenta', { k }); return r.e === 200 ? r.v : r.e === 404 ? 0 : null; };
+  const cuenta = async () => { const t = Vivo.turno(), [a, b, h, s] = await Promise.all(['a-' + t, 'a-' + (t - 1), 'd-' + Vivo.dia(), 'total'].map(lee)); if (h === null && s === null) return; const ahora = Math.max(a || 0, b || 0), hoy = Math.max(h || 0, ahora); q = Vivo.num = { ahora, hoy, total: Math.max(s || 0, hoy) }; pintaNum(); };
+  const gente = (n, es, en) => N(n) + ' ' + (n === 1 ? L('persona ' + es, 'person ' + en) : L('personas ' + es, 'people ' + en));
+  const pintaNum = () => {
+    const c = $('chipvivo'), hay = q && q.total > 0; c.hidden = !hay; S.querySelector('.gente').hidden = !hay; if (!hay) return; const t = q.ahora ? gente(q.ahora, 'volando ahora', 'flying now') : q.hoy ? gente(q.hoy, 'la usaron hoy', 'used it today') : L(`Ya está en ${N(q.total)} ${q.total === 1 ? 'aparato' : 'aparatos'}`, `Already on ${N(q.total)} ${q.total === 1 ? 'device' : 'devices'}`); c.lastElementChild.textContent = q.ahora === 0 && q.hoy === 1 ? L('1 persona la usó hoy', '1 person used it today') : t; c.classList.toggle('sin', !q.ahora);
+    $('nahora').textContent = N(q.ahora); $('lahora').textContent = q.ahora === 1 ? L('persona ahora mismo', 'person right now') : L('personas ahora mismo', 'people right now'); $('nmas').textContent = L(`${N(q.hoy)} hoy · ${N(q.total)} desde que salió`, `${N(q.hoy)} today · ${N(q.total)} since launch`);
+  };
+  // ---------- lo que viene
+  const NOM = { galaxia: 'Galaxy trail', rayos: 'Lightning trail', hielo: 'Ice trail', oro: 'Gold theme' }, fecha = f => { const [y, m, x] = f.split('-').map(Number); return new Intl.DateTimeFormat(ES() ? 'es-MX' : 'en-US', { day: 'numeric', month: 'long' }).format(new Date(y, m - 1, x)); };
+  const pintaAd = () => {
+    const c = $('adels'); if (!d) return; const { el } = Vivo, s = Object.keys(SECRETAS).filter(k => d.funciones[k] === 1).map(k => { const a = el('article', 'adel teaser'), t = el('div'), p = el('span', 'candado'); a.append(Vivo.muestra(k)); t.append(el('p', '', L(SECRETAS[k][1], NOM[k])), el('time', '', L('Muy pronto', 'Coming soon'))); p.innerHTML = Vivo.svg('M7 11V8a5 5 0 0 1 10 0v3M5.500 11h13v9h-13z'); a.append(t, p); return a; });
+    const a = d.adelantos.map(o => { const e = Vivo.tarjeta({ ...o, es: L(o.es || o.en, o.en || o.es), en: '' }), t = e.querySelector('time'); if (t && o.f) t.textContent = fecha(o.f); return e; }); c.replaceChildren(...s, ...a); if (!c.childNodes.length) c.append(el('p', 'vacio', L('Todavía no hay adelantos. Aquí va a avisar JOSHUARAY432 lo que viene.', "No sneak peeks yet. JOSHUARAY432 will post what's coming here.")));
+  };
+  // ---------- las descargas siempre son las de la versión que ya se soltó para todos
+  const pintaVer = () => {
+    const v = d?.version; if (!v?.archivos) return; const T = { android: 'Android 7+', windows: 'Windows 10/11, 64 bits', mac: 'macOS 13+' }; if (!Object.keys(T).every(k => /^Skycloude-[\d.]+-(Android\.apk|Windows\.zip|Mac\.zip)$/.test(v.archivos[k]?.[0]))) return; const era = document.querySelector('a[data-so=android]').getAttribute('href'); if (era.endsWith(v.archivos.android[0])) return;
+    for (const k in T) { document.querySelectorAll(`a[data-so=${k}]`).forEach(a => { a.href = 'descargas/' + v.archivos[k][0]; }); const s = document.querySelector(`.tarjetas a[data-so=${k}]`)?.parentNode.querySelector('small'); if (s && v.archivos[k][2]) s.textContent = `${T[k]} · ${Math.round(v.archivos[k][2] / 1048576)} MB`; }
+    document.title = 'Skycloude ' + v.v; document.querySelector('.marca b').textContent = v.v; const p = document.querySelector('.huellas pre'); if (p) p.textContent = Object.keys(T).map(k => v.archivos[k][1] + '  ' + v.archivos[k][0]).join('\n');
+  };
+  const todo = () => { pintaNum(); pintaAd(); pintaVer(); }, ciclo = async () => { ult = Date.now(); const r = await RedWeb('vivo'); if (r.e === 200) try { d = Vivo.limpia(JSON.parse(r.t)) || d; } catch { } todo(); cuenta(); };
+  new MutationObserver(todo).observe(R, { attributes: true, attributeFilter: ['data-l'] }); setTimeout(ciclo, 500); setInterval(() => { if (!document.hidden && Date.now() - ult > 15e4) ciclo(); }, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ult > 6e4) ciclo(); });
+}

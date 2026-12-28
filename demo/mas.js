@@ -1,16 +1,18 @@
-// Skycloude 3.2: ajustes de estilo, presentación, personalidad e IA propia.
+// Skycloude 3.3: ajustes de estilo, presentación, personalidad e IA propia.
 // Creado por JOSHUARAY432 (@djjshf46)
 { const c = JSON.parse(J.estado()).cfg; Idioma.pon(c.lengua || c.idioma || Idioma.sugiere()); } // antes que nada, el idioma
 const hayE = () => typeof E === 'undefined' ? null : E; // E vive en app.js
+// la app sale a internet por su propio camino: la pantalla pide por nombre y la respuesta llega después, por oye('red')
+const RedApp = (() => { let n = 0; const e = {}, red = (op, x = {}) => new Promise(r => { const k = ++n, t = setTimeout(() => { delete e[k]; r({ e: 0 }); }, 45000); e[k] = v => { clearTimeout(t); delete e[k]; r(v); }; const ya = J.servidor(JSON.stringify({ ...x, op, n: k })); if (ya) e[k](JSON.parse(ya)); }); red.llega = d => e[d.n]?.(d); return red; })();
 const Mas = (() => {
-  let U = { tema: 'noche', estela: 'puntos', intro: true }, crudo = null, prov = null, provGuardada = null, vistaE = null; const M = { chispas: Tema.chispas };
+  let U = { tema: 'noche', estela: 'puntos', intro: true, leidos: 0 }, crudo = null, prov = null, provGuardada = null, vistaE = null; const M = { chispas: Tema.chispas };
   const tema = k => { Tema.pon(k); document.querySelectorAll('#temas button').forEach(b => b.ariaChecked = String(b.dataset.t === Tema.cual)); };
   const guarda = () => J.cfg('ui', crudo = JSON.stringify(U));
-  const lee = s => { if (s === crudo) return; crudo = s; let v = {}; try { v = JSON.parse(s || '{}') || {}; } catch { } U = { tema: TEMAS[v.tema] ? v.tema : 'noche', estela: ESTELAS[v.estela] ? v.estela : 'puntos', intro: v.intro !== false }; Tema.estela = U.estela; tema(U.tema); $('verintro').checked = U.intro; document.querySelectorAll('#estelas button').forEach(b => b.ariaChecked = String(b.dataset.e === U.estela)); };
+  const lee = s => { if (s === crudo) return; crudo = s; let v = {}; try { v = JSON.parse(s || '{}') || {}; } catch { } U = { tema: TEMAS[v.tema] && Vivo.puede(v.tema) ? v.tema : 'noche', estela: ESTELAS[v.estela] && Vivo.puede(v.estela) ? v.estela : 'puntos', intro: v.intro !== false, leidos: v.leidos | 0 }; Tema.estela = U.estela; tema(U.tema); $('verintro').checked = U.intro; document.querySelectorAll('#estelas button').forEach(b => b.ariaChecked = String(b.dataset.e === U.estela)); };
 
   // ---------- temas y estelas
-  for (const k in TEMAS) { const b = Tema.boton(k); Idioma.pagina(b); b.onclick = () => { son('boton'); pulso(); U.tema = k; tema(k); guarda(); M.chispas(b, 16); }; $('temas').append(b); }
-  const mues = []; for (const [k, n] of Object.entries(ESTELAS)) { const b = document.createElement('button'), c = document.createElement('canvas'), t = document.createElement('span'); c.width = 180; c.height = 68; t.textContent = tr(n); b.dataset.e = k; b.setAttribute('role', 'radio'); b.append(c, t); b.onclick = () => { son('toc'); pulso(); U.estela = Tema.estela = k; guarda(); document.querySelectorAll('#estelas button').forEach(q => q.ariaChecked = String(q === b)); }; $('estelas').append(b); mues.push([k, c.getContext('2d'), Extra.rastro()]); }
+  for (const k in TEMAS) { const b = Vivo.marca(Tema.boton(k), k); Idioma.pagina(b); b.onclick = () => { if (!Vivo.puede(k)) return Vivo.pronto(b, k); son('boton'); pulso(); U.tema = k; tema(k); guarda(); M.chispas(b, 16); }; $('temas').append(b); }
+  const mues = []; for (const [k, n] of Object.entries(ESTELAS)) { const b = document.createElement('button'), c = document.createElement('canvas'), t = document.createElement('span'); c.width = 180; c.height = 68; t.textContent = tr(n); b.dataset.e = k; b.setAttribute('role', 'radio'); Vivo.marca(b, k).append(c, t); b.onclick = () => { if (!Vivo.puede(k)) return Vivo.pronto(b, k); son('toc'); pulso(); U.estela = Tema.estela = k; guarda(); document.querySelectorAll('#estelas button').forEach(q => q.ariaChecked = String(q === b)); }; $('estelas').append(b); mues.push([k, c.getContext('2d'), Extra.rastro()]); }
   let um = 0, uq = 0; const muestras = t => { requestAnimationFrame(muestras); if (document.hidden || !hayE() || !$('cursor').classList.contains('on') || t - um < 30) return; const q = t / 1000 % 1800, dt = Math.min(.05, (t - um) / 1000), X = q * 88, y = 28 + Math.sin(q * 2.6) * 9, a = Math.atan2(Math.cos(q * 2.6) * 23.4, 88); um = t; if (q < uq) mues.forEach(m => m[2] = Extra.rastro()); uq = q; for (const [k, c, r] of mues) { c.clearRect(0, 0, 180, 68); c.save(); c.scale(1.25, 1.25); c.translate(100 - X, 0); const px = X + Math.cos(a) * 15, py = y + Math.sin(a) * 15; r.paso(c, k, px, py, a, 30, .74, dt, q, E.cfg.color); c.translate(px, py); c.rotate(a + Math.PI * .75); dibuja(c, 30, E.cfg.color, E.cfg.avion, { vivo: .5 }); c.restore(); } }; if (!QUIETO) requestAnimationFrame(muestras);
 
   // ---------- ideas para tocar
@@ -28,6 +30,12 @@ const Mas = (() => {
   const PERS = { Normal: '', Divertido: 'Contesta con bromas cortas y mucha energía, como un amigo gracioso', Pirata: 'Habla como un pirata del aire, con «¡arr!» y «capitán»', Serio: 'Contesta formal, breve y sin bromas', Cariñoso: 'Sé muy amable y anima al usuario', 'In English': 'Always reply in simple English' };
   const ponPers = v => { J.cfg('estilo', v.trim().slice(0, 300)); listo($('estg'), tr('Guardada')); };
   for (const [n, w] of Object.entries(PERS)) { const v = tr(w), b = document.createElement('button'); b.textContent = tr(n); b.dataset.v = v; b.onclick = () => { pulso(); $('estilo').value = v; ponPers(v); }; $('pers').append(b); } $('estg').onclick = () => { pulso(); ponPers($('estilo').value); };
+
+  // ---------- en vivo: gente, adelantos, cosas secretas y panel de admin
+  // si algo secreto se guarda otra vez o el admin sale del panel, se regresa a lo de siempre
+  const revisa = () => { let c = false; if (!Vivo.puede(U.estela)) { U.estela = 'puntos'; c = true; } if (!Vivo.puede(U.tema)) { U.tema = 'noche'; c = true; } if (c) guarda(); };
+  M.vive = () => { const u = JSON.parse(J.servidor('{"op":"ultimo"}')); let cuenta = u.contar !== false; Vivo.arranca({ red: RedApp, so: 'android', chip: $('aire'), ultimo: u.t, firme: u.f, esAdmin: u.hay, leidos: U.leidos, solo: !!window.DEMO, visto: n => { U.leidos = n; guarda(); }, contar: window.DEMO ? null : v => { if (v !== undefined) { cuenta = v; J.servidor(JSON.stringify({ op: 'contar', v })); } return cuenta; }, admin: window.DEMO ? null : () => Admin.abre(), alSoltar: revisa }); };
+  $('veren').onclick = () => { pulso(); Vivo.abre(); };
 
   $('verintro').onchange = e => { son('boton'); pulso(); U.intro = e.target.checked; guarda(); };
   $('tiktok').onclick = e => { e.stopPropagation(); son('vuela'); pulso(); M.chispas($('tiktok'), 24); J.ir('tiktok'); };

@@ -1,12 +1,12 @@
 // Skycloude para iPhone. Creado por JOSHUARAY432 (@djjshf46)
-const GUARDA = 'skycloude-iphone'; let U = { tema: 'noche', estela: 'puntos', color: 0, avion: true, sonido: true, intro: true, ia: 'claude', atajos: false, visto: false, idioma: '' };
+const GUARDA = 'skycloude-iphone'; let U = { tema: 'noche', estela: 'puntos', color: 0, avion: true, sonido: true, intro: true, ia: 'claude', atajos: false, visto: false, leidos: 0, idioma: '' };
 try { U = { ...U, ...JSON.parse(localStorage.getItem(GUARDA) || '{}') }; } catch { }
 { const l = new URLSearchParams(location.search).get('l'); if (!U.idioma && /^(es|en)$/.test(l)) U.idioma = l; } Idioma.pon(U.idioma || Idioma.sugiere()); // antes que nada, el idioma
 const guarda = () => { try { localStorage.setItem(GUARDA, JSON.stringify(U)); } catch { } };
 const EN_INICIO = navigator.standalone === true || matchMedia('(display-mode:standalone)').matches, IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 let ocupado = false, vista = 'volar';
 const pinta = () => {
-  SON = U.sonido; Tema.acento(U.color); Tema.estela = ESTELAS[U.estela] ? U.estela : 'puntos'; if (Tema.cual !== U.tema) Tema.pon(U.tema);
+  SON = U.sonido; Tema.acento(U.color); Tema.estela = ESTELAS[U.estela] && Vivo.puede(U.estela) ? U.estela : 'puntos'; if (Tema.cual !== U.tema) Tema.pon(U.tema);
   Cielo.pon({ activo: true, ocupado, paso: false, cfg: { color: U.color, avion: U.avion, planea: false } }); document.body.classList.toggle('trabaja', ocupado);
   document.querySelectorAll('#temas button').forEach(b => b.ariaChecked = String(b.dataset.t === Tema.cual)); document.querySelectorAll('#cols button').forEach((b, i) => b.ariaChecked = String(i === U.color)); document.querySelectorAll('#estelas button').forEach(b => b.ariaChecked = String(b.dataset.e === Tema.estela)); document.querySelectorAll('[data-f]').forEach(b => b.ariaChecked = String(!!+b.dataset.f === U.avion)); document.querySelectorAll('[data-ia]').forEach(b => b.ariaChecked = String(b.dataset.ia === U.ia)); document.querySelectorAll('[data-c]').forEach(i => i.checked = !!U[i.dataset.c]);
   $('aviso').hidden = EN_INICIO || !IOS || U.visto; $('instala').hidden = EN_INICIO;
@@ -34,9 +34,9 @@ $('que').addEventListener('input', () => { oyo = ''; boton.textContent = tr('Hab
 const alto0 = innerHeight; addEventListener('resize', () => document.body.classList.toggle('escribe', innerHeight < alto0 * .75 && /INPUT/.test(document.activeElement?.tagName)));
 
 // ---------- estilo
-for (const k in TEMAS) { const b = Tema.boton(k); Idioma.pagina(b); b.onclick = () => { son('boton'); pon('tema', k); Tema.chispas(b, 16); }; $('temas').append(b); }
+for (const k in TEMAS) { const b = Vivo.marca(Tema.boton(k), k); Idioma.pagina(b); b.onclick = () => { if (!Vivo.puede(k)) return Vivo.pronto(b, k); son('boton'); pon('tema', k); Tema.chispas(b, 16); }; $('temas').append(b); }
 COLORES.forEach((k, i) => { const b = document.createElement('button'); b.style.background = k; b.setAttribute('role', 'radio'); b.ariaLabel = tr(NOMBRES[i]); b.onclick = () => { son('toc'); pon('color', i); }; $('cols').append(b); });
-const mues = []; for (const [k, n] of Object.entries(ESTELAS)) { const b = document.createElement('button'), c = document.createElement('canvas'), t = document.createElement('span'); c.width = 180; c.height = 68; t.textContent = tr(n); b.dataset.e = k; b.setAttribute('role', 'radio'); b.append(c, t); b.onclick = () => { son('toc'); pon('estela', k); }; $('estelas').append(b); mues.push([k, c.getContext('2d'), Extra.rastro()]); }
+const mues = []; for (const [k, n] of Object.entries(ESTELAS)) { const b = document.createElement('button'), c = document.createElement('canvas'), t = document.createElement('span'); c.width = 180; c.height = 68; t.textContent = tr(n); b.dataset.e = k; b.setAttribute('role', 'radio'); Vivo.marca(b, k).append(c, t); b.onclick = () => { if (!Vivo.puede(k)) return Vivo.pronto(b, k); son('toc'); pon('estela', k); }; $('estelas').append(b); mues.push([k, c.getContext('2d'), Extra.rastro()]); }
 let um = 0, uq = 0; const muestras = t => { requestAnimationFrame(muestras); if (document.hidden || vista !== 'cursor' || t - um < 30) return; const q = t / 1000 % 1800, dt = Math.min(.05, (t - um) / 1000), X = q * 88, y = 28 + Math.sin(q * 2.6) * 9, a = Math.atan2(Math.cos(q * 2.6) * 23.4, 88); um = t; if (q < uq) mues.forEach(m => m[2] = Extra.rastro()); uq = q; for (const [k, c, r] of mues) { c.clearRect(0, 0, 180, 68); c.save(); c.scale(1.25, 1.25); c.translate(100 - X, 0); const px = X + Math.cos(a) * 15, py = y + Math.sin(a) * 15; r.paso(c, k, px, py, a, 30, .74, dt, q, U.color); c.translate(px, py); c.rotate(a + Math.PI * .75); dibuja(c, 30, U.color, U.avion, { vivo: .5 }); c.restore(); } }; if (!QUIETO) requestAnimationFrame(muestras);
 document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { son('boton'); pon('avion', !!+b.dataset.f); }); document.querySelectorAll('[data-ia]').forEach(b => b.onclick = () => { son('boton'); pon('ia', b.dataset.ia); }); document.querySelectorAll('[data-c]').forEach(i => i.onchange = () => { son('boton'); pon(i.dataset.c, i.checked); });
 $('abreat').onclick = () => abre('shortcuts://'); $('aviso').onclick = () => { U.visto = true; guarda(); pinta(); ir('ajustes'); }; $('cred').onclick = () => { son('listo'); Tema.chispas($('cred'), 46); $('cred').classList.remove('baila'); void $('cred').offsetWidth; $('cred').classList.add('baila'); };
@@ -48,6 +48,9 @@ const idioma = l => { U.idioma = l; guarda(); let quedo = false; try { quedo = J
 document.querySelectorAll('[data-l]').forEach(b => { b.ariaChecked = String(b.dataset.l === (Idioma.en ? 'en' : 'es')); b.onclick = () => { if (b.ariaChecked === 'true') return; son('boton'); idioma(b.dataset.l); }; });
 Idioma.pagina();
 Tema.pon(U.tema); titulo(tr('¿Qué abro?')); pinta(); ir('volar'); if (U.idioma) empieza(); else { $('intro').remove(); Idioma.pregunta(idioma, 'Ayuda', 'Help'); }
+// ---------- en vivo: solo se cuenta quien la puso en su inicio y la usa como app
+{ const VN = 'skycloude-vivo'; let v = ''; try { v = localStorage.getItem(VN) || ''; } catch { } const red = async (op, x) => { const r = await RedWeb(op, op === 'late' ? { so: 'iphone' } : x); if (op === 'vivo' && r.e === 200) try { localStorage.setItem(VN, r.t); } catch { } return r; };
+  Vivo.arranca({ red, so: 'iphone', chip: $('aire'), ultimo: v, leidos: U.leidos, solo: !EN_INICIO, fotos: RedWeb.RAIZ, visto: n => { U.leidos = n; guarda(); }, contar: EN_INICIO ? RedWeb.contar : null, alSoltar: () => { if (!Vivo.puede(U.estela)) pon('estela', 'puntos'); if (!Vivo.puede(U.tema)) pon('tema', 'noche'); pinta(); } }); $('veren').onclick = () => Vivo.abre(); }
 // el espacio de la barra de arriba, para que la luna no quede debajo
 Cielo.tope(Math.max(0, (parseFloat(getComputedStyle(document.querySelector('main')).top) || 10) - 10));
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sin-red.js', { scope: './' }).catch(() => { });

@@ -3,7 +3,7 @@ const pulso = () => J.vibra(), mostrar = v => { const b = OR.indexOf(v); for (co
 const ir = v => { if (v === vista) return; const era = vista; vista = v; mostrar(v === 'volar' && E && !E.servicio ? 'permiso' : v); document.querySelectorAll('nav button').forEach(x => { x.classList.toggle('on', x.dataset.ir === v); x.setAttribute('aria-current', x.dataset.ir === v); }); $('marca').style.transform = `translateX(${OR.indexOf(v) * 100}%)`; Cielo.vista(v === 'volar' && E?.servicio ? 'volar' : v === 'volar' ? 'permiso' : v); if (era) { son('boton'); pulso(); } };
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => ir(b.dataset.ir));
 // el botón de regresar del teléfono vuelve primero a Volar
-window.atras = () => { if (vista !== 'volar') { ir('volar'); return true; } return false; };
+window.atras = () => { if (Vivo.cierra()) return true; if (vista !== 'volar') { ir('volar'); return true; } return false; };
 window.bordes = (a, b) => { document.documentElement.style.setProperty('--ar', a + 'px'); document.documentElement.style.setProperty('--ab', b + 'px'); Cielo.tope(Math.max(0, a - 10)); };
 const titulo = t => { const h = $('est'); if (h.dataset.t === t) return; h.dataset.t = t; h.setAttribute('aria-label', t); h.replaceChildren(...[...t].map((l, i) => { const s = document.createElement('span'); s.textContent = l === ' ' ? '\u00a0' : l; s.style.animationDelay = i * 28 + 'ms'; s.ariaHidden = 'true'; return s; })); };
 const res = (i, r) => { const e = $(i); e.hidden = !r; if (r) { e.textContent = r.t; e.className = 'res ' + (r.ok ? 'ok' : 'mal'); son(r.ok ? 'listo' : 'mal'); } };
@@ -22,8 +22,8 @@ function pinta(e) {
   Mas.pinta(e, antes); $('vers').textContent = e.version;
 }
 const apunta = n => { const l = document.createElement('li'), s = document.createElement('span'), h = document.createElement('time'); l.className = n.tipo; s.textContent = n.t; h.textContent = new Date(n.h).toLocaleTimeString(Idioma.zona, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[ap]\.?\s?m\.?$/i, ''); l.append(s, h); $('bita').prepend(l); while ($('bita').children.length > 60) $('bita').lastChild.remove(); };
-window.oye = (k, d) => { if (k === 'estado') pinta(d); else if (k === 'nota') apunta(d); else if (k === 'prueba') { $('pro').disabled = false; $('pro').textContent = tr('Probar conexión'); res('pror', d); if (d.ok) Cielo.fiesta(); } };
-pinta(JSON.parse(J.estado())); JSON.parse(J.bitacora()).slice(-30).forEach(apunta); ir('volar');
+window.oye = (k, d) => { if (k === 'red') RedApp.llega(d); else if (k === 'estado') pinta(d); else if (k === 'nota') apunta(d); else if (k === 'prueba') { $('pro').disabled = false; $('pro').textContent = tr('Probar conexión'); res('pror', d); if (d.ok) Cielo.fiesta(); } };
+pinta(JSON.parse(J.estado())); JSON.parse(J.bitacora()).slice(-30).forEach(apunta); ir('volar'); Mas.vive();
 
 $('ya').onclick = () => { pulso(); if (E.paso || E.ocupado) J.frenar(); else J.alterna(!E.activo); };
 $('mic').onclick = () => { pulso(); J.hablar(); };

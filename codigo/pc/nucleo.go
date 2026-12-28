@@ -1,4 +1,4 @@
-// Skycloude 3.2 para Windows y macOS. Creado por JOSHUARAY432 (@djjshf46).
+// Skycloude 3.3 para Windows y macOS. Creado por JOSHUARAY432 (@djjshf46).
 //
 // Sin argumentos abre el panel. Con --mcp atiende a la app de Claude por stdin/stdout.
 // No ejecuta comandos libres, no abre puertos hacia afuera y se detiene si mueves el mouse.
@@ -20,7 +20,7 @@ import (
 	"unicode"
 )
 
-const version = "3.2"
+const version = "3.3"
 
 var (
 	errTomado = errors.New("ALTO: la persona movió el mouse, así que ella tiene el control. Para y pregúntale antes de seguir")

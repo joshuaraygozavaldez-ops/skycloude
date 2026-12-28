@@ -403,25 +403,36 @@ func abrirApp(q string) (string, error) {
 }
 
 // ---------- clave de IA: en tu llavero. Va por la entrada estándar para que no se vea en la lista de procesos.
-func guardarClave(k string) error {
+func guardarClave(k string) error { return guardarSecreto("clave", k) }
+func leerClave() string           { return leerSecreto("clave") }
+
+// cuenta es el nombre con el que se guarda cada secreto en el llavero
+func cuenta(n string) string {
+	if n == "clave" {
+		return "skycloude"
+	}
+	return "skycloude-" + n
+}
+
+func guardarSecreto(n, k string) error {
 	if k == "" {
-		corre(8000, "", "/usr/bin/security", "delete-generic-password", "-a", "skycloude", "-s", "Skycloude")
+		corre(8000, "", "/usr/bin/security", "delete-generic-password", "-a", cuenta(n), "-s", "Skycloude")
 		return nil
 	}
-	if !reClave.MatchString(k) {
+	if !reClave.MatchString(k) && !reAdmin.MatchString(k) {
 		return errors.New("esa clave no se ve bien")
 	}
-	if _, err := corre(8000, "add-generic-password -U -a skycloude -s Skycloude -w \""+k+"\"\n", "/usr/bin/security", "-i"); err != nil {
+	if _, err := corre(8000, "add-generic-password -U -a "+cuenta(n)+" -s Skycloude -w \""+k+"\"\n", "/usr/bin/security", "-i"); err != nil {
 		return err
 	}
-	if leerClave() != k {
+	if leerSecreto(n) != k {
 		return errors.New("el llavero no guardó la clave")
 	}
 	return nil
 }
 
-func leerClave() string {
-	k, err := corre(8000, "", "/usr/bin/security", "find-generic-password", "-a", "skycloude", "-s", "Skycloude", "-w")
+func leerSecreto(n string) string {
+	k, err := corre(8000, "", "/usr/bin/security", "find-generic-password", "-a", cuenta(n), "-s", "Skycloude", "-w")
 	if err != nil {
 		return ""
 	}
@@ -442,6 +453,8 @@ func carpetasClaude() []string {
 	}
 	return nil
 }
+
+func arrancar(p string) error { return errors.New("en la Mac se reemplaza a mano") }
 
 func permisos() map[string]any {
 	var r struct{ A, P *bool }

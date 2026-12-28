@@ -1,0 +1,35 @@
+{
+ "n": 1,
+ "sello": "2026-12-28T18:00:00Z",
+ "version": {
+  "c": 303,
+  "v": "3.3",
+  "es": "Cuánta gente la está usando, en vivo.\nAdelantos de lo que viene.\nTres estelas y un tema nuevos, que se van soltando poco a poco.",
+  "en": "See how many people are using it, live.\nSneak peeks of what's coming.\nThree new trails and a theme, released little by little.",
+  "archivos": {
+   "android": [
+    "Skycloude-3.3-Android.apk",
+    "c6996cae671f874edfd77ae56c6f144ab55bbaed9f7ac42b0b9ae74eaff0f62a",
+    10825125
+   ],
+   "windows": [
+    "Skycloude-3.3-Windows.zip",
+    "0d052da5145bd144165a12b4274cc90a93539a27e56098733f96e93cad75eaec",
+    3779823
+   ],
+   "mac": [
+    "Skycloude-3.3-Mac.zip",
+    "5a1a75346038fea91dc860cb1ebebb2ba8ceea773593908445ad119504789f39",
+    7625415
+   ]
+  },
+  "firma": "MEUCIQCSNteT6xVeutkZaSStUBtsw/BljmZ2DlaWShFFn5ZzOwIgMHcMiRVMJcjA8Pxu4wkyiSax98IxVaturgpoxis9OTE="
+ },
+ "funciones": {
+  "galaxia": 0,
+  "rayos": 0,
+  "hielo": 0,
+  "oro": 0
+ },
+ "adelantos": []
+}

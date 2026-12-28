@@ -1,4 +1,4 @@
-/* Skycloude 3.2: capa de color y movimiento. Creado por JOSHUARAY432 (@djjshf46) */
+/* Skycloude 3.3: capa de color y movimiento. Creado por JOSHUARAY432 (@djjshf46) */
 :root{--m:#A79CC6;--ca:rgba(34,27,51,.93);--cb:rgba(34,27,51,.8);--oa:rgba(48,39,74,.92);--c2:#4FD8B8;--cc:#D9CDFF;--reb:cubic-bezier(.2,1.7,.4,1)}
 .caja{background:var(--ca)}.aviso,.tanq{background:var(--cb)}#orden{background:var(--oa)}#que::placeholder,#bita time,.fin{color:var(--m)}
 main{overflow:hidden;overflow:clip}

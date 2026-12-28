@@ -33,6 +33,7 @@ type ajustes struct {
 	Modelo string `json:"modelo"`
 	Estilo string `json:"estilo"`
 	Idioma string `json:"idioma"`
+	Leidos int    `json:"leidos"` // el último aviso del servidor que ya vio
 }
 
 type panel struct {
@@ -244,6 +245,8 @@ func (p *panel) api(w http.ResponseWriter, q *http.Request) {
 			c.Modelo = corta(m.V, 80)
 		case "estilo":
 			c.Estilo = corta(m.V, 300)
+		case "leidos":
+			fmt.Sscanf(m.V, "%d", &c.Leidos)
 		case "idioma":
 			if m.V == "es" || m.V == "en" {
 				c.Idioma = m.V
@@ -340,26 +343,31 @@ func correrPanel(abre bool) error {
 		p.prov = proveedor(k)
 	}
 	go p.revisar()
+	go limpiarViejos()
 	raiz, _ := fs.Sub(archivos, "panel")
 	est := http.FileServer(http.FS(raiz))
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api", p.protege(p.api))
 	mux.HandleFunc("/eventos", p.protege(p.eventos))
+	mux.HandleFunc("/red", p.protege(p.red))
 	mux.HandleFunc("/", func(w http.ResponseWriter, q *http.Request) {
 		if q.Host != p.host {
 			http.Error(w, "no", 403)
 			return
 		}
 		h := w.Header()
-		h.Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+		h.Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://joshuaraygozavaldez-ops.github.io https://raw.githubusercontent.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("Cache-Control", "no-store")
 		if q.URL.Path == "/lengua.js" { // el idioma se sabe antes de pintar la página
 			h.Set("Content-Type", "text/javascript; charset=utf-8")
 			p.mu.Lock()
-			fmt.Fprintf(w, "window.LENGUA=%q", p.cfg.Idioma)
+			l, n := p.cfg.Idioma, p.cfg.Leidos
 			p.mu.Unlock()
+			v, _ := os.ReadFile(archivoVivo()) // lo último que se supo del servidor, para no empezar en blanco
+			j, _ := json.Marshal(obj{"t": string(v), "f": edicionDe(v, false).firmada(), "contar": !leerUso().No, "hay": leerSecreto("admin") != "", "leidos": n})
+			fmt.Fprintf(w, "window.LENGUA=%q;window.VIVO=%s", l, j)
 			return
 		}
 		est.ServeHTTP(w, q)

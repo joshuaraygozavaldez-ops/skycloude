@@ -1,0 +1,4 @@
+/* Panel de admin en la página. Creado por JOSHUARAY432 (@djjshf46) */
+:root{--ar:env(safe-area-inset-top,0px);--ab:env(safe-area-inset-bottom,0px)}main{inset:max(var(--ar),10px) 0 calc(24px + var(--ab))}h1{text-wrap:balance}
+.vuelta{align-self:center;color:var(--s);padding:14px;margin-top:10px;text-underline-offset:4px}
+@media(min-width:760px){#volar{width:560px;left:50%;margin-left:-280px;right:auto}}

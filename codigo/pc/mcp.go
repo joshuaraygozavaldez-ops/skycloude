@@ -42,6 +42,7 @@ func servir(in io.Reader, out io.Writer) {
 				case "tools/list":
 					res["result"] = obj{"tools": herramientas()}
 				case "tools/call":
+					presente()
 					marcar() // cada llamada parte de donde esté el mouse: la persona lo mueve para aprobar
 					b, mal, _ := v.usar(m.Params.Name, m.Params.Arguments)
 					res["result"] = obj{"content": b, "isError": mal}

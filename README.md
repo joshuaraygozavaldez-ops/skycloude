@@ -1,5 +1,5 @@
 <p align="center"><img src="web/icono-512.png" width="140" alt="Skycloude"></p>
-<h1 align="center">Skycloude 3.2</h1>
+<h1 align="center">Skycloude 3.3</h1>
 <p align="center">Dile qué hacer. Skycloude lo hace. · Tell it what to do. Skycloude does it.<br><b>Creado por JOSHUARAY432 · <a href="https://www.tiktok.com/@djjshf46">@djjshf46 en TikTok</a></b></p>
 <p align="center"><a href="https://joshuaraygozavaldez-ops.github.io/skycloude/"><b>Abrir la página · Open the website</b></a></p>
 
@@ -7,9 +7,9 @@
 
 | Aparato · Device | Archivo · File |
 |---|---|
-| Android 7+ | [Skycloude-3.2-Android.apk](descargas/Skycloude-3.2-Android.apk) |
-| Windows 10/11 (64 bits) | [Skycloude-3.2-Windows.zip](descargas/Skycloude-3.2-Windows.zip) |
-| macOS 13+ (beta) | [Skycloude-3.2-Mac.zip](descargas/Skycloude-3.2-Mac.zip) |
+| Android 7+ | [Skycloude-3.3-Android.apk](descargas/Skycloude-3.3-Android.apk) |
+| Windows 10/11 (64 bits) | [Skycloude-3.3-Windows.zip](descargas/Skycloude-3.3-Windows.zip) |
+| macOS 13+ (beta) | [Skycloude-3.3-Mac.zip](descargas/Skycloude-3.3-Mac.zip) |
 | iPhone (iOS 16+) | [Ábrela en Safari · Open it in Safari](https://joshuaraygozavaldez-ops.github.io/skycloude/iphone/) |
 
 El tutorial completo, en español y en inglés, está en [la página](https://joshuaraygozavaldez-ops.github.io/skycloude/).
@@ -35,6 +35,14 @@ Skycloude drives your phone or computer with the AI you choose: your Claude chat
 
 **Be careful:** it asks for strong permissions. While it works, the AI you choose receives the text and screenshots of your screen. It asks before pressing buttons like buy, send, delete or install, but it isn't perfect, so watch it. The Android connection address is like the key to your phone: never share it.
 
+## En vivo y panel de admin · Live and admin panel
+
+La página y las apps leen un solo archivo público, `servidor/vivo.json`: los adelantos, qué está suelto para todos y cuál es la última versión. Son datos; de ahí nunca se ejecuta nada. Solo lo puede cambiar el dueño, desde el panel de admin (en la app: **En vivo › Soy el admin**; en la web: `admin/`). El panel usa una llave de GitHub del dueño, limitada a este repositorio, y cada versión nueva va firmada: Skycloude no abre ni instala una que no traiga esa firma.
+
+Para saber cuánta gente la usa, cada aparato suma uno a un contador público y gratuito, [Abacus](https://github.com/JasonLovesDoggo/abacus). No manda tu nombre, tu cuenta ni nada de tu pantalla, y se apaga en **En vivo**. El número es aproximado.
+
+The website and the apps read one public file, `servidor/vivo.json`: sneak peeks, what has been released and the latest version. It's data only; nothing in it is ever executed. Only the owner can change it, from the admin panel, with a GitHub key limited to this repository. Every new version is signed, and Skycloude won't open or install one without that signature. To know how many people use it, each device adds one to a free public counter, Abacus. It doesn't send your name, your account or anything from your screen, and you can turn it off in **Live**. The number is approximate.
+
 ## Reseñas y estrellas · Reviews and stars
 
 La página muestra las reseñas reales del repositorio. Cada una es un *issue* cuyo título empieza con estrellas, por ejemplo `★★★★☆ Reseña`. La gente la escribe desde la página, con su cuenta de GitHub. Para quitar una reseña, cierra o borra ese *issue*. Si usas tu propio dominio, escribe tu repositorio en `<meta name="repositorio">`, dentro de `index.html`.
@@ -45,6 +53,7 @@ The page shows this repository's real reviews. Each one is an issue whose title 
 
 - `codigo/pc`: Windows y macOS (Go, sin dependencias). Se construye con `construir.sh`.
 - `codigo/android`: la interfaz de la app y lo que cambió desde Vuelo 3.
-- `iphone`, `demo`, `web`: la página y la app web.
+- `iphone`, `demo`, `web`, `admin`: la página, la app web y el panel de admin.
+- `servidor`: lo que leen todos en vivo.
 
 Las licencias de terceros están en [LICENCIAS.md](LICENCIAS.md). Skycloude no es una app oficial de Anthropic, OpenAI, Google, Apple ni Microsoft.

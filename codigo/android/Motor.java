@@ -13,7 +13,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Skycloude 3.2, creado por JOSHUARAY432 (@djjshf46): deja pensar a OpenAI y Gemini ademas de Claude, y guarda la personalizacion.
+/** Skycloude 3.3, creado por JOSHUARAY432 (@djjshf46): deja pensar a OpenAI y Gemini ademas de Claude, y guarda la personalizacion.
  *  Traduce los mensajes que arma Cerebro (formato de Claude) al formato de cada IA, y de regreso. */
 final class Motor {
     static final String CLAVE = "sk-ant-[\\w-]{20,}|sk-(?!ant-)[\\w-]{20,}|(AIza|AQ\\.)[\\w.-]{20,}";

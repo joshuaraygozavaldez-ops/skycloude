@@ -621,11 +621,14 @@ func cifra(p string, in []byte) ([]byte, error) {
 	return append([]byte(nil), unsafe.Slice(o.p, o.n)...), nil
 }
 
-func archivoClave() string { return filepath.Join(dirDatos(), "clave.bin") }
+func archivoSecreto(n string) string { return filepath.Join(dirDatos(), n+".bin") }
 
-func guardarClave(k string) error {
+func guardarClave(k string) error { return guardarSecreto("clave", k) }
+func leerClave() string           { return leerSecreto("clave") }
+
+func guardarSecreto(n, k string) error {
 	if k == "" {
-		if err := os.Remove(archivoClave()); err != nil && !os.IsNotExist(err) {
+		if err := os.Remove(archivoSecreto(n)); err != nil && !os.IsNotExist(err) {
 			return err
 		}
 		return nil
@@ -635,11 +638,11 @@ func guardarClave(k string) error {
 		return err
 	}
 	os.MkdirAll(dirDatos(), 0o755)
-	return os.WriteFile(archivoClave(), b, 0o600)
+	return os.WriteFile(archivoSecreto(n), b, 0o600)
 }
 
-func leerClave() string {
-	b, err := os.ReadFile(archivoClave())
+func leerSecreto(n string) string {
+	b, err := os.ReadFile(archivoSecreto(n))
 	if err != nil {
 		return ""
 	}
@@ -664,6 +667,9 @@ func carpetasClaude() []string {
 	}
 	return r
 }
+
+// arrancar abre un programa aparte, sin esperar a que termine
+func arrancar(p string) error { return ejecuta(p, "") }
 
 func permisos() map[string]any { return nil } // Windows no pide permisos aparte
 func pedirPermiso(string)      {}

@@ -8,7 +8,7 @@ import (
 )
 
 // La estela que deja el mouse cuando lo mueve Skycloude: arcoíris, fuego, estrellas, corazones,
-// burbujas o puntos. Aquí está el dibujo; la ventana transparente donde se ve está en estela_win.go.
+// burbujas, galaxia, rayos, hielo o puntos. Aquí está el dibujo; la ventana transparente donde se ve está en estela_win.go.
 
 type pt struct{ x, y float64 }
 
@@ -183,12 +183,37 @@ var (
 		o = curva(o, pt{-1, 0}, pt{-1, -.5523}, pt{-.5523, -1}, pt{0, -1}, 6)
 		return curva(o, pt{0, -1}, pt{.8, -1}, pt{1.35, -.28}, pt{2.5, 0}, 7)
 	}()
+	fChispa = func() (o []pt) {
+		for i := 0; i < 8; i++ {
+			a, h := math.Pi*float64(i)/4, 1.0
+			if i%2 == 1 {
+				h = .24
+			}
+			o = append(o, pt{math.Cos(a) * h, math.Sin(a) * h})
+		}
+		return
+	}()
+	fCristal = []pt{{0, -1}, {.42, -.1}, {0, 1}, {-.42, -.1}}
+	// un copo y el mismo copo más gordo, que hace de orilla
+	brazo    = []pt{{.14, -.09}, {.46, -.08}, {.64, -.3}, {.76, -.22}, {.66, -.08}, {1, -.07}, {1, .07}, {.66, .08}, {.76, .22}, {.64, .3}, {.46, .08}, {.14, .09}}
+	fCopo    = copo(brazo)
+	fOrilla  = copo([]pt{{.2, -.2}, {.44, -.2}, {.62, -.47}, {.95, -.26}, {.82, -.2}, {1.14, -.2}, {1.14, .2}, {.82, .2}, {.95, .26}, {.62, .47}, {.44, .2}, {.2, .2}})
 	fCorazon = func() []pt {
 		o := []pt{{0, .95}}
 		o = curva(o, pt{0, .95}, pt{-1.5, -.1}, pt{-.85, -1.15}, pt{0, -.42}, 14)
 		return curva(o, pt{0, -.42}, pt{.85, -1.15}, pt{1.5, -.1}, pt{0, .95}, 14)
 	}()
 )
+
+func copo(b []pt) (o []pt) {
+	for i := 0; i < 6; i++ {
+		s, c := math.Sincos(float64(i) * math.Pi / 3)
+		for _, q := range b {
+			o = append(o, pt{q.x*c - q.y*s, q.x*s + q.y*c})
+		}
+	}
+	return
+}
 
 func haz(n int, f func(float64) pt) (o []pt) {
 	for i := 0; i < n; i++ {
@@ -212,8 +237,28 @@ func aro(o []pt, x, y, n, g float64) []pt {
 	return o
 }
 
+// tramo es una raya de a a b con ese grueso y puntas cuadradas
+func tramo(o []pt, a, b pt, g float64) []pt {
+	dx, dy := b.x-a.x, b.y-a.y
+	h := math.Hypot(dx, dy)
+	if h < .01 {
+		return o[:0]
+	}
+	dx, dy = dx/h*g/2, dy/h*g/2
+	return append(o[:0], pt{a.x - dx*.6 - dy, a.y - dy*.6 + dx}, pt{b.x + dx*.6 - dy, b.y + dy*.6 + dx}, pt{b.x + dx*.6 + dy, b.y + dy*.6 - dx}, pt{a.x - dx*.6 + dy, a.y - dy*.6 - dx})
+}
+
+// tiembla da siempre lo mismo para el mismo nudo y el mismo instante: así el rayo tiembla sin parpadear
+func tiembla(n, t, s int) float64 {
+	v := math.Sin(float64(n)*127.1+float64(t)*311.7+float64(s)*74.7) * 43758.5453
+	return (v-math.Floor(v))*2 - 1
+}
+
 // ---------- estela
 var (
+	nebula = [4]uint32{0x7A5CFF, 0xC86BFF, 0x4F9DFF, 0xFF6BD6}
+	astro  = [4]uint32{0xFFFFFF, 0xBFE3FF, 0xFFD0F2, 0xFFF3B8}
+	nieve  = [4]uint32{0xFFFFFF, 0xCDEBFF, 0x8FD6FF, 0xE6F7FF}
 	arco   = [5]uint32{0xFF6B7A, 0xFFB454, 0xFFDD4A, 0x9BE35A, 0x5AB0FF}
 	amor   = [4]uint32{0xFF7EB6, 0xFF5C8A, 0xFFB3D1, 0xFF6B7A}
 	colorE = [10]uint32{0xA48BFF, 0x4FD8B8, 0xFF8A65, 0xFF7EB6, 0xFFB454, 0xFF6B7A, 0x5AB0FF, 0x9BE35A, 0xFFDD4A, 0xDC78FF}
@@ -278,7 +323,7 @@ func (e *estela) anda(dt float64, puntos []pt, vuela bool) {
 	e.motas = e.motas[:j]
 	j = 0
 	for _, n := range e.cinta {
-		if n.t += dt; n.t >= vidaCinta {
+		if n.t += dt; n.t >= vidaCinta || e.cual == "rayos" && n.t >= .5 {
 			continue
 		}
 		f := 1 - min(1, dt*1.4)
@@ -330,6 +375,20 @@ func (e *estela) suelta(a, b pt, dt, atraso float64) {
 		}
 		return
 	}
+	if e.cual == "rayos" {
+		e.resto = min(60, e.resto+(dt*60+largo)/9)
+		n := int(e.resto)
+		e.resto -= float64(n)
+		for i := 1; i <= n; i++ {
+			u := float64(i) / float64(n)
+			if len(e.cinta) >= 260 {
+				e.cinta = append(e.cinta[:0], e.cinta[1:]...)
+			}
+			e.cinta = append(e.cinta, nudo{a.x + (b.x-a.x)*u, a.y + (b.y-a.y)*u, 34 * d, 58 * d, atraso + (1-u)*dt, e.cuenta})
+			e.cuenta++
+		}
+		return
+	}
 	quieta, cada := 0.0, 13.0
 	switch e.cual {
 	case "fuego":
@@ -340,6 +399,10 @@ func (e *estela) suelta(a, b pt, dt, atraso float64) {
 		quieta, cada = 4.5, 19
 	case "burbujas":
 		quieta, cada = 5.5, 15
+	case "galaxia":
+		quieta, cada = 18, 5
+	case "hielo":
+		quieta, cada = 7, 12
 	}
 	e.resto += dt*quieta + largo/cada
 	for i := 0; e.resto >= 1 && i < 220 && len(e.motas) < 1100; i++ {
@@ -368,6 +431,22 @@ func (e *estela) suelta(a, b pt, dt, atraso float64) {
 		case "burbujas":
 			m.vx, m.vy = (az()-.5)*30*d, -(24+az()*42)*d
 			m.m, m.s, m.w = .95+az()*.55, (3.6+az()*6.4)*d, az()*6
+		case "galaxia": // las nubecitas llevan 10 más en k
+			m.x += (az() - .5) * 6 * d
+			m.y += (az() - .5) * 6 * d
+			if az() < .42 {
+				m.k += 10
+				m.vx, m.vy = (7+(az()-.5)*16)*d, (9+(az()-.5)*16)*d
+				m.m, m.s = .8+az()*.5, (7+az()*6)*d
+			} else {
+				m.vx, m.vy = (9+(az()-.5)*34)*d, (12+(az()-.5)*34)*d
+				m.m, m.s, m.w = .7+az()*.6, (4+az()*5)*d, az()*6
+			}
+		case "hielo":
+			m.x += (az() - .5) * 8 * d
+			m.y += (az() - .5) * 8 * d
+			m.vx, m.vy = (5+(az()-.5)*30)*d, (16+az()*34)*d
+			m.m, m.s, m.w = .9+az()*.55, (6+az()*5.4)*d, (az()-.5)*3.4
 		default:
 			m.m, m.s = .62, 3.4*d
 		}
@@ -381,6 +460,29 @@ func (e *estela) pinta(l *lienzo) {
 	switch e.cual {
 	case "arcoiris":
 		e.pintaCinta(l)
+	case "rayos":
+		e.pintaRayos(l)
+	case "galaxia": // primero las nubecitas de color, y encima las estrellas que dan vueltas
+		for _, m := range e.motas {
+			if m.k < 10 {
+				continue
+			}
+			z := 1 - m.t/m.m
+			n, a := m.s*(1+1.1*(1-z)), min(1, z*1.7)*min(1, m.t/.1)
+			for i := 0; i < 6; i++ { // seis círculos encimados hacen la orilla suave
+				e.buf = pon(e.buf, fCirculo, m.x, m.y, n*(1-float64(i)*.16), 0)
+				l.rellena(e.buf, nebula[m.k-10], .115*a)
+			}
+		}
+		for _, m := range e.motas {
+			if m.k >= 10 {
+				continue
+			}
+			z, g := 1-m.t/m.m, m.t*5+m.w
+			r := 6 * d * (1 - z)
+			e.buf = pon(e.buf, fChispa, m.x+math.Cos(g)*r, m.y+math.Sin(g)*r, m.s*min(1, m.t/.12)*(.5+.5*z), m.r+m.t)
+			l.rellena(e.buf, astro[m.k], (.45+.55*math.Abs(math.Sin(m.t*8+m.w)))*min(1, z*2.2))
+		}
 	case "fuego": // primero lo rojo y naranja de todas las llamas, y encima los centros amarillos
 		for capa := 0; capa < 2; capa++ {
 			for _, m := range e.motas {
@@ -410,6 +512,18 @@ func (e *estela) pinta(l *lienzo) {
 				c := [4]uint32{0xFFDD4A, 0xFFF3B8, brilla[e.col], colorE[e.col]}[m.k]
 				e.buf = pon(e.buf, fEstrella, m.x, m.y, m.s*sale*(.45+.55*z), m.r+m.w*m.t)
 				l.rellena(e.buf, c, .98*min(1, z*2))
+			case "hielo":
+				x, n, g, a := m.x+math.Sin(m.t*3+m.r)*5*d, m.s*sale*(.62+.38*z), m.r+m.w*m.t, min(1, z*2.1)
+				if m.k == 2 {
+					e.buf = pon(e.buf, fCristal, x, m.y, n*1.24, g)
+					l.rellena(e.buf, 0x3F9AE0, .6*a)
+					e.buf = pon(e.buf, fCristal, x, m.y, n, g)
+				} else {
+					e.buf = pon(e.buf, fOrilla, x, m.y, n, g) // sin esta orilla la nieve no se ve sobre fondo blanco
+					l.rellena(e.buf, 0x3F9AE0, .6*a)
+					e.buf = pon(e.buf, fCopo, x, m.y, n, g)
+				}
+				l.rellena(e.buf, nieve[m.k], .98*a)
 			case "corazones":
 				e.buf = pon(e.buf, fCorazon, m.x+math.Sin(m.t*5+m.w)*4*d, m.y, m.s*sale*(.7+.3*z), math.Sin(m.t*4+m.w)*.24)
 				l.rellena(e.buf, amor[m.k], .98*min(1, z*2.2))
@@ -440,6 +554,55 @@ func (e *estela) pinta(l *lienzo) {
 		s := 1 - (1-u)*(1-u)*(1-u)
 		e.buf = aro(e.buf, q.x, q.y, (6+24*s)*d, 3*(1-u)*d)
 		l.rellena(e.buf, colorE[e.col], .9*(1-u))
+	}
+}
+
+// pintaRayos dibuja dos hilos eléctricos que tiemblan por donde pasó el mouse
+func (e *estela) pintaRayos(l *lienzo) {
+	n := len(e.cinta)
+	if n < 2 {
+		return
+	}
+	d, tic := e.d, int(e.t*22)
+	p, z := make([]pt, n, n+1), make([]float64, n, n+1)
+	for hilo := 1; hilo >= 0; hilo-- {
+		p, z = p[:n], z[:n]
+		for i, q := range e.cinta {
+			k := q.t / .5
+			a := 9 * d * min(1, k*4.5)
+			p[i], z[i] = pt{q.x + tiembla(q.n, tic, hilo)*a, q.y + tiembla(q.n, tic, hilo+5)*a}, max(0, 1-k)
+		}
+		if e.hay {
+			p, z = append(p, e.ult), append(z, 1)
+		}
+		luz, centro := colorE[e.col], uint32(0xFFFFFF)
+		if hilo == 1 {
+			luz, centro = 0x5AB0FF, 0xD9F1FF
+		}
+		for i := 1; i < len(p); i++ {
+			for v := 0.0; v < 2; v++ {
+				e.buf = tramo(e.buf, p[i-1], p[i], (2+6*z[i])*(1-v*.45)*d)
+				l.rellena(e.buf, luz, .2*min(1, z[i]*1.6))
+			}
+		}
+		for i := 1; i < len(p); i++ {
+			a := .96 * min(1, z[i]*1.8)
+			e.buf = tramo(e.buf, p[i-1], p[i], (.8+1.5*z[i])*d)
+			l.rellena(e.buf, centro, a)
+			m := e.cuenta
+			if i < n {
+				m = e.cinta[i].n
+			}
+			if tiembla(m, tic, 9) > .62 { // una chispa que se abre
+				s, c := math.Sincos(tiembla(m, tic, 11) * math.Pi)
+				r := (8 + 8*z[i]) * d
+				medio := pt{p[i-1].x + c*r*.5 + tiembla(m, tic, 13)*3*d, p[i-1].y + s*r*.5}
+				e.buf = tramo(e.buf, p[i-1], medio, (.7+.7*z[i])*d)
+				l.rellena(e.buf, centro, a)
+				e.buf = tramo(e.buf, medio, pt{p[i-1].x + c*r, p[i-1].y + s*r}, (.7+.5*z[i])*d)
+				l.rellena(e.buf, centro, a)
+			}
+		}
 	}
 }
 

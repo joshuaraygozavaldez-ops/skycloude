@@ -12,7 +12,7 @@
   Tema.estela = 'arcoiris'; Tema.pon(lee('tema') || 'noche'); cielo(); setTimeout(() => { aire = true; cielo(); }, QUIETO ? 0 : 900);
   let lista = false, cola = []; // lo que toques antes de que cargue la demo se guarda y se manda después
   const frame = document.querySelector('iframe'), manda = m => { if (lista) frame.contentWindow.postMessage(m, '*'); else cola.push(m); }, pinta = i => { color = i; pon('color', i); cielo(); document.querySelectorAll('#pinturas button').forEach((b, k) => { b.ariaPressed = String(k === i); }); manda({ color: i, tema: Tema.cual }); };
-  const marca = () => document.querySelectorAll('#cielos button').forEach(b => b.ariaPressed = String(b.dataset.t === Tema.cual)); [...Object.keys(TEMAS)].forEach((k, i) => { const b = Tema.boton(k); b.removeAttribute('role'); b.ariaLabel = TEMAS[k][0]; b.title = TEMAS[k][0]; b.onclick = () => { Tema.pon(k); pon('tema', k); pinta([0, 1, 6, 3, 2, 8][i]); marca(); Cielo.gira(); Tema.chispas(b, 20); }; $('cielos').append(b); }); marca();
+  const marca = () => document.querySelectorAll('#cielos button').forEach(b => b.ariaPressed = String(b.dataset.t === Tema.cual)); Object.keys(TEMAS).filter(k => !SECRETAS[k]).forEach((k, i) => { const b = Tema.boton(k); b.removeAttribute('role'); b.ariaLabel = TEMAS[k][0]; b.title = TEMAS[k][0]; b.onclick = () => { Tema.pon(k); pon('tema', k); pinta([0, 1, 6, 3, 2, 8][i]); marca(); Cielo.gira(); Tema.chispas(b, 20); }; $('cielos').append(b); }); marca();
   document.querySelector('.hero').addEventListener('click', e => { if (!e.target.closest('a,button') && Cielo.sobre(e.clientX, e.clientY)) Cielo.fiesta(); });
 
   // ---------- el botón principal se adapta a tu aparato
