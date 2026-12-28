@@ -9,7 +9,7 @@ Skycloude es de JOSHUARAY432 (@djjshf46). Incluye estas piezas de otras personas
 | Bricolage Grotesque | Letra de todas las versiones | SIL OFL 1.1 | https://github.com/ateliertriay/bricolage |
 | Biblioteca estándar de Go | Windows y macOS | BSD de 3 cláusulas | https://go.dev |
 
-La historia de las canciones viene de Wikipedia (CC BY-SA 4.0) y los datos de los discos, de MusicBrainz (CC0). La app enlaza cada página de donde los tomó.
+La historia de las canciones viene de Wikipedia (CC BY-SA 4.0) y los datos de los discos, de MusicBrainz (CC0). La app enlaza cada página de donde los tomó. Las portadas son de sus dueños: la app no las guarda ni las reparte, solo las muestra desde Cover Art Archive o desde la app de música que está sonando. Las letras tampoco vienen con la app: las pega cada persona.
 
 La música de los tráileres es «En la gruta del rey de la montaña», de Edvard Grieg (1875, dominio público), en una versión electrónica hecha para Skycloude.
 

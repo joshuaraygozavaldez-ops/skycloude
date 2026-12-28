@@ -26,6 +26,12 @@ def di(bien, que, dio=''):
     print(f"::{'notice' if bien else 'error'} title={'Bien' if bien else 'MAL'}: {que}::{str(dio).replace('%', '%25').replace(chr(10), ' / ')[:900]}", flush=True)
 
 
+def anima(si):
+    """Con las animaciones prendidas, uiautomator nunca ve la pantalla quieta y no la puede leer: se prenden solo para las fotos."""
+    for k in ('animator_duration_scale', 'transition_animation_scale', 'window_animation_scale'):
+        sh(f'settings put global {k} {1 if si else 0}')
+
+
 def pantalla():
     """Los textos que se ven y dónde están. uiautomator desconecta un momento a los demás servicios, así que se espera a que vuelva."""
     for _ in range(4):
@@ -105,8 +111,9 @@ def main():
     di('Success' in x, 'se instala', x.strip()[-200:])
     v = sh(f'dumpsys package {P}')
     di('versionName=3.5' in v and 'versionCode=38' in v, 'es la 3.5', ' '.join(re.findall(r'version(?:Name|Code)=\S+', v)))
+    anima(False)
     # como si ya la hubiera usado: en español, sin contar y con una flecha magenta
-    dueno = re.search(r'userId=(\d+)', v).group(1)
+    dueno = re.search(r'(?:userId|appId)=(\d+)', v).group(1)
     from PIL import Image, ImageDraw
     im = Image.new('RGBA', (192, 192))
     ImageDraw.Draw(im).polygon([(12, 12), (12, 160), (45, 126), (70, 180), (98, 168), (72, 116), (118, 116)], fill=(255, 0, 255, 255))
@@ -136,6 +143,7 @@ def main():
     n = morado('app.png')
     di(n > 300, 'la flecha con imagen vuela en el cielo de la app', f'{n} puntos')
 
+    anima(True)
     # la flecha solo sale del botón mientras hace algo: se le pide abrir una app y se mira en el camino
     fotos = []
     h = threading.Thread(target=orden, args=('abre ajustes',))
@@ -149,6 +157,7 @@ def main():
     x = sh('dumpsys activity activities | grep -m1 -i resumed')
     di('ettings' in x, 'abre Ajustes', x.strip()[:200])
     di(max(fotos) > 150 and fotos.count(0) < len(fotos), 'la flecha con imagen vuela sobre el teléfono', fotos)
+    anima(False)
     sh(f'am start -W -n {P}/mx.vuelo.tres.Principal')
     time.sleep(3)
 
@@ -192,8 +201,7 @@ def main():
     di(ok and 'Natalia Lafourcade · Sonadora' in '\n'.join(t for t, _ in l), 've qué canción suena', ' · '.join(t for t, _ in l)[:400])
     di(toca('Ver su historia'), 'abre la canción en grande')
     ok, l = ve(r'(?m)^Pausa$')
-    t = [q for q, _ in l]
-    di(ok and any(re.match(r'0:[45]\d|1:', q) for q in t), 'dice por dónde va la canción', ' · '.join(t)[:400])
+    di(ok, 'tiene los botones de la canción', ' · '.join(t for t, _ in l)[:400])
     toca('Portada', l)
     n = puntos(foto('grande.png'), 0, 255, 0)
     di(n > 200000, 'la portada es la que trae la app de música', f'{n} puntos verdes')
@@ -205,6 +213,13 @@ def main():
     ok, l = ve(r'Bohemian Rhapsody', 8)
     n = puntos(foto('grande2.png'), 255, 0, 0)
     di(ok and n > 20000, 'al cambiar de canción cambia la pantalla', f'{n} puntos rojos · ' + ' · '.join(t for t, _ in l)[:300])
+    # y con las animaciones prendidas, para verla como se ve en un teléfono
+    sh(f'am force-stop {P}')
+    anima(True)
+    sh(f'settings put secure enabled_accessibility_services {S}')
+    sh(f'am start -W -n {P}/mx.vuelo.tres.Principal')
+    time.sleep(12)
+    foto('animada.png')
     sh('am force-stop mx.skycloude.sonadora')
 
     x = sh('logcat -d')

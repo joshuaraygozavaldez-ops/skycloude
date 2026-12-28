@@ -2,19 +2,21 @@
 
 ## 3.5 (en pruebas · in testing)
 
-Windows, Mac y iPhone. La de iPhone ya está en línea; las de Windows y Mac esperan a que el dueño las firme y las suelte. Android sigue en la 3.4.
+Windows, Mac, Android y iPhone. La de iPhone ya está en línea; las de Windows, Mac y Android esperan a que el dueño las firme y las suelte.
 
 ### Nuevo
-- **Rutinas** (Windows y Mac): un nombre que hace hasta 12 órdenes. Se corren con un clic, escribiendo, por voz o desde el chat de Claude. El editor dice cuáles son gratis y cuáles necesitan IA.
-- **La historia de la canción:** qué cuenta, cuándo salió, en qué disco, en qué país y con qué disquera. En la computadora reconoce lo que suena en Spotify o YouTube; en iPhone se escribe el nombre. Los datos son de Wikipedia y MusicBrainz.
+- **Rutinas** (Windows, Mac y Android): un nombre que hace hasta 12 órdenes. Se corren con un clic, escribiendo, por voz o desde el chat de Claude. El editor dice cuáles son gratis y cuáles necesitan IA.
+- **La historia de la canción:** qué cuenta, cuándo salió, en qué disco, en qué país y con qué disquera. En la computadora reconoce lo que suena en Spotify o YouTube, y en Android, en cualquier app de música; en iPhone se escribe el nombre. Los datos son de Wikipedia y MusicBrainz.
+- **Música en grande:** la portada, un fondo que se mueve con sus colores y las líneas de la historia avanzando solas. En Android también trae por dónde va la canción, la pausa y la siguiente. La letra la pega la persona, se pone a tiempo con un toque por línea y se queda en su aparato: Skycloude no baja letras.
 - **Tu flecha con tu imagen:** eliges una foto, la acomodas y se recorta en forma de cursor, avión o flecha. En Windows también cambia la flecha del mouse mientras lo mueve Skycloude.
-- **Temporizadores y recordatorios** (Windows y Mac): «temporizador de 10 minutos para la pizza». Suenan aunque cierres la ventana.
+- **Temporizadores y recordatorios** (Windows, Mac y Android): «temporizador de 10 minutos para la pizza». Suenan aunque cierres la ventana.
 - **Varias órdenes juntas, sin IA:** «abre Spotify, pon el volumen al 30 y minimiza todo».
 - **Cuentas:** «15% de 340», «raíz cuadrada de 81».
 - **Elegir qué versión instalar,** debajo de «Actualizar» y en la página. Solo aparecen las firmadas que ya se soltaron.
 - Teclado: `Esc` frena, `↑` trae la orden de antes, `/` escribe y `Alt+1` a `Alt+6` cambia de sección.
 - «Copiar diagnóstico», sin claves, órdenes ni nada de la pantalla. También `skycloude --diagnostico` y `skycloude --orden "modo estudio"`.
 - iPhone: órdenes favoritas con estrella.
+- Android: también abre en teléfonos con un WebView de 2020, donde la 3.4 se quedaba en la entrada.
 
 ### Más seguro
 - Un botón con una frase larga («Al hacer clic aquí confirmas tu compra…») ya se lee completo antes de tocarlo. Antes solo contaba la primera palabra y podía no preguntar.
@@ -35,7 +37,7 @@ Windows, Mac y iPhone. La de iPhone ya está en línea; las de Windows y Mac esp
 
 ---
 
-**In English:** routines, the story and release details of the song that's playing, your own picture as the arrow, timers, several commands at once with no AI, math, a version picker, keyboard shortcuts and diagnostics. Safer clicks: long button names are read in full, invisible letters can't hide “Buy”, and stale screen numbers are rejected. Searches keep accents, your AI spends less and notices when it's stuck. iPhone is live; Windows and Mac are waiting to be signed and released; Android stays on 3.4.
+**In English:** routines, the story and release details of the song that's playing, a full-screen player with a moving cover and lines (lyrics are pasted by you and stay on your device), your own picture as the arrow, timers, several commands at once with no AI, math, a version picker, keyboard shortcuts and diagnostics. Safer clicks: long button names are read in full, invisible letters can't hide “Buy”, and stale screen numbers are rejected. Searches keep accents, your AI spends less and notices when it's stuck. iPhone is live; Windows, Mac and Android are waiting to be signed and released.
 
 ## 3.4
 Botón «Conectar con Claude», conserva la dirección al reiniciar y la conexión se levanta sola.
