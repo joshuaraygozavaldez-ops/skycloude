@@ -1,0 +1,35 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Skycloude</title><meta name="description" content="Skycloude para iPhone: escribe o di una orden y se abre la app correcta. Creado por JOSHUARAY432 (@djjshf46)."><meta name="theme-color" content="#15111F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Skycloude"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="../web/apple-touch-icon.png"><link rel="icon" href="../web/favicon.png"><link rel="stylesheet" href="../web/estilo.css"><link rel="stylesheet" href="../web/mas.css"><link rel="stylesheet" href="iphone.css"></head><body>
+<canvas id="cielo" aria-hidden="true"></canvas><canvas id="chis" aria-hidden="true"></canvas>
+<button id="intro" aria-label="Skycloude 3.2. Creado por JOSHUARAY432, @djjshf46. Toca para entrar"><span class="orbe"><i></i><i></i><i></i><canvas id="introav" width="300" height="300"></canvas></span><strong id="intron" aria-hidden="true"></strong><em>3.2</em><span class="por">Creado por <b>JOSHUARAY432</b><small>@djjshf46</small></span></button>
+<main>
+<section id="volar" class="on">
+  <div class="aire" id="aire"></div>
+  <header><h1 id="est">¿Qué abro?</h1><p id="sub">Dime a dónde volamos y yo abro la app.</p></header>
+  <form id="orden"><input id="que" autocomplete="off" autocapitalize="sentences" enterkeyhint="go" aria-label="Dime qué abro" maxlength="600"><button id="va" aria-label="Mandar"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></button></form>
+  <div class="fila"><button id="ya" class="gran"><span>Hablar</span></button></div>
+  <button id="aviso" class="aviso" hidden><b>Ponme en tu inicio:</b> toca para ver cómo.</button>
+  <div id="ideas" aria-label="Ideas"></div>
+  <ol id="bita" aria-label="Lo último" aria-live="polite"></ol>
+</section>
+<section id="cursor"><div class="hoja"><h2>Tu estilo</h2>
+  <div class="caja"><h3>Tema</h3><div id="temas" role="radiogroup" aria-label="Tema"></div></div>
+  <div class="caja"><h3>Color del avión</h3><div id="cols" role="radiogroup" aria-label="Color"></div><div class="par" role="radiogroup" aria-label="Forma"><button class="b2" role="radio" data-f="1">Avión de papel</button><button class="b2" role="radio" data-f="0">Flecha</button></div><h3>Estela</h3><div id="estelas" role="radiogroup" aria-label="Estela"></div></div>
+  <div class="caja"><h3>Lo que no sé abrir, pásaselo a</h3><div class="par" role="radiogroup" aria-label="Qué IA usar"><button class="b2" role="radio" data-ia="claude">Claude</button><button class="b2" role="radio" data-ia="chatgpt">ChatGPT</button></div><p>Se abre con tu pregunta ya escrita. Tú tocas enviar.</p></div>
+  <div class="caja"><label class="int"><span>Sonidos</span><input type="checkbox" role="switch" data-c="sonido"></label><label class="int"><span>Presentación al abrir</span><input type="checkbox" role="switch" data-c="intro"></label></div>
+</div></section>
+<section id="ajustes"><div class="hoja"><h2>Ayuda</h2>
+  <div class="caja"><h3><span lang="es">Idioma</span> · <span lang="en">Language</span></h3><div class="par" role="radiogroup" aria-label="Idioma / Language"><button class="b2" role="radio" data-l="es" lang="es">Español</button><button class="b2" role="radio" data-l="en" lang="en">English</button></div></div>
+  <div class="caja" id="instala"><h3>Ponme en tu pantalla de inicio</h3><ol class="pasos"><li>Abre esta página en <b>Safari</b>.</li><li>Toca <b>Compartir</b> <svg class="comp" viewBox="0 0 24 24"><path d="M12 15V3.500M8 7l4-4 4 4M7 10.500H5.500v10h13v-10H17"/></svg></li><li>Elige <b>Agregar a inicio</b> y toca <b>Agregar</b>.</li></ol></div>
+  <div class="caja"><h3>Qué puedes decirme</h3><p class="ej">Busca gatos en YouTube<br>Pon Bad Bunny en Spotify<br>Llévame al aeropuerto<br>Llama al 555 123 4567<br>Manda un WhatsApp que diga ya voy<br>Escribe un mensaje que diga llego tarde<br>Busca recetas en Google</p></div>
+  <div class="caja"><h3>Linterna, alarma y más, con Atajos</h3><p>Apple no deja que una página toque el teléfono, pero la app <b>Atajos</b> sí puede. Crea estos atajos una sola vez y yo los llamo:</p><ol class="pasos"><li>Abre <b>Atajos</b>, toca <b>+</b> y busca la acción <b>Configurar linterna</b>. Déjala en «Cambiar».</li><li>Ponle de nombre exacto <b>Skycloude linterna</b>.</li><li>Haz otro igual con <b>Crear alarma</b> y llámalo <b>Skycloude alarma</b>.</li></ol><label class="int"><span>Ya hice mis atajos</span><input type="checkbox" role="switch" data-c="atajos"></label><button id="abreat" class="b2">Abrir Atajos</button></div>
+  <div class="caja"><h3>¿Por qué en iPhone es distinto?</h3><p>En Android, Windows y Mac, Skycloude puede tocar la pantalla por ti. En iPhone, Apple no permite que ninguna app controle a las demás. Aquí abro la app correcta con tu búsqueda lista, y tú haces el último toque.</p></div>
+  <div class="caja"><h3>Privacidad</h3><p>Tus órdenes no pasan por ningún servidor mío. Se quedan en tu iPhone hasta que se abre la app o la página que pediste.</p></div>
+  <div class="caja creditos" id="cred"><span>Creado por</span><strong>JOSHUARAY432</strong><a class="red" id="tiktok" href="https://www.tiktok.com/@djjshf46" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7 3 3 7.5zM10 13.5 21 3"/></svg>@djjshf46 en TikTok</a></div>
+  <p class="fin">Skycloude 3.2. No es una app oficial de Apple, Anthropic ni OpenAI.</p>
+</div></section>
+</main>
+<nav aria-label="Secciones"><i id="marca"></i>
+<button data-ir="volar"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 3 3 7.5zM10 13.5 21 3"/></svg>Volar</button>
+<button data-ir="cursor"><svg viewBox="0 0 24 24"><path d="M5 4l6 16 2.5-6.5L20 11z"/></svg>Estilo</button>
+<button data-ir="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.300a2.8 2.8 0 1 1 4.1 2.500c-.9.5-1.4 1.1-1.4 2.200M12 17v.1"/></svg>Ayuda</button></nav>
+<script src="../web/idioma.js"></script><script src="../web/comun.js"></script><script src="../web/fondo.js"></script><script src="../web/cielo.js"></script><script src="ordenes.js"></script><script src="iphone.js"></script></body></html>

@@ -1,0 +1,3 @@
+b5a6ebf8a62b9704e7e86168003a2bb7ff7746a908499187f85ef8879813c650  Skycloude-3.2-Android.apk
+db0c0021636ec86b5ece1b7320f9927eb2c46e5bd4d24d0a4b7e994fbb090983  Skycloude-3.2-Mac.zip
+18374c7fac5aba511bce2975b4534b06dd84cd7f9a7afe12fbb8e72dc5314c0a  Skycloude-3.2-Windows.zip

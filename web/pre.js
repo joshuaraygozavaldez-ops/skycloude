@@ -1,0 +1,2 @@
+// Acomoda el cielo de la portada: en pantallas anchas el avión vuela a la derecha del texto.
+{ const ancho = () => innerWidth > 880; window.CIELO = { z: w => w > 880 ? Math.min(2.1, Math.max(1.4, w / 760)) : 1.12, cx: W => ancho() ? W * .7 : W * .5, ax: W => ancho() ? W * .72 : W * .6, ay: (W, H) => ancho() ? H * .42 : 168, suelo: (W, H) => ancho() ? H * .56 : Math.min(H * .27, 205), velo: [.72, 1], libre: () => ancho() ? .5 : 0, lim: (W, H) => ancho() ? H * .66 : 230, duerme: () => scrollY > innerHeight * 1.05 }; }

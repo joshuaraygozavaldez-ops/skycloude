@@ -1,0 +1,61 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';script-src 'self'"><title>Skycloude 3.2</title><link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="mas.css"></head><body>
+<button id="intro" aria-label="Skycloude 3.2. Creado por JOSHUARAY432, @djjshf46. Toca para entrar"><span class="orbe"><i></i><i></i><i></i><canvas id="introav" width="300" height="300"></canvas></span><strong id="intron" aria-hidden="true"></strong><em>3.2</em><span class="por">Creado por <b>JOSHUARAY432</b><small>@djjshf46</small></span></button>
+<canvas id="cielo" aria-hidden="true"></canvas><canvas id="chis" aria-hidden="true"></canvas>
+<main>
+<section id="volar">
+  <div class="aire" id="aire"></div>
+  <header><h1 id="est">En tierra</h1><p id="sub"></p></header>
+  <div class="fila"><button id="ya" class="gran"><span id="yat">¡Despegar!</span></button><button id="mic" class="mic" aria-label="Dar una orden con la voz"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button></div>
+  <button id="tanq" class="tanq" hidden aria-label="Tokens"><svg viewBox="0 0 24 24"><path d="M5 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3.5 20h13M5 11h10M15 8l3 2.5V17a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg><span id="tanqt"></span><i><b id="tanqb"></b></i></button>
+  <button id="aviso" class="aviso" hidden></button>
+  <form id="orden"><input id="que" autocomplete="off" autocapitalize="sentences" enterkeyhint="go" aria-label="Dime qué hago en tu teléfono" maxlength="1500"><button id="va" aria-label="Mandar"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg></button></form>
+  <div id="ideas" aria-label="Ideas"></div>
+  <ol id="bita" aria-label="Bitácora" aria-live="polite"></ol>
+</section>
+<section id="permiso"><div class="hoja">
+  <h2>Dale alas</h2><p class="intro">Skycloude necesita un permiso para leer y tocar la pantalla. Se activa una vez.</p>
+  <div class="ensena" aria-hidden="true"><span class="avi"></span><b>Skycloude</b><i></i><em></em></div>
+  <div class="caja"><ol class="pasos"><li><b>Abre accesibilidad.</b> Busca Skycloude, a veces dentro de «Apps instaladas».</li><li><b>Actívalo</b> y acepta.</li></ol><button id="acc" class="b1">Abrir accesibilidad</button></div>
+  <div class="caja"><h3>¿Dice «Ajuste restringido»?</h3><ol class="pasos"><li>Abre la información de la app.</li><li>Toca <b>⋮</b> arriba a la derecha.</li><li>Elige <b>Permitir ajustes restringidos</b> y vuelve al paso anterior.</li></ol><button id="inf" class="b2">Información de la app</button></div>
+</div></section>
+<section id="conectar"><div class="hoja">
+  <h2>Conecta a Claude</h2>
+  <div class="ruta" id="ruta" data-e="no" aria-hidden="true"><svg viewBox="0 0 320 96"><path class="cable" d="M58 48H140M190 48H262"/><path class="pulsa" d="M58 48H140M190 48H262"/><g class="tele"><rect x="22" y="16" width="36" height="64" rx="8"/><path d="M35 71h10"/><path class="lleno" d="M31 28l18 8-7 2-3 7z"/></g><g class="nube"><path class="lleno" d="M146 62a13 13 0 0 1 2-26 18 18 0 0 1 34-4 14 14 0 0 1 4 30z"/></g><g class="ia"><circle cx="282" cy="48" r="20"/><path d="M282 37v22M271 48h22M274.500 40.500l15 15M289.500 40.500l-15 15"/></g><path class="bien" d="M274 48l6 7 12-14"/></svg></div>
+  <div class="caja"><label class="int"><span><h3>Conexión con Claude</h3><p>Ya no necesitas Termux.</p></span><input type="checkbox" id="tun" role="switch"></label>
+    <div id="pista" hidden><svg viewBox="0 0 300 34" preserveAspectRatio="none"><path d="M8 24C70 2 120 40 170 17S260 6 292 12"/></svg><p id="tm"></p></div>
+    <div id="dir" hidden><button id="cop" class="b1">Copiar dirección</button><button id="ver" class="b3">Ver la dirección</button><code id="url" hidden></code></div></div>
+  <div class="caja" id="como" hidden><h3>Pégala en Claude</h3><ol class="pasos"><li>Abre los conectores de Claude con este botón. En la app están en <b>Personalizar › Conectores</b>.</li><li>Toca <b>Agregar</b>, luego <b>Personalizado › Web</b>. Ponle <b>Skycloude</b> y pega la dirección.</li><li>Vuelve aquí, despega y pídele algo a Claude.</li></ol><p>El plan gratis de Claude permite un conector personalizado. Si ya tienes el de Vuelo 3, bórralo primero.</p><button id="cone" class="b1">Abrir conectores</button><button id="cla" class="b2">Abrir Claude</button><button id="pro" class="b2">Probar conexión</button><p id="pror" class="res" hidden></p></div>
+  <div class="caja" id="term" hidden><h3>Plan B: Termux</h3><p>Este teléfono no dejó encender el túnel propio. Pega este comando en Termux y déjalo abierto; yo encuentro la dirección.</p><button id="tcop" class="b2">Copiar comando</button><button id="tabr" class="b2">Abrir Termux</button></div>
+  <div class="caja"><p>Esa dirección es como una llave de tu teléfono: no la compartas ni la enseñes en un video. Cambia si reinicias el teléfono o apagas la conexión.</p><button id="lla" class="b3">Cambiar la llave secreta</button></div>
+</div></section>
+<section id="cursor"><div class="hoja">
+  <h2>Tu estilo</h2>
+  <div class="caja"><h3>Tema</h3><div id="temas" role="radiogroup" aria-label="Tema"></div></div>
+  <div class="caja"><canvas id="muestra" width="700" height="290" aria-hidden="true"></canvas><h3>Color del avión</h3><div id="cols" role="radiogroup" aria-label="Color"></div>
+    <div class="par" role="radiogroup" aria-label="Forma"><button class="b2" role="radio" data-f="1">Avión de papel</button><button class="b2" role="radio" data-f="0">Flecha</button></div>
+    <h3>Estela</h3><p class="chico">La deja tu flecha aquí y sobre todo tu teléfono.</p><p class="ojo" id="quieta" hidden>Tu teléfono tiene apagadas las animaciones, por eso la estela no se ve. Préndelas en los ajustes del teléfono, en Accesibilidad.</p><div id="estelas" role="radiogroup" aria-label="Estela"></div>
+    <label class="des">Tamaño<input type="range" id="tam" min="0.7" max="1.8" step="0.1"></label><button id="demo" class="b1">Ver cómo se mueve</button></div>
+  <div class="caja"><label class="int"><span>Presentación al abrir</span><input type="checkbox" role="switch" id="verintro" checked></label><label class="int"><span>Sonidos</span><input type="checkbox" role="switch" data-c="sonido"></label><label class="int"><span>Contestar en voz alta<small>Cuando me hablas con el micrófono.</small></span><input type="checkbox" role="switch" data-c="habla"></label><label class="int"><span>Vibración</span><input type="checkbox" role="switch" data-c="vibra"></label><label class="int"><span>Botón flotante<small>Tócalo para despegar o pausar. Mantenlo presionado para hablar.</small></span><input type="checkbox" role="switch" data-c="boton"></label><label class="int"><span>Vuelo rápido<small>Menos animación, más velocidad.</small></span><input type="checkbox" role="switch" data-c="rapido"></label></div>
+</div></section>
+<section id="ajustes"><div class="hoja">
+  <h2>Ajustes</h2>
+  <div class="caja"><h3><span lang="es">Idioma</span> · <span lang="en">Language</span></h3><div class="par" role="radiogroup" aria-label="Idioma / Language"><button class="b2" role="radio" data-l="es" lang="es">Español</button><button class="b2" role="radio" data-l="en" lang="en">English</button></div></div>
+  <div class="caja"><h3>Cuidado</h3><label class="int"><span>Pausar solo tras</span><select id="siesta"><option value="10">10 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option><option value="120">2 horas</option><option value="0">Nunca</option></select></label><label class="int"><span>Preguntarme en el chat<small>Los botones de enviar o aceptar se confirman en Claude. Comprar, borrar e instalar siempre se confirman aquí.</small></span><input type="checkbox" role="switch" data-c="lejos"></label><p>Para frenarlo al momento, toca el avión flotante o el botón de bajar volumen.</p></div>
+  <div class="caja"><h3>Cuando se acaban los tokens</h3><label class="int"><span>Modo sin tokens<small>Si se te acabaron los mensajes de Claude, actívalo: hago sin IA todo lo que pueda.</small></span><input type="checkbox" role="switch" data-c="planear"></label><p class="ej">Abre Discord, toca Juan y escribe hola<br>Toca enviar</p><label class="int" id="tanqf"><span>Tanque diario<small>Solo con tu clave de API. Al vaciarse, sigo planeando sin gastar.</small></span><select id="tanque"><option value="0">Sin límite</option><option value="100000">100 mil</option><option value="300000">300 mil</option><option value="1000000">1 millón</option><option value="3000000">3 millones</option></select></label></div>
+  <div class="caja ia"><h3>Tu propia IA <em>opcional</em></h3><p>Lo básico funciona gratis por voz. Con tu clave de API, las órdenes difíciles se resuelven aquí mismo. La cobra cada empresa aparte, y no es lo mismo que tener ChatGPT Plus o Claude Pro.</p>
+    <div id="provs" role="radiogroup" aria-label="Qué IA usar"><button role="radio" data-p="claude"><b>Claude</b>Anthropic</button><button role="radio" data-p="openai"><b>ChatGPT</b>OpenAI</button><button role="radio" data-p="gemini"><b>Gemini</b>Google</button></div>
+    <p id="dedonde"></p><input id="key" type="password" autocomplete="off" aria-label="Clave de API"><button id="keyg" class="b1">Guardar clave</button><p id="keyr" class="res" hidden></p>
+    <label class="des2">Modelo<select id="modelo" aria-label="Modelo"></select></label><input id="otro" class="campo" hidden autocomplete="off" autocapitalize="off" maxlength="80" aria-label="Nombre exacto del modelo" placeholder="Nombre exacto del modelo"></div>
+  <div class="caja ia"><h3>Personalidad</h3><p>Cómo te contesta tu propia IA. No cambia lo que puede hacer ni lo que te pregunta antes.</p><div id="pers"></div><textarea id="estilo" class="campo" maxlength="300" rows="3" aria-label="Personalidad" placeholder="Ejemplo: háblame como mi mejor amigo y con bromas"></textarea><button id="estg" class="b2">Guardar personalidad</button></div>
+  <div class="caja"><h3>Qué puedes decirme</h3><p class="ej">Abre YouTube y busca tung tung sahur<br>Pon Bad Bunny en Spotify<br>Prende la linterna<br>Pon una alarma a las 7 de la mañana<br>Llévame a la playa<br>Sube el volumen</p></div>
+  <div class="caja"><h3>Privacidad</h3><p>En el aire, Claude puede recibir el texto de tu pantalla y capturas de lo que tengas abierto. No entra a bancos, contraseñas ni al chat de Claude, y no escribe códigos. Si guardas una clave de otra IA, ese texto y esas capturas van a esa empresa.</p></div>
+  <div class="caja creditos" id="cred"><span>Creado por</span><strong>JOSHUARAY432</strong><button id="tiktok" class="red"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7 3 3 7.5zM10 13.5 21 3"/></svg>@djjshf46 en TikTok</button></div>
+  <p class="fin">Skycloude <span id="vers"></span>. No es una app oficial de Anthropic, OpenAI ni Google. El túnel es de Cloudflare y el ajedrez, de Stockfish.</p>
+</div></section>
+</main>
+<nav aria-label="Secciones"><i id="marca"></i>
+<button data-ir="volar"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 3 3 7.5zM10 13.5 21 3"/></svg>Volar</button>
+<button data-ir="conectar"><svg viewBox="0 0 24 24"><path d="M9.5 14.5 14.5 9.5M8 11l-2.5 2.5a3.5 3.5 0 0 0 5 5L13 16M16 13l2.5-2.5a3.5 3.5 0 0 0-5-5L11 8"/></svg>Conectar</button>
+<button data-ir="cursor"><svg viewBox="0 0 24 24"><path d="M5 4l6 16 2.5-6.5L20 11z"/></svg>Estilo</button>
+<button data-ir="ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>Ajustes</button></nav>
+<!--demo--><script src="idioma.js"></script><script src="comun.js"></script><script src="fondo.js"></script><script src="cielo.js"></script><script src="mas.js"></script><script src="app.js"></script></body></html>
