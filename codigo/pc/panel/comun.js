@@ -1,7 +1,8 @@
 // Dibujo del avión, colores y sonidos: los comparten todas las ventanas
 const COLORES = ['#A48BFF', '#4FD8B8', '#FF8A65', '#FF7EB6', '#FFB454', '#FF6B7A', '#5AB0FF', '#9BE35A', '#FFDD4A', '#DC78FF'], NOMBRES = ['Morado', 'Turquesa', 'Coral', 'Rosa', 'Naranja', 'Rojo', 'Azul', 'Lima', 'Amarillo', 'Violeta'];
 const SOMBRA = ['#6E55D6', '#23977C', '#D2553A', '#D04A88', '#DB7F1C', '#C93348', '#2873C4', '#5CA322', '#C99A0A', '#9C3AC2'], BRILLO = ['#D9CDFF', '#C2F6EA', '#FFD0C2', '#FFD0E5', '#FFE2B8', '#FFCDD2', '#CDE6FF', '#DDF8C2', '#FFF3B8', '#F3D2FF'];
-// los teléfonos con un WebView de antes de 2022 no saben hacer rectángulos redondos
+// lo que les falta a los WebView de 2020 y 2021
+if (typeof Element !== 'undefined' && !Element.prototype.replaceChildren) Element.prototype.replaceChildren = function (...n) { while (this.lastChild) this.lastChild.remove(); this.append(...n); };
 if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(+[].concat(r)[0] || 0, Math.abs(w) / 2, Math.abs(h) / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
 const TAU = Math.PI * 2, lerp = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => Math.max(a, Math.min(b, v)), $ = i => document.getElementById(i);
 // la punta está en 0,0: es donde toca

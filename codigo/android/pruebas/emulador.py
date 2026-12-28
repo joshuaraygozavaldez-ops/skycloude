@@ -238,7 +238,7 @@ def fallas():
     except Exception as e:
         print(repr(e))
     x = sh('logcat -d')
-    l = [q for q in x.split('\n') if re.search(r'AndroidRuntime|mx\.vuelo|mx\.skycloude|VerifyError|dex2oat.*kycloude', q)]
+    l = [q for q in x.split('\n') if re.search(r'AndroidRuntime|mx\.vuelo|VerifyError|dex2oat.*kycloude|CONSOLE', q)]
     di(False, 'bitácora', '\n'.join(q[31:] for q in l[:14]) or 'vacía: el teléfono virtual ya no contesta')
     di(False, 'bitácora, final', '\n'.join(q[31:] for q in l[-10:]))
 

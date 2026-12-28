@@ -82,6 +82,7 @@ def orillas(css):
         v = [x for x in v if x]
         v = [v[0], v[1] if len(v) > 1 else v[0], v[2] if len(v) > 2 else v[0], v[3] if len(v) > 3 else v[1] if len(v) > 1 else v[0]]
         return m[1] + ';'.join(f'{k}:{x}' for k, x in zip(('top', 'right', 'bottom', 'left'), v))
+    css = re.sub(r'(?<!-)\bappearance:none', '-webkit-appearance:none;appearance:none', css)
     return re.sub(r'([;{\s"])inset:([^;}"]+)', una, css)
 
 
