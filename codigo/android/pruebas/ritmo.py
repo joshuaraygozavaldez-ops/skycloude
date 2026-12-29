@@ -12,7 +12,7 @@ sh(f'settings put secure enabled_accessibility_services {S}; settings put secure
 time.sleep(4)
 sh('am start -W -n mx.skycloude.sonadora/.Sonadora'); sh(f'am start -W -n {P}/mx.vuelo.tres.Principal'); time.sleep(8)
 sh('cmd media_session volume --stream 3 --set 2'); print('volumen bajito', sh('cmd media_session volume --stream 3 --get')[-160:])  # como en un teléfono de verdad
-toca('Música'); time.sleep(1); [(sh('input swipe 540 1600 540 900 500'), time.sleep(1.5)) for _ in range(2)]
+toca('Música'); time.sleep(1); [(sh('input swipe 1000 1650 1000 950 700'), time.sleep(1.5)) for _ in range(2)]
 ok, l = ve(r'Voy a 1(?:1[6-9]|2[0-4]) BPM', 8)
 t = ' · '.join(t for t, _ in l)
 di(ok, 'saca los BPM', t[t.find('Al ritmo de'):][:600])
@@ -38,6 +38,7 @@ toca('Next', l)
 ok, q = ve(r'Bohemian Rhapsody', 5)
 di(ok, 'el widget cambia de canción', ' · '.join(t for t, _ in q)[:200])
 print(sh('dumpsys media_session | grep -iE "sonadora|description|state=" | head -8'))
+print(sh('logcat -d -s Baile | tail -150'))
 x = sh('logcat -d')
 print('\n'.join(q for q in x.split('\n') if re.search(r'mx\.vuelo|Baile|Visualizer|AudioEffect|EffectProxy|W System.err|FATAL|Cartel|RemoteViews|appwidget', q, re.I))[-5000:])
 sys.exit(1 if mal else 0)
