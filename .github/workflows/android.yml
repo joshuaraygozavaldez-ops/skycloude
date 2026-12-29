@@ -58,11 +58,11 @@ jobs:
           heap-size: 512M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: false
-          script: /usr/bin/python3 codigo/android/pruebas/emulador.py "$RUNNER_TEMP/app.apk" "$RUNNER_TEMP/son.apk" "$RUNNER_TEMP/lee.apk" "$RUNNER_TEMP/app-prueba.apk"
+          script: /usr/bin/python3 codigo/android/pruebas/${{ matrix.prueba }}.py "$RUNNER_TEMP/app.apk" "$RUNNER_TEMP/son.apk" "$RUNNER_TEMP/lee.apk" "$RUNNER_TEMP/app-prueba.apk"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pantallas
+          name: pantallas-${{ matrix.prueba }}
           path: "*.png"
   encima:
     runs-on: ubuntu-24.04
