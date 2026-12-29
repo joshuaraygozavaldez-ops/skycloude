@@ -10,7 +10,7 @@ const res = (i, r) => { const e = $(i); e.hidden = !r; if (r) { e.textContent = 
 const listo = (b, t) => { const v = b.dataset.v = b.dataset.v || b.textContent; b.textContent = t; b.classList.add('bien'); son('listo'); pulso(); Mas.chispas(b); setTimeout(() => { b.textContent = v; b.classList.remove('bien'); }, 1700); };
 
 function pinta(e) {
-  Traje.lee(e); const antes = E; E = e; $('fondoreal').checked = !e.cfg.sinreal && Avion.puede; $('fondoreal').disabled = !Avion.puede; SON = e.cfg.sonido; document.body.style.setProperty('--c', COLORES[e.cfg.color]); const w = e.paso || e.ocupado; document.body.classList.toggle('aireon', e.activo); Cielo.pon(e); document.body.classList.toggle('trabaja', !!w);
+  Traje.lee(e); const antes = E; E = e; $('fondoreal').checked = !e.cfg.sinreal && Avion.puede; $('fondoreal').disabled = !Avion.puede; $('viento').checked = !e.cfg.sinviento; SON = e.cfg.sonido; document.body.style.setProperty('--c', COLORES[e.cfg.color]); const w = e.paso || e.ocupado; document.body.classList.toggle('aireon', e.activo); Cielo.pon(e); document.body.classList.toggle('trabaja', !!w);
   if (antes && antes.servicio !== e.servicio) { const v = vista; vista = ''; ir(v); if (e.servicio && v === 'volar') { Cielo.fiesta(); son('despega'); } }
   const pl = e.cfg.planea; titulo(tr(w ? 'Volando' : !e.activo ? 'En tierra' : pl ? 'Planeando' : 'En el aire')); document.body.classList.toggle('planea', pl); $('sub').textContent = e.falla || tr(w ? 'Baja el volumen o toca el avión para frenar.' : pl ? (e.activo ? 'Sin tokens. Sigo con lo que sé de memoria.' : 'Sin tokens. Háblame con el micrófono.') : e.activo ? 'Claude puede usar tu teléfono.' : 'Claude no puede tocar nada.'); $('sub').className = e.falla ? 'mal' : ''; $('yat').textContent = tr(w ? 'Frenar' : e.activo ? 'Pausar' : '¡Despegar!');
   { const g = e.cfg.tanque, u = e.cfg.usados, k = e.cfg.api && g ? Math.max(0, 1 - u / g) : pl ? 0 : 1, mil = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' M' : n >= 1e3 ? Math.round(n / 1e3) + (Idioma.en ? 'K' : ' mil') : n; $('tanq').hidden = !(pl || e.cfg.api && (g || u)); $('tanqt').textContent = pl && !(g && u >= g) ? tr('Sin tokens') : g ? `${mil(Math.max(0, g - u))} tokens` : `${mil(u)} ${tr('usados hoy')}`; $('tanqb').style.transform = `scaleX(${k})`; $('tanq').classList.toggle('bajo', k < .2); $('tanque').value = g; $('tanqf').hidden = !e.cfg.api; } if (antes && !antes.cfg.planea && pl) son('mal');
@@ -34,7 +34,7 @@ pinta(JSON.parse(J.estado())); JSON.parse(J.bitacora()).slice(-30).forEach(apunt
 $('sonda').onclick = () => { pulso(); son('boton'); pide('permisomusica'); }; addEventListener('focus', () => { if (vista === 'musica') Musica.mira(); });
 Recorta.monta($('recorta'), { color: () => COLORES[E.cfg.color], guarda: u => pide('flecha', '', u), alUsar: () => Cielo.gira() }); $('miano').onclick = async () => { pulso(); const r = await pide('flecha'); son(r.ok ? 'boton' : 'mal'); };
 
-$('fondoreal').onchange = e => { son('boton'); pulso(); J.cfg('sinreal', String(!e.target.checked)); }; $('otraintro').onclick = () => { pulso(); Mas.otra(); };
+$('fondoreal').onchange = e => { son('boton'); pulso(); J.cfg('sinreal', String(!e.target.checked)); }; $('viento').onchange = e => { son('boton'); pulso(); J.cfg('sinviento', String(!e.target.checked)); }; $('otraintro').onclick = () => { pulso(); Mas.otra(); };
 $('ya').onclick = () => { pulso(); if (E.paso || E.ocupado) J.frenar(); else J.alterna(!E.activo); };
 $('mic').onclick = () => { pulso(); J.hablar(); };
 // toca el avión: hace un giro

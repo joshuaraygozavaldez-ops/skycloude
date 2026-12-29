@@ -32,7 +32,7 @@ js("Directo.abre();1"); time.sleep(4); js("for(const [n,t] of [['Ana','hola'],['
 r = js("JSON.stringify(Directo.estado.gente.map(g=>[g.n,g.c]))"); di(r == '[["Ana",3],["Beto",1]]', 'cada persona sale una sola vez', r)
 js("Directo.cierra();Directo.formato='carrera';Directo.abre();1"); time.sleep(3)
 for i in range(5): js(f"Directo.llega('Ana','corre {i}');1"); time.sleep(1.1)
-r = json.loads(js("JSON.stringify(Directo.estado.juego.meta)")); v = js("(async()=>{const v=await Voces.di('No mames eso',Munecos.normal({}),'voz');return JSON.stringify([v.dur>.9,Voces.limpia('¡No mames!'),Voces.fea('computadora')])})()"); di(v == '[true,"¡No CENSURADO!",false]', 'las palabrotas salen censuradas y con el delfín', v)
+r = json.loads(js("JSON.stringify(Directo.estado.juego.meta)")); v = js("(async()=>{const v=await Voces.di('No mames eso',Munecos.normal({}),'voz');return JSON.stringify([v.dur>.9,Voces.limpia('¡No mames!'),Voces.fea('computadora')])})()"); di(v == '[true,"¡No @$#&!",false]', 'las palabrotas salen censuradas y con el delfín', v)
 di(bool(r) and r[0][1] > 25, 'en la carrera avanza quien comenta', r); foto('carrera.png')
 di('KEEP_SCREEN_ON' in sh(f'dumpsys window windows | grep -A30 "{P}"'), 'la pantalla no se apaga en el live')
 js("Directo.cierra();1")
@@ -40,7 +40,9 @@ js("Directo.cierra();1")
 r = js("(async()=>JSON.stringify(await pide('vpn','como')))()"); print('vpn', r); di(json.loads(r).get('puesta') is False, 'sabe que no hay VPN')
 js("ir('ajustes');document.getElementById('vpn').scrollIntoView();1"); time.sleep(2.5); foto('vpn.png')
 r = js("(async()=>JSON.stringify((await pide('gratis','',JSON.stringify(['haz una animación','abre el live','prende la vpn','haz un edit']))).l))()"); di(r == '[true,true,true,true]', 'las órdenes nuevas son gratis', r)
+js("document.querySelector('#vpn select').value='FR';document.querySelector('#vpn select').onchange();1"); time.sleep(4); foto('francia.png'); di(js("!document.querySelector('.vistazo').hidden") is True, 'se ve el país')
 # ---------- el avión de papel: el fondo y el botón
+js("son('toc');1")
 js("ir('volar');1"); time.sleep(3); foto('mesa.png'); js("J.alterna(true);1"); time.sleep(6); foto('vuelo.png')
 for _ in range(10):
     time.sleep(3); t = js("E.cfg.tira||''")

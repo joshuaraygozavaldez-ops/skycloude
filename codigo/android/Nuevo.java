@@ -252,7 +252,7 @@ final class Nuevo {
         if (op.equals("vpn")) return Viaje.pide(c, k);
         if (op.equals("director")) { Director.contesta(k, v); return r.put("ok", true); }
         if (op.equals("conia")) return Director.elige(c, k, v);
-        if (op.equals("cajon") && k.matches("edit|juegos|cuento|skill|directo|viral") && v.length() < 60000) { Cfg.de(c).edit().putString("cajon_" + k, v).apply(); return r.put("ok", true); }
+        if (op.equals("cajon") && k.matches("edit|juegos|cuento|skill|directo|viral|pais") && v.length() < 60000) { Cfg.de(c).edit().putString("cajon_" + k, v).apply(); return r.put("ok", true); }
         if (op.equals("cajonver")) return r.put("ok", true).put("dato", Cfg.de(c).getString("cajon_" + k, ""));
         if (op.equals("traje") && k.equals("ver")) return r.put("ok", true).put("dato", Traje.dato(c));
         if (op.equals("traje")) { String t = Traje.pon(c, k, v); cambio(); return r.put("ok", t.isEmpty()).put("t", t); }
@@ -349,7 +349,7 @@ final class Nuevo {
         Director.estado(c, o.getJSONObject("cfg"));
         o.put("boton", p.getInt("botimg", 0)).getJSONObject("cfg").put("gira", Traje.gira).put("tira", Traje.de).put("colorp", p.getString("colorp", ""));
         o.getJSONObject("cfg").put("musica", p.getBoolean("musica", false)).put("mia", p.getBoolean("mia", false)).put("ritmof", p.getInt("ritmof", 0)).put("ligero", ligero(c));
-        for (String k : new String[] { "ritmo", "ritmosolo", "ritmov", "sinambiente", "orillas", "letraauto", "siniconos", "ritmolupa", "sinmarco", "sinvisual", "visualizq", "sinreal" }) o.getJSONObject("cfg").put(k, p.getBoolean(k, false));
+        for (String k : new String[] { "ritmo", "ritmosolo", "ritmov", "sinambiente", "orillas", "letraauto", "siniconos", "ritmolupa", "sinmarco", "sinvisual", "visualizq", "sinreal", "sinviento" }) o.getJSONObject("cfg").put(k, p.getBoolean(k, false));
         if (System.currentTimeMillis() - pedidoN < 30000) o.put("pedido", new JSONObject().put("n", pedidoN).put("q", pedido));
         o.put("rutinas", Rutinas.lista(c)).put("flecha", p.getInt("flecha", 0)).put("rola", Rola.pedida());
     }
