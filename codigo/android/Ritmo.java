@@ -36,7 +36,11 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
     private volatile boolean vivo = true;
     private Visualizer v;
     private Golpe g = new Golpe();
-    private long reintenta, desde;
+    private long reintenta, desde, callado;
+    private float nivel;
+    private static volatile String detalle = "";
+    private static volatile boolean lupaNo;
+    private static volatile int fijo; // BPM que marco la persona con toques, si el telefono no deja oir
     private String cual = "";
     private volatile float grave;
     // solo en el hilo de la pantalla
@@ -71,18 +75,21 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
         if (uno == null) return;
         final Ritmo r = uno;
         uno = null;
-        como = "";
-        bpm = 0;
+        como = detalle = "";
+        bpm = fijo = 0;
         r.vivo = false;
         r.h.post(new Runnable() { @Override public void run() { r.suelta(); r.hilo.quit(); } });
         r.quieta();
         r.apaga();
     }
 
+    /** Marca el ritmo a mano: n golpes por minuto, o 0 para volver a escuchar. */
+    static void fija(int n) { fijo = n < 40 || n > 240 ? 0 : n; }
+
     static boolean permiso(Context c) { return c.checkSelfPermission("android.permission.RECORD_AUDIO") == 0; }
 
     static JSONObject estado(Context c) throws JSONException {
-        return new JSONObject().put("ok", true).put("oye", true).put("apps", true).put("vibra", true).put("permiso", permiso(c)).put("servicio", Servicio.yo != null).put("como", como).put("bpm", bpm);
+        return new JSONObject().put("ok", true).put("oye", true).put("apps", true).put("vibra", true).put("permiso", permiso(c)).put("servicio", Servicio.yo != null).put("como", como).put("bpm", fijo > 0 ? fijo : bpm).put("lupano", lupaNo).put("detalle", detalle);
     }
 
     // ---------- escuchar
@@ -95,7 +102,11 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
         try {
             v = new Visualizer(0); // 0: todo lo que sale por la bocina o los audifonos
             v.setCaptureSize(Math.min(Golpe.VENTANA, Visualizer.getCaptureSizeRange()[1]));
-            v.setScalingMode(Visualizer.SCALING_MODE_AS_PLAYED);
+            // con el volumen bajo, los 8 bits de Android no alcanzan: se pide la onda estirada y aparte que tan fuerte iba de verdad
+            v.setScalingMode(Visualizer.SCALING_MODE_NORMALIZED);
+            v.setMeasurementMode(Visualizer.MEASUREMENT_MODE_PEAK_RMS);
+            nivel = 0;
+            callado = ya;
             v.setEnabled(true);
             g = new Golpe();
             return true;
@@ -119,13 +130,28 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
             // mientras Claude o una orden usan la pantalla, se queda quieta: si no, los toques caerian chuecos
             if (!audio.isMusicActive() || !luzp.isInteractive() || ocupado()) { suelta(); bpm = 0; como = "calla"; espera = 900; pon(false); }
             else if (!si(s, "ritmo") && !falta(ya)) { suelta(); espera = 900; pon(true); }
+            else if (fijo > 0) {
+                suelta();
+                pon(true);
+                como = "fijo";
+                espera = 60000 / fijo;
+                ui.post(new Runnable() { @Override public void run() { golpe(.8f); } });
+            }
             else if (abre(ya)) {
                 pon(true);
                 como = "oye";
                 byte[] b = new byte[v.getCaptureSize()];
                 if (v.getWaveForm(b) == Visualizer.SUCCESS) {
                     float[] x = new float[b.length];
-                    for (int i = 0; i < b.length; i++) x[i] = ((b[i] & 255) - 128) / 128f;
+                    Visualizer.MeasurementPeakRms m = new Visualizer.MeasurementPeakRms();
+                    float pico = v.getMeasurementPeakRms(m) == Visualizer.SUCCESS ? (float) Math.pow(10, m.mPeak / 2000.0) : 1;
+                    nivel = Math.max(pico, nivel * .9975f); // lo mas fuerte de los ultimos segundos: contra eso se mide todo
+                    boolean hay = pico > .0004f;
+                    if (hay) callado = ya;
+                    if (ya - callado > 6000) como = "mudo"; // suena algo, pero este telefono no deja oirlo
+                    float k = hay ? pico / Math.max(nivel, .0008f) / 128f : 0;
+                    for (int i = 0; i < b.length; i++) x[i] = ((b[i] & 255) - 128) * k;
+                    if (ya / 1000 % 2 == 0) detalle = "sonido " + Math.round(20 * Math.log10(Math.max(pico, .00001f))) + " dB, bajo " + Math.round(grave * 100) + ", pantalla " + (cerca ? "si" : "no");
                     final float f = g.mira(Golpe.graves(x, v.getSamplingRate() / 1000f), ya);
                     grave = g.grave();
                     if (grave > .3f && cerca && !mueve && SystemClock.uptimeMillis() - t0 > 330) ui.post(new Runnable() { @Override public void run() { arranca(); } });
@@ -168,7 +194,7 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
             } catch (RuntimeException e) { }
             if (luz != null) luz.colores(Ambiente.col);
         } else apaga();
-        boolean lup = c.getBoolean("ritmo", false) && !c.getBoolean("ritmosolo", false) && como.equals("oye") && !Estela.sinAnimaciones(s);
+        boolean lup = c.getBoolean("ritmo", false) && !c.getBoolean("ritmosolo", false) && como.matches("oye|fijo") && !Estela.sinAnimaciones(s);
         int f = c.getInt("ritmof", 0);
         float e = f == 1 ? 1.018f : f == 2 ? 1.05f : 1.032f;
         if (!lup) quieta();
@@ -179,6 +205,7 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
             cy = m.heightPixels / 2f;
             amp = e;
             cerca = lupa.pon(e);
+            lupaNo = !cerca;
             if (cerca) lupa.mueve(cx, cy);
         }
     }

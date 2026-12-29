@@ -237,6 +237,7 @@ final class Nuevo {
         if (op.equals("ritmo")) Ritmo.mira(Servicio.yo); // la pantalla pregunta seguido: asi arranca o para en cuanto se cambia el ajuste
         if (op.equals("ritmo")) return Ritmo.estado(c).put("papel", papel(c));
         if (op.equals("ritmof")) { Cfg.de(c).edit().putInt("ritmof", Math.max(0, Math.min(2, k.isEmpty() ? 0 : k.charAt(0) - '0'))).apply(); cambio(); return r.put("ok", true); }
+        if (op.equals("ritmofijo")) { Ritmo.fija(k.matches("\\d{1,3}") ? Integer.parseInt(k) : 0); return r.put("ok", true); }
         if (op.equals("ritmopermiso")) { if (c instanceof android.app.Activity) ((android.app.Activity) c).requestPermissions(new String[] { "android.permission.RECORD_AUDIO" }, 21); return r.put("ok", true); }
         if (op.equals("papel")) {
             try { c.startActivity(new Intent("android.service.wallpaper.CHANGE_LIVE_WALLPAPER").putExtra("android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT", new android.content.ComponentName(c, Papel.class))); } catch (RuntimeException e) {

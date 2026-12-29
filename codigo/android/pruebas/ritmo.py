@@ -11,6 +11,7 @@ sh(f'mkdir -p {D}/shared_prefs'); adb('push', 'cfg.xml', D + '/shared_prefs/cfg.
 sh(f'settings put secure enabled_accessibility_services {S}; settings put secure accessibility_enabled 1; cmd notification allow_listener {P}/mx.vuelo.tres.Oreja; appwidget grantbind --package mx.skycloude.sonadora --user 0; logcat -c')
 time.sleep(4)
 sh('am start -W -n mx.skycloude.sonadora/.Sonadora'); sh(f'am start -W -n {P}/mx.vuelo.tres.Principal'); time.sleep(8)
+sh('media volume --stream 3 --set 2'); print('volumen bajito', sh('media volume --stream 3 --get')[-160:])  # como en un teléfono de verdad
 toca('Música'); time.sleep(1); sh('input swipe 540 1600 540 700 400'); time.sleep(1)
 ok, l = ve(r'Voy a 1(?:1[6-9]|2[0-4]) BPM', 8)
 t = ' · '.join(t for t, _ in l)
