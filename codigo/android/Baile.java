@@ -98,7 +98,6 @@ final class Baile extends View implements Runnable {
         if (b == null || e == null) return;
         int t = e.getEventType();
         if (t != AccessibilityEvent.TYPE_VIEW_SCROLLED && t != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
-        android.util.Log.d("Baile", "cambio " + t + " " + e.getPackageName() + " " + e.getClassName());
         b.cambio = SystemClock.uptimeMillis();
         if (b.usa || !b.puesto.isEmpty()) { b.usa = false; b.golpe = 0; b.puesto = b.visto = ""; b.l = new ArrayList<Uno>(); b.invalidate(); }
     }
@@ -112,7 +111,6 @@ final class Baile extends View implements Runnable {
         grave = g;
         lado = -lado;
         usa = amp > 0 && copia != null && !pide && cambio < de && ya - de < 1900;
-        android.util.Log.d("Baile", "golpe usa=" + usa + " pide=" + pide + " copia=" + (copia != null) + " cambio=" + (ya - cambio) + " de=" + (ya - de) + " iconos=" + l.size() + " " + dice);
         if (!usa && l.isEmpty()) { if (!pide) siguiente(0); return; }
         golpe = ya;
         invalidate();
@@ -221,7 +219,6 @@ final class Baile extends View implements Runnable {
             pide = false;
             if (!dentro) return;
             dice = v;
-            android.util.Log.d("Baile", "captura " + v + " en " + (SystemClock.uptimeMillis() - ya));
             copia = amp > 0 && v.equals("si") ? d : null;
             de = ya;
             if (q != null && cual.equals(visto) && ya - cambio > 900 && (v.equals("si") || ya - cambio > 3000)) { l = q; puesto = cual; }

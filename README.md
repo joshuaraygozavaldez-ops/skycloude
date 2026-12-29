@@ -1,5 +1,5 @@
 <p align="center"><img src="web/icono-512.png" width="140" alt="Skycloude"></p>
-<h1 align="center">Skycloude 3.5.1</h1>
+<h1 align="center">Skycloude 3.5.1.2</h1>
 <p align="center">Dile qué hacer. Skycloude lo hace. · Tell it what to do. Skycloude does it.<br><b>Creado por JOSHUARAY432 · <a href="https://www.tiktok.com/@djjshf46">@djjshf46 en TikTok</a></b></p>
 <p align="center"><a href="https://joshuaraygozavaldez-ops.github.io/skycloude/"><b>Abrir la página · Open the website</b></a></p>
 
@@ -7,9 +7,9 @@
 
 | Aparato · Device | Archivo · File |
 |---|---|
-| Android 7+ | [Skycloude-3.5.1-Android.apk](descargas/Skycloude-3.5.1-Android.apk) |
-| Windows 10/11 (64 bits) | [Skycloude-3.5.1-Windows.zip](descargas/Skycloude-3.5.1-Windows.zip) |
-| macOS 13+ (beta) | [Skycloude-3.5.1-Mac.zip](descargas/Skycloude-3.5.1-Mac.zip) |
+| Android 7+ | [Skycloude-3.5.1.2-Android.apk](descargas/Skycloude-3.5.1.2-Android.apk) |
+| Windows 10/11 (64 bits) | [Skycloude-3.5.1.2-Windows.zip](descargas/Skycloude-3.5.1.2-Windows.zip) |
+| macOS 13+ (beta) | [Skycloude-3.5.1.2-Mac.zip](descargas/Skycloude-3.5.1.2-Mac.zip) |
 | iPhone (iOS 16+) | [Ábrela en Safari · Open it in Safari](https://joshuaraygozavaldez-ops.github.io/skycloude/iphone/) |
 
 El tutorial completo, en español y en inglés, está en [la página](https://joshuaraygozavaldez-ops.github.io/skycloude/).

@@ -1,5 +1,17 @@
 # Cambios · Changelog
 
+## 3.5.1.2
+
+- **Las apps ya se mueven con el volumen bajo.** Antes, con poco volumen, el teléfono no detectaba los golpes.
+- **Sin línea naranja ni icono de zoom:** en Android 11 o más nuevo la pantalla se mueve sin usar la lupa de Android. En los videos se queda quieta; si quieres que también se muevan, elige «Con zoom».
+- **Los iconos de inicio brincan** uno por uno con cada golpe. Se puede apagar.
+- Si tu teléfono no deja escuchar la música, marcas el ritmo con cuatro toques.
+- Para moverla sin la lupa, Skycloude toma capturas mientras suena la música. Se quedan en la memoria, se reemplazan en cada golpe y se borran al parar: no se guardan ni salen del teléfono.
+
+**In English:** apps now move even at low volume, with no orange line or zoom icon, home icons hop with the beat, and you can tap the rhythm yourself. Screen captures used for this stay in memory and are never saved or sent.
+
+Las apps que ya tienes pueden anunciarla como «3.5.12»: es la misma. · Your current app may announce it as “3.5.12”: it's the same one.
+
 ## 3.5.1
 
 - **Al ritmo de la canción:** en Android, todas las apps dan un empujón en cada golpe y tiemblan con los graves. Se elige la fuerza, si vibra y si solo se mueve Skycloude. El sonido se mide en el teléfono: no se graba ni se manda. En Windows, Mac y iPhone se marca el ritmo con unos toques y se mueve Skycloude.
