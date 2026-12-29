@@ -1,5 +1,22 @@
 # Cambios · Changelog
 
+## 3.6.20.1 (Android)
+
+- **El avión de papel, de verdad:** una hoja dibujada se dobla sola y sale volando. Queda de fondo, con la luz de la hora que es, y con sonido de viento que puedes quitar. En un teléfono lento queda el fondo de antes.
+- **Historias animadas** para Shorts y TikTok, con voces y música, en varios estilos o con el de un video o una skill.
+- **Video viral automático:** con tu IA busca los formatos más vistos de la semana y cuenta otra historia. Sin IA usa los que ya trae.
+- **En vivo en TikTok:** un muñeco lee los comentarios de la pantalla y contesta, en plática, baile, carrera o trivia. Cada persona cuenta una sola vez.
+- **Sin palabrotas:** sale «@$#&» y suena un delfín.
+- **VPN gratis con Orbot,** que se instala aparte. Un globo dice desde qué país sales.
+- **Crea edits** al golpe de la canción, **copia un edit** con lo tuyo, o deja que lo edite la IA.
+- **Elige con qué IA** y cuánto se esfuerza.
+- **Juegos** sin internet, **el logro del diamante** cuando termina un video, y **el botón que flota** con tu imagen, tu color y su giro.
+- Las pestañas que no se ven ya no dibujan nada, para gastar menos batería.
+
+**In English:** a real paper plane background, animated stories for Shorts and TikTok, an automatic video based on the week's top formats, a TikTok live stage that reads the comments on your screen, free VPN through Orbot (installed separately), beat-synced edits, your choice of AI, offline games, and a floating button you can customize. Android only for now; Windows, Mac and iPhone stay on 3.5.1.2.
+
+Las apps que ya tienes pueden anunciarla como «3.6.201»: es la misma. · Your current app may announce it as “3.6.201”: it's the same one.
+
 ## 3.5.1.2
 
 - **Las apps ya se mueven con el volumen bajo.** Antes, con poco volumen, el teléfono no detectaba los golpes.

@@ -86,4 +86,4 @@ jobs:
           profile: pixel_4
           cores: 4
           ram-size: 4096M
-          script: bash codigo/android/pruebas/encima.sh descargas/Skycloude-3.5.1-Android.apk descargas/Skycloude-3.5.1.2-Android.apk
+          script: bash codigo/android/pruebas/encima.sh descargas/Skycloude-3.5.1.2-Android.apk descargas/Skycloude-3.6.20.1-Android.apk
