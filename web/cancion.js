@@ -53,17 +53,19 @@ const Cancion = (() => {
       if (!m || dia(d.date) < dia(m.d.date) || d.date === m.d.date && d['release-group']?.['primary-type'] === 'Single' && m.d['release-group']?.['primary-type'] !== 'Single') m = { r, d };
     }
     if (m) return { titulo: m.r.title, artista: quien(m.r), principal: m.r['artist-credit']?.[0]?.name, fecha: m.d.date, disco: m.d.title, tipo: m.d['release-group']?.['primary-type'] || '', pais: m.d.country || '', id: m.d.id, enlaceMB: 'https://musicbrainz.org/release/' + m.d.id };
-    const r = hay.find(q => plano(q['artist-credit']?.[0]?.name || '') === gana); return r ? { titulo: r.title, artista: quien(r), principal: r['artist-credit']?.[0]?.name, fecha: r['first-release-date'] || '', enlaceMB: 'https://musicbrainz.org/recording/' + r.id } : null;
+    const f = q => dia(q['first-release-date'] || '9999'), r = hay.filter(q => plano(q['artist-credit']?.[0]?.name || '') === gana).sort((x, y) => f(x) < f(y) ? -1 : f(x) > f(y) ? 1 : 0)[0]; return r ? { titulo: r.title, artista: quien(r), principal: r['artist-credit']?.[0]?.name, fecha: r['first-release-date'] || '', enlaceMB: 'https://musicbrainz.org/recording/' + r.id } : null;
   };
   // los nombres propios del principio de una página: entre ellos suele estar quien la canta
   const nombres = (t, titulo) => { const v = new Set(), l = []; for (const m of (t || '').slice(0, 420).matchAll(/\p{Lu}[\p{L}\d'’-]*(?:(?: (?:de|del|la|los|y|of|the|and|&))? \p{Lu}[\p{L}\d'’-]*)*/gu)) { const n = m[0].replace(/[.'’-]+$/, ''), k = plano(n); if (k.length < 3 || k === plano(titulo) || /^(?:es|fue|la|el|los|las|una?|su|en|de|se|it|is|the|this|and|was|its|in|on|enero|julio|canci[oó]n|song)$/.test(k) || v.has(k)) continue; v.add(k); l.push(n); } return l.slice(0, 7); };
+  // si lo que se encontró es de muchos años después de lo que cuenta Wikipedia, es otra versión o una reedición: mejor no decir fecha que decir una falsa
+  const conAnio = (m, anio, pista) => !anio || !(+(m.fecha || '').slice(0, 4) > anio + 2) ? m : ` ${pista} `.includes(` ${plano(m.principal)} `) ? { titulo: m.titulo, artista: m.artista, principal: m.principal } : null;
   const disco = async (c, previa) => {
     const pista = previa ? plano(previa.extract) : '', anio = +(/\b(?:1[89]|20)\d\d\b/.exec(previa?.extract || '') || [])[0], de = a => ` AND artist:${comillas(a)}`;
     const busca = async (x, mas) => mejor((await mb('recording', { query: `recording:${comillas(x.titulo)}` + mas, limit: '100' })).recordings, x, pista);
     let m = null; if (c.artista) m = await busca(c, de(c.artista)); else {
       const n = nombres(previa?.extract, c.titulo); if (n.length) m = await busca(c, ` AND (${n.map(a => 'artist:' + comillas(a)).join(' OR ')})`); m = m || await busca(c, ' AND status:official');
       // ya se sabe de quién es: ahora, su primer disco, cerca del año que dice Wikipedia
-      if (m) try { m = await busca({ titulo: m.titulo, artista: m.principal }, de(m.principal) + (anio ? ` AND firstreleasedate:[${anio - 1} TO ${anio + 1}-12-31]` : '')) || m; } catch { }
+      if (m) { const r = await busca({ titulo: m.titulo, artista: m.principal }, de(m.principal) + (anio ? ` AND firstreleasedate:[${anio - 1} TO ${anio + 1}-12-31]` : '')).catch(() => null); m = r || conAnio(m, anio, pista); }
       const p = !m && /^(.+) (?:de|by|del) (.+?)$/i.exec(c.titulo); if (p) m = await busca({ titulo: p[1], artista: p[2] }, de(p[2]));
     }
     if (m?.id) try { const d = await mb('release/' + m.id, { inc: 'labels' }); m.disquera = [...new Set((d['label-info'] || []).map(x => x.label?.name).filter(x => x && x !== '[no label]'))].join(', '); } catch { }
@@ -103,6 +105,6 @@ const Cancion = (() => {
   };
   // las portadas las guarda Cover Art Archive, por el número del disco en MusicBrainz
   const portada = h => /^[0-9a-f-]{36}$/.test(h?.id || '') ? `https://coverartarchive.org/release/${h.id}/front-500` : null;
-  return { nombres, portada, plano, limpia, parte, quien0, deOrden, elige, mejor, historia, fecha, pais, tarjeta, recorta, usa: f => { sale = f; } };
+  return { nombres, conAnio, portada, plano, limpia, parte, quien0, deOrden, elige, mejor, historia, fecha, pais, tarjeta, recorta, usa: f => { sale = f; } };
 })();
 if (typeof module !== 'undefined') module.exports = { Cancion };

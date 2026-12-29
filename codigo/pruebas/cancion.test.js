@@ -54,3 +54,10 @@ test('saca los nombres propios de Wikipedia', () => {
   assert.ok(n.includes('Queen') && n.includes('Freddie Mercury') && !n.includes('Bohemian Rhapsody') && !n.includes('Fue'), n.join()); assert.deepStrictEqual(Cancion.nombres('', 'x'), []);
   assert.ok(Cancion.nombres('«Bésame mucho» es una canción escrita por Consuelo Velázquez.', 'Bésame mucho').includes('Consuelo Velázquez'));
 });
+
+test('no dice una fecha que no cuadra con la historia', () => {
+  const m = { titulo: 'Thriller', artista: 'Michael Jackson', principal: 'Michael Jackson', fecha: '1994' }, p = 'thriller es una cancion de michael jackson de 1982';
+  assert.deepStrictEqual(Cancion.conAnio(m, 1982, p), { titulo: 'Thriller', artista: 'Michael Jackson', principal: 'Michael Jackson' }); assert.strictEqual(Cancion.conAnio({ ...m, fecha: '1982-11-30' }, 1982, p).fecha, '1982-11-30');
+  assert.strictEqual(Cancion.conAnio({ ...m, principal: 'Otro' }, 1982, p), null); assert.strictEqual(Cancion.conAnio(m, NaN, p), m);
+  const l = ['2001', '', '1982-11-30', '1983'].map((f, i) => ({ id: 'r' + i, score: 100, title: 'Mi Canción', 'artist-credit': [{ name: 'La Banda' }], 'first-release-date': f })); assert.strictEqual(Cancion.mejor(l, { titulo: 'Mi canción', artista: '' }).fecha, '1982-11-30');
+});

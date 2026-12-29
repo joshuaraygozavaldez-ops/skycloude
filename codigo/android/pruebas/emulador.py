@@ -199,7 +199,7 @@ def main():
     orden('historia de la cancion Thriller')
     ok, l = ve(r'Michael Jackson', 14)
     t = '\n'.join(q for q, _ in l)
-    di(ok and 'Dónde se publicó' in t, 'cuenta la historia de una canción de verdad', t[t.find('Thriller'):][:700])
+    di(ok and 'Wikipedia' in t and not re.search(r'(?m)^(?:.* de )?(?:199|20[012])\d$', t), 'cuenta la historia de una canción de verdad', t[t.find('Thriller'):][:700])
     foto('musica.png')
     sh('input keyevent 4')
     time.sleep(1.5)

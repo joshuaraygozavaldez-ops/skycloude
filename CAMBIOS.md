@@ -16,7 +16,7 @@ Windows, Mac, Android y iPhone. La de iPhone ya está en línea; las de Windows,
 - Teclado: `Esc` frena, `↑` trae la orden de antes, `/` escribe y `Alt+1` a `Alt+6` cambia de sección.
 - «Copiar diagnóstico», sin claves, órdenes ni nada de la pantalla. También `skycloude --diagnostico` y `skycloude --orden "modo estudio"`.
 - iPhone: órdenes favoritas con estrella.
-- Android: también abre en teléfonos con un WebView de 2020, donde la 3.4 se quedaba en la entrada.
+- Android: también abre en teléfonos con un WebView de 2020, donde la 3.4 se quedaba en la entrada. «Abre ajustes» sirve aunque el teléfono esté en otro idioma, y las órdenes ya no se confunden entre sí («abre YouTube y pon el volumen al 40»).
 
 ### Más seguro
 - Un botón con una frase larga («Al hacer clic aquí confirmas tu compra…») ya se lee completo antes de tocarlo. Antes solo contaba la primera palabra y podía no preguntar.
