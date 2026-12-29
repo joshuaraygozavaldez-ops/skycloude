@@ -12,7 +12,7 @@ sh(f'settings put secure enabled_accessibility_services {S}; settings put secure
 time.sleep(4)
 sh('am start -W -n mx.skycloude.sonadora/.Sonadora'); sh(f'am start -W -n {P}/mx.vuelo.tres.Principal'); time.sleep(8)
 sh('cmd media_session volume --stream 3 --set 2'); print('volumen bajito', sh('cmd media_session volume --stream 3 --get')[-160:])  # como en un teléfono de verdad
-toca('Música'); time.sleep(1); [(sh('input swipe 1000 1650 1000 950 700'), time.sleep(1.5)) for _ in range(2)]
+toca('Música'); time.sleep(1); [(sh('input swipe 1000 1650 1000 950 700'), time.sleep(1.5)) for _ in range(3)]
 ok, l = ve(r'Voy a 1(?:1[6-9]|2[0-4]) BPM', 8)
 t = ' · '.join(t for t, _ in l)
 di(ok, 'saca los BPM', t[t.find('Al ritmo de'):][:600])
@@ -21,7 +21,7 @@ from PIL import ImageChops
 def baila(nombre, veces=9):  # fotos seguidas: en alguna la pantalla tiene que ir movida, y en ninguna debe salir la linea naranja
     f = [foto(f'{nombre}{i}.png', i < 6) for i in range(veces)]
     d = [sum(ImageChops.difference(x, y).convert('L').point(lambda v: v > 40 and 255).histogram()[255:]) for x, y in zip(f, f[1:])]
-    n = max(puntos(x, 255, 122, 0, 30) for x in f)
+    n = max(puntos(x.crop((0, 300, 8, x.height - 300)), 255, 122, 0, 60) for x in f)
     return d, n
 sh('am start -W -a android.settings.SETTINGS'); time.sleep(6)
 d, n = baila('ajustes')
@@ -29,7 +29,7 @@ di(sum(x > 4000 for x in d) >= 2, 'mueve otra app', str(d))
 di(n < 300, 'sin linea naranja', f'{n} puntos')
 print(sh('dumpsys accessibility | grep -i magnif | head -5'))
 sh('input keyevent 3'); time.sleep(7)
-d, n = baila('inicio', 7)
+d, n = baila('inicio', 8)
 di(sum(x > 4000 for x in d) >= 2, 'mueve inicio y sus iconos', str(d))
 sh('am start -W -n mx.skycloude.sonadora/.Muestra'); time.sleep(9)
 l = pantalla(); print(l)

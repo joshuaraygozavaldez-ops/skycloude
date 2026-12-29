@@ -44,6 +44,7 @@ final class Baile extends View implements Runnable {
     private final int[] o = new int[2];
     private List<Uno> l = new ArrayList<Uno>();
     private String visto = "", puesto = "", casi = "";
+    private volatile int cada = Build.VERSION.SDK_INT >= 31 ? 350 : 1030; // Android no deja tomar capturas mas seguido
     private boolean icos, dentro, usa;
     private volatile boolean pide;
     private float amp, fuerza, grave, lado = 1;
@@ -110,7 +111,7 @@ final class Baile extends View implements Runnable {
         fuerza = f;
         grave = g;
         lado = -lado;
-        usa = amp > 0 && copia != null && !pide && cambio < de && ya - de < 1700;
+        usa = amp > 0 && copia != null && !pide && cambio < de && ya - de < 1900;
         android.util.Log.d("Baile", "golpe usa=" + usa + " pide=" + pide + " copia=" + (copia != null) + " cambio=" + (ya - cambio) + " de=" + (ya - de) + " iconos=" + l.size() + " " + dice);
         if (!usa && l.isEmpty()) { if (!pide) siguiente(0); return; }
         golpe = ya;
@@ -118,7 +119,7 @@ final class Baile extends View implements Runnable {
         siguiente(DURA + 45); // con la copia ya quitada
     }
 
-    private void siguiente(long en) { removeCallbacks(toma); postDelayed(toma, Math.max(en, 350 - (SystemClock.uptimeMillis() - foto))); }
+    private void siguiente(long en) { removeCallbacks(toma); postDelayed(toma, Math.max(en, cada - (SystemClock.uptimeMillis() - foto))); }
 
     // ---------- donde estan los iconos
     @Override public void run() {
@@ -133,7 +134,7 @@ final class Baile extends View implements Runnable {
             visto = v.equals(casi) && ya - desde > 700 && ya - cambio > 900 ? v : v.equals(puesto) ? puesto : "";
             if (!visto.equals(puesto) && !puesto.isEmpty()) { l = new ArrayList<Uno>(); puesto = ""; invalidate(); } // cambio de pagina o de app
         } else if (!l.isEmpty()) { l = new ArrayList<Uno>(); puesto = visto = ""; }
-        if (ya - golpe > DURA + 45 && !pide && (amp > 0 && ya - de > 1000 || !visto.equals(puesto))) siguiente(0);
+        if (ya - golpe > DURA + 45 && !pide && (amp > 0 && ya - de > 1100 || !visto.equals(puesto))) siguiente(0);
         postDelayed(this, 420);
     }
 
@@ -170,7 +171,7 @@ final class Baile extends View implements Runnable {
     private void captura() {
         if (!dentro || pide || amp == 0 && visto.equals(puesto)) return;
         final long ya = SystemClock.uptimeMillis();
-        if (ya - golpe < DURA + 30 || ya - foto < 345) { siguiente(DURA + 45 - Math.min(DURA, ya - golpe)); return; }
+        if (ya - golpe < DURA + 30 || ya - foto < cada - 5) { siguiente(DURA + 45 - Math.min(DURA, ya - golpe)); return; }
         foto = ya;
         pide = true;
         final List<Uno> q = visto.isEmpty() || visto.equals(puesto) ? null : iconos();
@@ -180,6 +181,7 @@ final class Baile extends View implements Runnable {
             Object c = Proxy.newProxyInstance(k.getClassLoader(), new Class<?>[] { k }, new InvocationHandler() {
                 @Override public Object invoke(Object x, Method m, Object[] a) {
                     if (m.getName().equals("onSuccess")) try { llega(a[0], q, cual, ya); } catch (Exception e) { pide = false; }
+                    else if (m.getName().equals("onFailure") && Integer.valueOf(3).equals(a[0])) { cada = 1030; pide = false; } // muy seguido: se sigue con la copia que ya hay
                     else if (m.getName().equals("onFailure")) { dice = Integer.valueOf(6).equals(a[0]) ? "protegida" : "codigo " + a[0]; pide = false; post(new Runnable() { @Override public void run() { suelta(); } }); }
                     return m.getName().equals("hashCode") ? 1 : m.getName().equals("equals") ? (Object) (x == a[0]) : null;
                 }
