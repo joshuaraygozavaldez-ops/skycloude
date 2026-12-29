@@ -1,0 +1,32 @@
+name: Humo
+on: { push: { branches: [humo] } }
+permissions: { contents: read }
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: descargas }
+      - shell: pwsh
+        run: |
+          Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`n127.0.0.1 abacus.jasoncameron.dev"
+          Expand-Archive descargas/Skycloude-3.6.20.1-Windows.zip $env:RUNNER_TEMP\s
+          $e = "$env:RUNNER_TEMP\s\Skycloude.exe"; (Get-Item $e).VersionInfo | Format-List FileVersion, ProductVersion, ProductName
+          $p = Start-Process $e -PassThru; Start-Sleep 14; $p.Refresh()
+          "vivo: $(-not $p.HasExited) · codigo $($p.ExitCode)"; Get-Process | Where-Object Name -like '*ycloude*' | Format-Table Id, Name
+          $c = Get-NetTCPConnection -State Listen | Where-Object { (Get-Process -Id $_.OwningProcess).Name -like '*ycloude*' }; $c | Format-Table LocalAddress, LocalPort
+          foreach ($q in $c) { try { $r = Invoke-WebRequest "http://127.0.0.1:$($q.LocalPort)/" -SkipHttpErrorCheck; "puerto $($q.LocalPort): $($r.StatusCode) $($r.Content.Length)" } catch { "$_" } }
+          if (-not $c) { exit 1 }
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: descargas }
+      - run: |
+          echo "127.0.0.1 abacus.jasoncameron.dev" | sudo tee -a /etc/hosts
+          D=$(mktemp -d); unzip -q descargas/Skycloude-3.6.20.1-Mac.zip -d "$D"; codesign -v --deep --strict "$D/Skycloude.app" && echo "firma local buena"
+          codesign -dv "$D/Skycloude.app" 2>&1 | head -5; uname -m
+          open "$D/Skycloude.app"; sleep 12; pgrep -fl Skycloude; lsof -nP -iTCP -sTCP:LISTEN | grep -i skycl
+          P=$(lsof -nP -iTCP -sTCP:LISTEN | grep -i skycl | head -1 | sed -E 's/.*:([0-9]+) .*/\1/'); curl -s -o /dev/null -w "puerto $P: %{http_code}\n" "http://127.0.0.1:$P/"
