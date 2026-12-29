@@ -1,6 +1,8 @@
 # Cambios · Changelog
 
-## 3.6.20.1 (Android)
+## 3.6.20.1
+
+En Windows, Mac y iPhone cambia el icono. Todo lo demás es de Android:
 
 - **El avión de papel, de verdad:** una hoja dibujada se dobla sola y sale volando. Queda de fondo, con la luz de la hora que es, y con sonido de viento que puedes quitar. En un teléfono lento queda el fondo de antes.
 - **Historias animadas** para Shorts y TikTok, con voces y música, en varios estilos o con el de un video o una skill.
@@ -13,7 +15,7 @@
 - **Juegos** sin internet, **el logro del diamante** cuando termina un video, y **el botón que flota** con tu imagen, tu color y su giro.
 - Las pestañas que no se ven ya no dibujan nada, para gastar menos batería.
 
-**In English:** a real paper plane background, animated stories for Shorts and TikTok, an automatic video based on the week's top formats, a TikTok live stage that reads the comments on your screen, free VPN through Orbot (installed separately), beat-synced edits, your choice of AI, offline games, and a floating button you can customize. Android only for now; Windows, Mac and iPhone stay on 3.5.1.2.
+**In English:** a real paper plane background, animated stories for Shorts and TikTok, an automatic video based on the week's top formats, a TikTok live stage that reads the comments on your screen, free VPN through Orbot (installed separately), beat-synced edits, your choice of AI, offline games, and a floating button you can customize. All of this is for Android; Windows, Mac and iPhone get the new icon.
 
 Las apps que ya tienes pueden anunciarla como «3.6.201»: es la misma. · Your current app may announce it as “3.6.201”: it's the same one.
 

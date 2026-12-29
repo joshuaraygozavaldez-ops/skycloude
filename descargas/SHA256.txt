@@ -1,3 +1,3 @@
 829564da05ad3c250be864183a33cf6efd2eeb1dd40b1d57559fbc6ded196b24  Skycloude-3.6.20.1-Android.apk
-2984f7fa6f82d074ef3b8bdb9bb59ac982c9051328d1feaa9b5e5a15c3618820  Skycloude-3.5.1.2-Mac.zip
-8d22ac7c2563bcb22293761b90770f8cbc6b774e0a66fa21bbcf4d70029d25d7  Skycloude-3.5.1.2-Windows.zip
+b390f26f8b7f54e270e63af9991e7bab110ac06e0f142b68b90d79da16a62bea  Skycloude-3.6.20.1-Mac.zip
+8bc2350068af14fc52732892ede339aa51bd95c3338cb4673ed36a261d2fe333  Skycloude-3.6.20.1-Windows.zip

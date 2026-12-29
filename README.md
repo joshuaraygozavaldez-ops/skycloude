@@ -8,8 +8,8 @@
 | Aparato · Device | Archivo · File |
 |---|---|
 | Android 7+ | [Skycloude-3.6.20.1-Android.apk](descargas/Skycloude-3.6.20.1-Android.apk) |
-| Windows 10/11 (64 bits) | [Skycloude-3.5.1.2-Windows.zip](descargas/Skycloude-3.5.1.2-Windows.zip) |
-| macOS 13+ | [Skycloude-3.5.1.2-Mac.zip](descargas/Skycloude-3.5.1.2-Mac.zip) |
+| Windows 10/11 (64 bits) | [Skycloude-3.6.20.1-Windows.zip](descargas/Skycloude-3.6.20.1-Windows.zip) |
+| macOS 13+ | [Skycloude-3.6.20.1-Mac.zip](descargas/Skycloude-3.6.20.1-Mac.zip) |
 | iPhone (iOS 16+) | [Ábrela en Safari · Open it in Safari](https://joshuaraygozavaldez-ops.github.io/skycloude/iphone/) |
 
 El tutorial completo, en español y en inglés, está en [la página](https://joshuaraygozavaldez-ops.github.io/skycloude/).
