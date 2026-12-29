@@ -230,7 +230,7 @@ final class Taller implements Runnable {
                         ShortBuffer s = b.order(ByteOrder.nativeOrder()).asShortBuffer();
                         int cabe = Math.min(Math.min(1024, s.capacity() / sal), total - i);
                         for (int j = 0; j < cabe; j++) {
-                            double p = (i + j) * vel; // leer mas rapido tambien sube el tono: asi suenan los edits acelerados
+                            double p = (i + j + sr * .025) * vel; // leer mas rapido tambien sube el tono: asi suenan los edits acelerados. El AAC sale un pelito tarde y aqui se compensa
                             int z = (int) p;
                             float r = (float) (p - z), vol = Math.min(1, Math.min((i + j) / (sr * .012f), (total - i - j) / (sr * .35f)));
                             for (int a = 0; a < sal; a++) {

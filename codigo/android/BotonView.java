@@ -82,7 +82,7 @@ class BotonView extends View {
         c.save();
         c.scale(plano, 1);
         c.rotate(ang + (trabaja ? giro : 0));
-        boolean foto = Traje.redonda(c, R, .62f + .38f * enc);
+        boolean foto = Traje.redonda(c, R, .86f + .14f * enc);
         if (!foto) {
             c.rotate(90 + (prendido && !trabaja && modo == Traje.QUIETO ? 8 * seno : 0));
             float s = 31 * u;

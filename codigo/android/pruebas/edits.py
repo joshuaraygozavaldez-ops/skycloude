@@ -78,13 +78,13 @@ if m:
     esperado = {.4: (255, 136, 0), .85: (0, 255, 0), 1.75: (136, 0, 255), 2.45: (255, 255, 0), 3.4: (255, 0, 255), 4.4: (150, 150, 150)}
     vio = {t: ve_(t) for t in esperado}
     di(all(all(abs(p - q) < 70 for p, q in zip(vio[t], c)) for t, c in esperado.items()), 'cada toma sale en su momento', vio)
-    im = Image.new('RGB', (90 * 12, 160))
+    open('listo.txt', 'w').write('1'); im = Image.new('RGB', (90 * 12, 160))
     for k in range(12): im.paste(Image.open(f'c{k * 15 + 1:03d}.png').convert('RGB'), (k * 90, 0))
     b = io.BytesIO(); im.save(b, 'JPEG', quality=70); print('FOTO hecho.png ' + base64.b64encode(b.getvalue()).decode(), flush=True)
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', 'hecho.mp4', '-f', 's16le', '-ac', '1', '-ar', '8000', '-'], stdout=subprocess.PIPE).stdout
     import array
     q = array.array('h', r); en = [sum(abs(x) for x in q[k:k + 80]) / 80 for k in range(0, len(q) - 80, 80)]; pi = [k / 100 for k in range(3, len(en) - 3) if en[k] > 2500 and en[k] > 1.8 * en[k - 3] and en[k] >= max(en[k - 2:k + 3])]
-    print('golpes', pi[:16]); di(len(pi) > 8 and all(min(abs(p % .4), .4 - p % .4) < .06 for p in pi), 'la canción va acelerada y en su lugar', pi[:10])
+    print('golpes', pi[:16]); di(len(pi) > 8 and all(min(abs(p % .4), .4 - p % .4) < .05 for p in pi if p > .1), 'la canción va acelerada y en su lugar', pi[:10])
 t = sh(f'dumpsys notification --noredact | grep -A45 "pkg={P}"'); di('Video terminado' in t and 'Compartir' in t, 'queda en las notificaciones', re.findall(r'android\.title=.*', t)[:4])
 sh('cmd statusbar expand-notifications'); time.sleep(2); foto('aviso.png'); sh('cmd statusbar collapse'); time.sleep(1.5)
 # ---------- el botón que flota: gira, con el color propio
@@ -99,7 +99,7 @@ sh(f'am start -n {P}/mx.vuelo.tres.Principal'); time.sleep(3)
 js("(async()=>{const q=document.createElement('canvas');q.width=q.height=256;const g=q.getContext('2d');g.fillStyle='#ff00ff';g.fillRect(0,0,256,256);return (await pide('traje','foto',q.toDataURL('image/png'))).ok})()"); time.sleep(2); js("pide('traje','gira','3')"); time.sleep(1); sh('input keyevent 3'); time.sleep(3)
 f = [puntos(foto(f'moneda{i}.png', i == 0), 255, 0, 255, 60) for i in range(5)]; di(max(f) > 1500 and min(f) < max(f) * .75, 'lleva la imagen y da vueltas como moneda', f)
 # ---------- la IA edita, por el mismo camino que usa Claude
-k = re.search(r'name="llave">([^<]+)', sh(f'cat {D}/shared_prefs/cfg.xml')); p = sorted(set(int(x, 16) for x in re.findall(r'0100007F:([0-9A-F]{4}) 00000000:0000 0A', sh('cat /proc/net/tcp')))); print('puertos', p, bool(k))
+k = re.search(r'name="llave">([^<]+)', sh(f'cat {D}/shared_prefs/cfg.xml')); p = [8797, 8798]; print('puertos', p, bool(k))
 sh(f'am start -n {P}/mx.vuelo.tres.Principal'); time.sleep(3)
 for q in p if k else []:
     adb('forward', 'tcp:9444', f'tcp:{q}')

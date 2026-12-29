@@ -111,6 +111,8 @@ final class Idioma {
             // preguntas y bitacora
             "Dijiste que sí.", "You said yes.", "Dijiste que no.", "You said no.", "Sí, dale", "Yes, go", "Miró la pantalla.", "Looked at the screen.", "Tomó una captura.", "Took a screenshot.",
             "Sirve para juegos y mapas. Vale hasta que pongas Skycloude en pausa.", "Useful for games and maps. It lasts until you pause Skycloude.",
+            // el logro y sus avisos
+            "¡Video terminado!", "Video finished!", "Está en tu galería. Toca para verlo.", "It's in your gallery. Tap to watch it.", "Quedó sin sonido: no pude leer la canción.", "It has no sound: I couldn't read the song.", "Haciendo tu video", "Making your video", "Ya casi termina tu video", "Your video is almost done", "Le falta muy poquito.", "Just a little more.", "No pude hacer tu video", "I couldn't make your video", "Compartir", "Share", "Logros", "Achievements", "Editar video", "Edit video", "No pude hacer el video en este teléfono. Prueba con 720p.", "I couldn't make the video on this phone. Try 720p.", "Al teléfono le faltó memoria. Prueba con 720p y menos clips.", "The phone ran out of memory. Try 720p and fewer clips.", "No hay espacio en el teléfono.", "There's no space left on the phone.",
             // frases de la flecha
             "otra pista", "another runway", "Despegando a", "Taking off to", "Rumbo a", "Heading to", "Volando a", "Flying to",
             "¡Toc!", "Tap!", "Aquí mero", "Right here", "Le pico", "Tapping", "¡Toc, toc!", "Tap, tap!", "Manteniendo", "Holding", "Arrastrando…", "Dragging…", "De aquí para allá", "From here to there",
