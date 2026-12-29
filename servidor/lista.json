@@ -1,24 +1,24 @@
 {
- "c": 306,
- "v": "3.5.1",
- "es": "Al ritmo: las apps se mueven con los BPM y tiemblan con los graves.\nAmbiente de la canción, que prendes o apagas, también de fondo de pantalla.\nDos widgets: la canción y Pregúntale a Skycloude.\nAbre la letra en Spotify con un toque.",
- "en": "To the beat: apps move with the BPM and tremble with the bass.\nSong colors you can turn on or off, also as wallpaper.\nTwo widgets: the song and Ask Skycloude.\nOpen the lyrics on Spotify with one tap.",
+ "c": 307,
+ "v": "3.5.12",
+ "es": "Es la 3.5.1.2.\nLas apps se mueven al ritmo también con poco volumen, sin línea naranja ni icono de zoom.\nLos iconos de inicio brincan, con visualizador en la esquina y el marco con los colores de la canción.\nModo ligero para teléfonos de gama baja, y tablets en dos columnas.",
+ "en": "This is 3.5.1.2.\nApps move to the beat even at low volume, with no orange line or zoom icon.\nHome icons hop, with a visualizer in the corner and the frame in the song's colors.\nLight mode for entry-level phones, and two columns on tablets.",
  "archivos": {
   "android": [
-   "Skycloude-3.5.1-Android.apk",
-   "571b846775992ac053b388d84e0cda86d871a1fbcb16f5f602f56d9674583b50",
-   10921083
+   "Skycloude-3.5.1.2-Android.apk",
+   "bfcd01f238ef2fde9ced3446a5fcaa8a0f2c321713dd60d100c51a3d42968a09",
+   10929275
   ],
   "windows": [
-   "Skycloude-3.5.1-Windows.zip",
-   "ee1d2e8d8ea3ac354cab9b5b5c9e452a8703b01580920e96e87fa3bfd944689c",
-   3967951
+   "Skycloude-3.5.1.2-Windows.zip",
+   "8d22ac7c2563bcb22293761b90770f8cbc6b774e0a66fa21bbcf4d70029d25d7",
+   3970819
   ],
   "mac": [
-   "Skycloude-3.5.1-Mac.zip",
-   "6b2c1de4fc8c2510f995982d7388db0229db09d08e2a13ce0dc86e7de882ff6c",
-   8015222
+   "Skycloude-3.5.1.2-Mac.zip",
+   "2984f7fa6f82d074ef3b8bdb9bb59ac982c9051328d1feaa9b5e5a15c3618820",
+   8020213
   ]
  },
- "firma": "MEQCIC4uZ+SKBpLHVYFyEJ8/k1r3Uot2wvKa7YwO88k1xFihAiAOwjReB2se/+HdYPbLOOyNoNot9HZIRhS0eAmlYtBymA=="
+ "firma": "MEUCIDkWPEO7UHMyAyHdx89Rv8Aj3MDxHs7IhWUyUe9skDTuAiEA7Ip8lFZLF/CpldvcTWK7mPZmihMUce3FPyzDHCJOtnE="
 }
