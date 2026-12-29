@@ -106,6 +106,9 @@ final class Servidor {
             }
             return r.put("e", x.e).put("d", x.fecha);
         }
+        if (op.equals("voz")) return r.put("dato", Voces.graba(c, q.optString("v")));
+        if (op.equals("piensa")) return Voces.piensa(c, q.optString("v"));
+        if (op.equals("pais")) return Viaje.pais(c);
         if (op.equals("late")) { late(c); return r.put("e", 200); }
         if (op.equals("cuenta")) {
             String k = q.optString("k");

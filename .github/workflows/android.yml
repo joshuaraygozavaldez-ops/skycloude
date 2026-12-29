@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        prueba: [emulador, ritmo, edits]
+        prueba: [emulador, ritmo, edits, historias]
     steps:
       - uses: actions/checkout@v4
       - name: Herramientas

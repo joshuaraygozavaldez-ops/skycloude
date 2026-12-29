@@ -19,7 +19,12 @@ import java.io.File;
  *  Creado por JOSHUARAY432 (@djjshf46) */
 final class Traje {
     static final int MIO = 10; // el lugar del color propio en las listas de Motor
-    static final int QUIETO = 0, DESPACIO = 1, RITMO = 2, MONEDA = 3, RAPIDO = 4;
+    static final int QUIETO = 0, DESPACIO = 1, RITMO = 2, MONEDA = 3, RAPIDO = 4, PAPEL = 5;
+    private static final int CUADROS = 60, COLS = 10;
+    static volatile String de = ""; // de que color son los cuadritos del avion de papel
+    private static volatile Bitmap tira;
+    private static final android.graphics.Rect DE = new android.graphics.Rect();
+    private static final android.graphics.RectF A = new android.graphics.RectF();
     static volatile int gira;
     private static volatile boolean arco;
     private static volatile Bitmap foto;
@@ -38,7 +43,13 @@ final class Traje {
     static void mira(Context c) {
         if (c == null) return;
         SharedPreferences p = Cfg.de(c);
-        gira = Math.max(0, Math.min(4, p.getInt("gira", Nuevo.ligero(c) ? QUIETO : DESPACIO)));
+        String t = p.getString("tirade", "");
+        gira = Math.max(0, Math.min(PAPEL, p.getInt("gira", Nuevo.ligero(c) ? QUIETO : t.isEmpty() ? DESPACIO : PAPEL)));
+        if (!t.equals(de) || gira == PAPEL && tira == null && !t.isEmpty()) {
+            tira = t.isEmpty() || gira != PAPEL ? null : BitmapFactory.decodeFile(new File(c.getFilesDir(), "tira.png").getPath());
+            de = t;
+        }
+        if (gira != PAPEL) tira = null;
         String k = p.getString("colorp", "");
         if (!k.equals(color)) {
             color = k;
@@ -68,8 +79,14 @@ final class Traje {
     // ---------- lo que pide la pantalla
     static String pon(Context c, String k, String v) {
         SharedPreferences p = Cfg.de(c);
-        if (k.equals("gira") && v.matches("[0-4]")) p.edit().putInt("gira", v.charAt(0) - '0').apply();
+        if (k.equals("gira") && v.matches("[0-5]")) p.edit().putInt("gira", v.charAt(0) - '0').apply();
         else if (k.equals("color") && v.matches("arco|#[0-9A-Fa-f]{6}")) p.edit().putString("colorp", v).putInt("color", MIO).apply();
+        else if (k.matches("tira[\\w#]{1,8}")) {
+            if (!guardaTira(c, v)) return "Esa imagen no la pude leer.";
+            tira = null;
+            de = "";
+            p.edit().putString("tirade", k.substring(4)).apply();
+        }
         else if (k.equals("foto") && v.isEmpty()) { archivo(c).delete(); p.edit().putInt("botimg", 0).apply(); }
         else if (k.equals("foto")) {
             if (!Tuya.aDisco(c, v, "boton")) return "Esa imagen no la pude leer.";
@@ -81,7 +98,43 @@ final class Traje {
 
     static String dato(Context c) { return Tuya.leeDisco(archivo(c)); }
 
+    private static boolean guardaTira(Context c, String v) {
+        String pre = "data:image/png;base64,";
+        if (!v.startsWith(pre) || v.length() > 9000000) return false;
+        try {
+            byte[] b = android.util.Base64.decode(v.substring(pre.length()), android.util.Base64.DEFAULT);
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(b, 0, b.length, o);
+            if (o.outWidth != COLS * 144 || o.outHeight != CUADROS / COLS * 144) return false;
+            File t = new File(c.getFilesDir(), "tira.tmp");
+            java.io.FileOutputStream s = new java.io.FileOutputStream(t);
+            try { s.write(b); } finally { s.close(); }
+            return t.renameTo(new File(c.getFilesDir(), "tira.png"));
+        } catch (java.io.IOException e) { return false; } catch (IllegalArgumentException e) { return false; }
+    }
+
     // ---------- pintar
+    /** El avion de papel de verdad, dando la vuelta. ang: hacia donde va, en grados. false si todavia no hay cuadritos. */
+    static boolean avion(Canvas c, float r, float ang) {
+        Bitmap b = tira;
+        if (b == null) return false;
+        float q = ((ang % 360) + 360) % 360 / 360 * CUADROS;
+        int i = (int) q % CUADROS;
+        cuadrito(c, b, i, r, 255);
+        cuadrito(c, b, (i + 1) % CUADROS, r, (int) (255 * (q - (int) q)));
+        return true;
+    }
+
+    private static void cuadrito(Canvas c, Bitmap b, int i, float r, int alfa) {
+        int l = b.getWidth() / COLS;
+        DE.set(i % COLS * l, i / COLS * l, (i % COLS + 1) * l, (i / COLS + 1) * l);
+        A.set(-r, -r, r, r);
+        F.setShader(null);
+        F.setAlpha(alfa);
+        c.drawBitmap(b, DE, A, F);
+    }
+
     private static void traza(Canvas c, float[] f, float s) {
         H.reset();
         H.moveTo(f[0] * s, f[1] * s);

@@ -126,6 +126,9 @@ final class Nuevo {
     private static final Pattern SUENA = Pattern.compile("que cancion (?:es|suena|esta sonando)(?: esta)?|que (?:suena|esta sonando)|como se llama (?:esta|la) cancion|what(?:'s| is) (?:this song|playing|the name of this song)|what song is (?:this|playing)|(?:(?:cuentame|dime|dame|muestrame|tell me|show me) )?(?:la |the )?(?:historia|story|history) (?:de|of|behind) (?:esta cancion|lo que (?:suena|esta sonando|escucho)|la cancion que (?:suena|esta sonando)|this song|what's playing)");
     private static final Pattern EDIT = Pattern.compile("(?:(?:crea|creame|haz|hazme|quiero(?: hacer)?|abre|make|create|open)(?: me)? )?(?:un |una |los |el |an? |the )?(?:edits?|editor(?: de videos?)?|video editor)");
     private static final Pattern JUEGO = Pattern.compile("(?:(?:abre|open)(?: los| the)? (?:juegos|games)|(?:quiero jugar|vamos a jugar|juegos|let's play|i want to play)|(?:juega(?: a)?|jugar(?: a)?|abre|play|open) ((?:entre )?(?:las )?nubes|al golpe|2048|(?:la )?estela|clouds|on the beat|the trail))");
+    private static final Pattern CUENTO = Pattern.compile("(?:(?:haz|hazme|crea|creame|quiero(?: hacer)?|abre|make|create|open)(?: me)? )?(?:una? |las |los |el |an? |the )?(?:animacion(?:es)?|historias? animadas?|caricaturas?|animations?|animated (?:story|stories)|cartoons?)");
+    private static final Pattern VIVO = Pattern.compile("(?:(?:abre|empieza|inicia|prende|haz|open|start)(?: me)? )(?:un |el |mi |a |the |my )?(?:live|en vivo|directo|escenario|stage)(?: (?:de|en|on) tiktok)?");
+    private static final Pattern VPN = Pattern.compile("(?:(?:abre|prende|activa|enciende|conecta|pon|open|turn on|start|connect)(?: me)? )?(?:una |la |el |mi |the |my |a )?vpn(?: gratis)?");
     private static final Pattern HISTORIA = Pattern.compile("(?:(?:cuentame|dime|dame|busca|muestrame|tell me|show me) )?(?:la |the )?(?:historia|story|history) (?:de|of|behind) (?:la |the )?(?:cancion|rola|song)(?: (?:de|llamada|called))? (.+)");
     private static final Pattern TEMPO = Pattern.compile("(?:(?:pon|ponme|crea|creame|inicia|activa|haz|dame|programa|set|start|create)(?: me)? )?(?:un |una |el |otro |an? |another )?(?:temporizador|timer|cuenta regresiva)(?:[ :]+(.*))?");
     private static final Pattern AVISA = Pattern.compile("(?:avisame|recuerdame|despiertame|remind me|let me know|wake me up) (.+)");
@@ -154,6 +157,9 @@ final class Nuevo {
             return new Ordenes.Orden("azar").n(Math.min(a, b), Math.max(a, b));
         }
         if (EDIT.matcher(n).matches()) return new Ordenes.Orden("crea", "edit");
+        if (CUENTO.matcher(n).matches()) return new Ordenes.Orden("crea", "cuento");
+        if (VIVO.matcher(n).matches()) return new Ordenes.Orden("crea", "vivo");
+        if (VPN.matcher(n).matches()) return new Ordenes.Orden("crea", "vpn");
         m = JUEGO.matcher(n);
         if (m.matches()) { String j = m.group(1) == null ? "" : m.group(1); return new Ordenes.Orden("crea", "juego" + (j.contains("nube") || j.contains("cloud") ? " nubes" : j.contains("golpe") || j.contains("beat") ? " golpe" : j.contains("2048") ? " dos" : j.contains("estela") || j.contains("trail") ? " estela" : "")); }
         if (SUENA.matcher(n).matches()) return new Ordenes.Orden("rola", "");
@@ -242,9 +248,11 @@ final class Nuevo {
         if (op.equals("letraapp")) { String t = Letras.enLaApp(c); return r.put("ok", t.isEmpty()).put("t", t); }
         if (op.equals("elegidos")) return r.put("ok", true).put("l", Fotos.elegidos(c));
         if (op.equals("taller")) return Taller.pide(c, k, v);
+        if (op.equals("envivo")) return EnVivo.pide(c, k, v);
+        if (op.equals("vpn")) return Viaje.pide(c, k);
         if (op.equals("director")) { Director.contesta(k, v); return r.put("ok", true); }
         if (op.equals("conia")) return Director.elige(c, k, v);
-        if (op.equals("cajon") && k.matches("edit|juegos") && v.length() < 60000) { Cfg.de(c).edit().putString("cajon_" + k, v).apply(); return r.put("ok", true); }
+        if (op.equals("cajon") && k.matches("edit|juegos|cuento|skill|directo|viral") && v.length() < 60000) { Cfg.de(c).edit().putString("cajon_" + k, v).apply(); return r.put("ok", true); }
         if (op.equals("cajonver")) return r.put("ok", true).put("dato", Cfg.de(c).getString("cajon_" + k, ""));
         if (op.equals("traje") && k.equals("ver")) return r.put("ok", true).put("dato", Traje.dato(c));
         if (op.equals("traje")) { String t = Traje.pon(c, k, v); cambio(); return r.put("ok", t.isEmpty()).put("t", t); }
@@ -339,9 +347,9 @@ final class Nuevo {
         Tuya.mira(c);
         Traje.mira(c);
         Director.estado(c, o.getJSONObject("cfg"));
-        o.put("boton", p.getInt("botimg", 0)).getJSONObject("cfg").put("gira", Traje.gira).put("colorp", p.getString("colorp", ""));
+        o.put("boton", p.getInt("botimg", 0)).getJSONObject("cfg").put("gira", Traje.gira).put("tira", Traje.de).put("colorp", p.getString("colorp", ""));
         o.getJSONObject("cfg").put("musica", p.getBoolean("musica", false)).put("mia", p.getBoolean("mia", false)).put("ritmof", p.getInt("ritmof", 0)).put("ligero", ligero(c));
-        for (String k : new String[] { "ritmo", "ritmosolo", "ritmov", "sinambiente", "orillas", "letraauto", "siniconos", "ritmolupa", "sinmarco", "sinvisual", "visualizq" }) o.getJSONObject("cfg").put(k, p.getBoolean(k, false));
+        for (String k : new String[] { "ritmo", "ritmosolo", "ritmov", "sinambiente", "orillas", "letraauto", "siniconos", "ritmolupa", "sinmarco", "sinvisual", "visualizq", "sinreal" }) o.getJSONObject("cfg").put(k, p.getBoolean(k, false));
         if (System.currentTimeMillis() - pedidoN < 30000) o.put("pedido", new JSONObject().put("n", pedidoN).put("q", pedido));
         o.put("rutinas", Rutinas.lista(c)).put("flecha", p.getInt("flecha", 0)).put("rola", Rola.pedida());
     }

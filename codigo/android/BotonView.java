@@ -59,6 +59,7 @@ class BotonView extends View {
         brinco *= Math.max(0, 1 - 8 * d);
         // como gira cuando no esta trabajando
         if (modo == Traje.DESPACIO || modo == Traje.RAPIDO) ang += (modo == Traje.RAPIDO ? 230 : 40) * d;
+        else if (modo == Traje.PAPEL) ang += 62 * d;
         else if (modo == Traje.RITMO) ang += (meta - ang) * Math.min(1, 11 * d);
         else ang += ((((180 - ang) % 360) + 360) % 360 - 180) * Math.min(1, 7 * d);
         if (modo != Traje.RITMO) { ang %= 360; meta = ang; }
@@ -82,8 +83,9 @@ class BotonView extends View {
         c.save();
         c.scale(plano, 1);
         c.rotate(ang + (trabaja ? giro : 0));
-        boolean foto = Traje.redonda(c, R, .86f + .14f * enc);
-        if (!foto) {
+        boolean foto = Traje.redonda(c, R, .86f + .14f * enc), papel = false;
+        if (!foto && modo == Traje.PAPEL) { c.rotate(-ang - (trabaja ? giro : 0)); papel = Traje.avion(c, R * 1.18f, ang + (trabaja ? giro : 0)); if (!papel) c.rotate(ang + (trabaja ? giro : 0)); }
+        if (!foto && !papel) {
             c.rotate(90 + (prendido && !trabaja && modo == Traje.QUIETO ? 8 * seno : 0));
             float s = 31 * u;
             c.translate(-(avion ? .5f : .45f) * s, -(avion ? .55f : .45f) * s);
@@ -103,7 +105,7 @@ class BotonView extends View {
         c.restore();
         boolean pronto = trabaja || apretado || Math.abs(sal - 1) > .01f || brinco > .004f || enc > .02f && enc < .98f || Math.abs(giro) > 1 && !trabaja || modo == Traje.RITMO && Math.abs(meta - ang) > .5f || modo == Traje.QUIETO && Math.abs(ang % 360) > .5f && Math.abs(ang % 360) < 359.5f;
         if (pronto) postInvalidateOnAnimation();
-        else if (modo == Traje.DESPACIO || modo == Traje.MONEDA || modo == Traje.RAPIDO) postInvalidateDelayed(ligera ? 66 : modo == Traje.DESPACIO ? 33 : 16);
+        else if (modo == Traje.DESPACIO || modo == Traje.MONEDA || modo == Traje.RAPIDO || modo == Traje.PAPEL) postInvalidateDelayed(ligera ? 66 : modo == Traje.PAPEL ? 33 : modo == Traje.DESPACIO ? 33 : 16);
         else if (prendido || Traje.vivo(col)) postInvalidateDelayed(50);
     }
 }

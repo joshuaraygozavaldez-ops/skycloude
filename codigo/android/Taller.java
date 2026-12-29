@@ -74,7 +74,85 @@ final class Taller implements Runnable {
     private final HandlerThread hilo = new HandlerThread("cuadros");
     private Bitmap cara;
 
-    private Taller(Context c, JSONObject g) { this.c = c.getApplicationContext(); this.g = g; casa = casa(c); }
+    private Taller(Context c, JSONObject g) { this.c = c.getApplicationContext(); this.g = g; casa = casa(c); tira = g.optBoolean("tira"); }
+
+    // ---------- las historias: la pantalla dibuja cada cuadro y lo manda ya hecho
+    private final boolean tira;
+    private final java.util.concurrent.ArrayBlockingQueue<byte[]> llegan = new java.util.concurrent.ArrayBlockingQueue<byte[]>(6);
+
+    private JSONObject recibe(String v) throws JSONException {
+        JSONObject r = new JSONObject();
+        if (!tira || !v.startsWith("data:image/jpeg;base64,")) return r.put("ok", false);
+        try {
+            if (llegan.remainingCapacity() == 0) { Thread.sleep(6); if (llegan.remainingCapacity() == 0) return r.put("ok", false).put("lleno", true); }
+            boolean b = llegan.offer(Base64.decode(v.substring(23), Base64.DEFAULT));
+            return r.put("ok", b).put("lleno", !b);
+        } catch (InterruptedException e) { return r.put("ok", false).put("lleno", true); } catch (IllegalArgumentException e) { return r.put("ok", false); }
+    }
+
+    private static final String VERT = "attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}", FRAG = "precision mediump float;varying vec2 v;uniform sampler2D s;void main(){gl_FragColor=texture2D(s,v);}";
+
+    private void calca() throws Exception {
+        Pincel z = new Pincel(VERT, FRAG, false);
+        FloatBuffer cuadro = ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        cuadro.put(new float[] { -1, -1, 1, -1, -1, 1, 1, 1 }).position(0);
+        int t = textura(GLES20.GL_TEXTURE_2D);
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inMutable = true;
+        o.inSampleSize = 1;
+        long dicho = 0;
+        GLES20.glViewport(0, 0, w, h);
+        for (int i = 0; i < n; i++) {
+            byte[] b = llegan.poll(45, java.util.concurrent.TimeUnit.SECONDS);
+            if (b == null) throw new IOException("la pantalla dejo de mandar cuadros");
+            Bitmap m = BitmapFactory.decodeByteArray(b, 0, b.length, o);
+            if (m == null) throw new IOException("cuadro " + i);
+            o.inBitmap = m; // el mismo lugar en memoria para todos
+            GLES20.glUseProgram(z.p);
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, t);
+            if (i == 0) GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, m, 0); else GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, m);
+            GLES20.glUniform1i(z.s, 0);
+            GLES20.glEnableVertexAttribArray(0);
+            GLES20.glVertexAttribPointer(0, 2, GLES20.GL_FLOAT, false, 0, cuadro);
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+            if (i == n / 3) cara();
+            int e = GLES20.glGetError();
+            if (e != 0) throw new IOException("gl " + e + " cuadro " + i);
+            EGLExt.eglPresentationTimeANDROID(dis, sup, i * 1000000000L / fps);
+            if (!EGL14.eglSwapBuffers(dis, sup)) throw new IOException("egl cambio");
+            saca(false);
+            va = .06f + .92f * (i + 1) / n;
+            if (System.currentTimeMillis() - dicho > 700) { dicho = System.currentTimeMillis(); Logro.aviso(c, va > .88f ? "Ya casi termina tu video" : "Haciendo tu video", Math.round(va * 100) + "%", Math.round(va * 100)); }
+        }
+        saca(true);
+    }
+
+    /** La portada: una foto en Imagenes/Skycloude. */
+    private static boolean portada(Context c, String v) {
+        if (!v.startsWith("data:image/jpeg;base64,") || v.length() > 9000000) return false;
+        try {
+            byte[] b = Base64.decode(v.substring(23), Base64.DEFAULT);
+            String nombre = "Skycloude portada " + new java.text.SimpleDateFormat("yyyy-MM-dd HH.mm.ss", java.util.Locale.US).format(new java.util.Date()) + ".jpg";
+            ContentValues q = new ContentValues();
+            q.put("_display_name", nombre);
+            q.put("mime_type", "image/jpeg");
+            if (Build.VERSION.SDK_INT >= 29) {
+                q.put("relative_path", "Pictures/Skycloude");
+                Uri u = c.getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, q);
+                OutputStream s = c.getContentResolver().openOutputStream(u);
+                try { s.write(b); } finally { s.close(); }
+                return true;
+            }
+            File d = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Skycloude");
+            d.mkdirs();
+            File f = new File(d, nombre);
+            FileOutputStream s = new FileOutputStream(f);
+            try { s.write(b); } finally { s.close(); }
+            MediaScannerConnection.scanFile(c, new String[] { f.getPath() }, null, null);
+            return true;
+        } catch (Exception e) { return false; }
+    }
 
     private static File casa(Context c) { return new File(c.getCacheDir(), "taller"); }
 
@@ -83,8 +161,12 @@ final class Taller implements Runnable {
         JSONObject r = new JSONObject();
         Taller t = uno;
         if (k.equals("como")) return t == null ? r.put("mal", "Ese video ya no está. Hazlo otra vez.") : r.put("va", t.va).put("mal", t.mal).put("listo", t.listo);
+        if (k.equals("tira")) return t == null ? r.put("ok", false).put("t", "Ese video ya no está. Hazlo otra vez.") : t.mal.isEmpty() ? t.recibe(v) : r.put("ok", false).put("t", t.mal);
+        if (k.equals("portada")) return r.put("ok", portada(c, v));
         if (k.equals("comparte") || k.equals("mira")) {
             if (hecho == null) return r.put("ok", false);
+            if (v.matches("com\\.google\\.android\\.youtube|com\\.zhiliaoapp\\.musically")) for (String p : v.startsWith("com.z") ? new String[] { v, "com.ss.android.ugc.trill" } : new String[] { v })
+                try { c.startActivity(manda().setPackage(p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return r.put("ok", true); } catch (RuntimeException e) { }
             try { c.startActivity(abre(k.equals("mira")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException e) { return r.put("ok", false); }
             return r.put("ok", true);
         }
@@ -101,6 +183,14 @@ final class Taller implements Runnable {
             d.mkdirs();
             uno = null;
             return r.put("ok", d.isDirectory());
+        }
+        if (k.equals("sonido")) {
+            File f = new File(d, "voces.wav");
+            try {
+                FileOutputStream s = new FileOutputStream(f);
+                try { s.write(Base64.decode(v, Base64.DEFAULT)); } finally { s.close(); }
+                return r.put("ok", true).put("id", Fotos.recuerda(Uri.fromFile(f)));
+            } catch (IOException e) { return r.put("ok", false).put("t", "No hay espacio en el teléfono."); } catch (IllegalArgumentException e) { return r.put("ok", false); }
         }
         if (k.matches("foto\\d{1,2}|calca\\d")) {
             int i = v.indexOf(",");
@@ -120,9 +210,13 @@ final class Taller implements Runnable {
 
     static Intent abre(boolean mira) {
         if (mira) return new Intent(Intent.ACTION_VIEW).setDataAndType(hecho, "video/mp4").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        return Intent.createChooser(manda(), "Skycloude");
+    }
+
+    private static Intent manda() {
         Intent i = new Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, hecho).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         i.setClipData(android.content.ClipData.newRawUri("", hecho));
-        return Intent.createChooser(i, "Skycloude");
+        return i;
     }
 
     @Override public void run() {
@@ -131,9 +225,9 @@ final class Taller implements Runnable {
         Logro.aviso(c, "Haciendo tu video", "0%", 0);
         try {
             w = g.getInt("w"); h = g.getInt("h"); fps = g.getInt("fps"); n = g.getInt("n");
-            if (w < 64 || h < 64 || w > 1920 || h > 1920 || w % 2 + h % 2 != 0 || n < 1 || n > 60 * 60 || fps < 10 || fps > 60) throw new IOException("medidas");
-            byte[] b = Base64.decode(g.getString("cuadros"), Base64.DEFAULT);
-            if (b.length != n * K * 4) throw new IOException("cuadros");
+            if (w < 64 || h < 64 || w > 1920 || h > 1920 || w % 2 + h % 2 != 0 || n < 1 || n > 60 * 130 || fps < 10 || fps > 60) throw new IOException("medidas");
+            byte[] b = tira ? new byte[0] : Base64.decode(g.getString("cuadros"), Base64.DEFAULT);
+            if (!tira && b.length != n * K * 4) throw new IOException("cuadros");
             cuadros = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer();
             JSONObject s = g.optJSONObject("cancion");
             if (s != null) try { audio(Fotos.de(s.optString("id")), s.getDouble("ini"), (double) n / fps, s.optDouble("vel", 1)); } catch (Exception e) { audio.clear(); audioF = null; android.util.Log.w("Taller", "sin sonido", e); if (g.optBoolean("estricto")) throw e; }
@@ -143,7 +237,7 @@ final class Taller implements Runnable {
                 if (lado > 0) { w = Math.round(w * .667f / 2) * 2; h = Math.round(h * .667f / 2) * 2; }
                 try { prende(f); bien = true; } catch (Exception e) { apaga(); if (lado == 2) throw e; }
             }
-            dibuja();
+            if (tira) calca(); else dibuja();
             va = .985f;
             apaga();
             hecho = guarda(f);

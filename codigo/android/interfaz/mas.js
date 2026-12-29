@@ -10,7 +10,7 @@ const Mas = (() => {
   let U = { tema: 'noche', estela: 'puntos', intro: true, leidos: 0 }, crudo = null, prov = null, provGuardada = null, vistaE = null; const M = { chispas: Tema.chispas };
   const tema = k => { Tema.pon(k); document.querySelectorAll('#temas button').forEach(b => b.ariaChecked = String(b.dataset.t === Tema.cual)); };
   const guarda = () => J.cfg('ui', crudo = JSON.stringify(U));
-  const lee = s => { if (s === crudo) return; crudo = s; let v = {}; try { v = JSON.parse(s || '{}') || {}; } catch { } U = { tema: TEMAS[v.tema] && Vivo.puede(v.tema) ? v.tema : 'noche', estela: ESTELAS[v.estela] && Vivo.puede(v.estela) ? v.estela : 'puntos', intro: v.intro !== false, leidos: v.leidos | 0 }; Tema.estela = U.estela; tema(U.tema); $('verintro').checked = U.intro; document.querySelectorAll('#estelas button').forEach(b => b.ariaChecked = String(b.dataset.e === U.estela)); };
+  const lee = s => { if (s === crudo) return; crudo = s; let v = {}; try { v = JSON.parse(s || '{}') || {}; } catch { } U = { tema: TEMAS[v.tema] && Vivo.puede(v.tema) ? v.tema : 'noche', estela: ESTELAS[v.estela] && Vivo.puede(v.estela) ? v.estela : 'puntos', intro: v.intro !== false, leidos: v.leidos | 0, vio: v.vio }; Tema.estela = U.estela; tema(U.tema); $('verintro').checked = U.intro; document.querySelectorAll('#estelas button').forEach(b => b.ariaChecked = String(b.dataset.e === U.estela)); };
 
   // ---------- temas y estelas
   for (const k in TEMAS) { const b = Vivo.marca(Tema.boton(k), k); Idioma.pagina(b); b.onclick = () => { if (!Vivo.puede(k)) return Vivo.pronto(b, k); son('boton'); pulso(); U.tema = k; tema(k); guarda(); M.chispas(b, 16); }; $('temas').append(b); }
@@ -53,9 +53,10 @@ const Mas = (() => {
   };
 
   // ---------- presentación
-  M.empieza = () => {
-    const I = $('intro'), fuera = () => { if (I.classList.contains('fuera')) return; I.classList.add('fuera'); document.body.classList.add('llega'); setTimeout(() => I.remove(), 750); setTimeout(() => document.body.classList.remove('llega'), 1700); }; if (QUIETO || !U.intro) { I.remove(); return; }
-    $('intron').append(...[...'Skycloude'].map((l, i) => { const s = document.createElement('span'); s.textContent = l; s.style.setProperty('--i', i); return s; })); const c = $('introav').getContext('2d'), t0 = performance.now(); let q = [], n = 0;
+  M.otra = () => { const I = document.createElement('button'); I.id = 'intro'; I.innerHTML = copiaIntro; document.body.append(I); M.larga = true; M.empieza(1); M.larga = false; }; const copiaIntro = $('intro').innerHTML;
+  M.empieza = va => {
+    const I = $('intro'), fuera = () => { if (I.classList.contains('fuera')) return; I.classList.add('fuera'); document.body.classList.add('llega'); setTimeout(() => I.remove(), 750); setTimeout(() => document.body.classList.remove('llega'), 1700); }; if (QUIETO || !U.intro && !va) { I.remove(); return; }
+    $('intron').append(...[...'Skycloude'].map((l, i) => { const s = document.createElement('span'); s.textContent = l; s.style.setProperty('--i', i); return s; })); if (typeof Avion === 'object' && Avion.puede && !E.cfg.sinreal) { let fin = fuera; const larga = U.vio !== '3620' || M.larga, a = Avion.entrada(I, E.cfg.color, () => fin(), son, larga ? 0 : 3.62); if (a) { I.classList.add('real'); I.style.setProperty('--ya', larga ? '3.95s' : '.35s'); let ya = false; fin = () => { if (ya) return; ya = true; if (U.vio !== '3620') { U.vio = '3620'; guarda(); } a.acaba(); fuera(); }; I.onclick = fin; return; } } const c = $('introav').getContext('2d'), t0 = performance.now(); let q = [], n = 0;
     const F = t => { if (!I.isConnected) return; requestAnimationFrame(F); const u = (t - t0) / 1000, sale = Math.max(0, u - 2.15); c.clearRect(0, 0, 300, 300); const a = u * 2.1 - 1.2, x = 150 + Math.cos(a) * 58 * Math.max(0, 1 - sale), y = 150 + Math.sin(a * 2) * 26 * Math.max(0, 1 - sale) - sale * sale * 520; if (n % 2 === 0) q.push({ x, y, v: 0, n }); n++; q = q.filter(p => (p.v += .022) < 1); for (const p of q) { p.y += 1; c.globalAlpha = (1 - p.v) * .85; Extra.estela(c, p, 1 - p.v, COLORES[E.cfg.color], u); } c.globalAlpha = 1; c.save(); c.translate(x, y); c.rotate(sale ? Math.PI * .28 : Math.atan2(Math.cos(a * 2) * 52, -Math.sin(a) * 58) + Math.PI * .75); c.translate(-38, -42); dibuja(c, 84, E.cfg.color, E.cfg.avion, { vivo: .5 }); c.restore(); }; requestAnimationFrame(F);
     setTimeout(() => son('vuela'), 250); setTimeout(() => son('listo'), 900); setTimeout(fuera, 2650); I.onclick = fuera;
   };

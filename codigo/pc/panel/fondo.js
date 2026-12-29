@@ -36,7 +36,7 @@ const Extra = (() => {
   const atras = (c, W, H, T, dt, alt, trab, top, px, py) => {
     // cintas de aurora: orilla de abajo nítida, se desvanecen hacia arriba
     const tono = Tema.tonos, n = 14;
-    for (let i = 0; i < 3; i++) {
+    if (!Extra.real) for (let i = 0; i < 3; i++) {
       const y0 = 118 + top + i * 30 + Math.sin(T * .27 + i * 2) * 12 - py * 12, h = 96 + i * 14, f = (.13 + alt * .16) * (1 + Math.sin(T * .8 + i * 1.9) * .25), g = c.createLinearGradient(0, y0 - h, 0, y0 + 22);
       g.addColorStop(0, rgba(tono[i], 0)); g.addColorStop(.72, rgba(tono[i], f)); g.addColorStop(1, rgba(tono[i], f * 1.7)); c.fillStyle = g; c.beginPath(); c.moveTo(-30, y0 - h);
       for (let j = 0; j <= n; j++) { const x = j / n * (W + 60) - 30; c.lineTo(x - px * 14 * (i + 1), y0 + Math.sin(j * .62 + T * (.42 + i * .13) + i * 2.1) * 15 + Math.sin(j * 1.5 - T * .7) * 5); }
@@ -52,7 +52,7 @@ const Extra = (() => {
     for (const q of chi) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - 1.5 * dt; q.vy = q.vy * (1 - 1.5 * dt) + 70 * dt; const k = 1 - q.v / q.m; c.globalAlpha = k * (.7 + .3 * Math.sin(q.v * 40)); c.fillStyle = q.c; punto(c, q.x, q.y, .8 + 1.9 * k); } c.globalAlpha = 1;
   };
   const medio = (c, W, H, T, dt, alt, trab, top, px, py, sy, ax, ay, vx) => {
-    if (alt < .98) {
+    if (alt < .98 && !Extra.real) {
       // pueblito junto a la pista, con ventanas que se prenden y se apagan
       casas = casas || Array.from({ length: 17 }, (_, i) => ({ x: i / 17 + az() * .02, w: 10 + az() * 10, h: 9 + az() * 21, v: Array.from({ length: 6 }, az) })); const b = sy + 11 - py * 8; c.globalAlpha = 1 - alt * .7;
       for (const e of casas) { const x = e.x * (W + 30) - 15 - px * 22; if (x + e.w > vx - 26 && x < vx + 26) continue; c.fillStyle = Tema.color('#191330'); c.fillRect(x, b - e.h, e.w, e.h); let k = 0; for (let yy = b - e.h + 4; yy < b - 5 && k < 6; yy += 6) for (let xx = x + 3; xx < x + e.w - 3 && k < 6; xx += 5) { const on = Math.sin(T * .35 + e.v[k++] * 50); if (on > -.35) { c.fillStyle = on > .85 ? '#FFFFFF' : '#FFD98A'; c.fillRect(xx, yy, 2.2, 2.6); } } }
@@ -62,7 +62,7 @@ const Extra = (() => {
     }
     // globos aerostáticos: salen a pasear cuando estás en el aire
     if (!(vez++ % 50)) { if (window.CIELO) lim = CIELO.lim ? CIELO.lim(W, H) : 268; else { const t = $('est').getBoundingClientRect(); if (t.width) lim = Math.max(130, t.top - top - 44); } } // no pasan detrás del texto
-    if (alt > .03) {
+    if (alt > .03 && !Extra.real) {
       globos = globos || [{ x: .13, y: .16, s: 1, c: 1 }, { x: .93, y: .58, s: .72, c: 3 }, { x: .42, y: .95, s: .52, c: 4 }];
       for (const g of globos) {
         g.x -= dt * .007 * g.s * (1 + trab * 9); if (g.x < -.2) { g.x = 1.2; g.y = az(); g.c = az() * COLORES.length | 0; }
