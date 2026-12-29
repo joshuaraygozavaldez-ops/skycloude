@@ -23,6 +23,10 @@ jobs:
   telefono:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        prueba: [emulador, ritmo]
     steps:
       - uses: actions/checkout@v4
       - name: Herramientas
