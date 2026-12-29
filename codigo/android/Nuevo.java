@@ -124,6 +124,8 @@ final class Nuevo {
     // ---------- ordenes gratis
     private static final Pattern AZAR = Pattern.compile("(?:dime |dame |elige |pick |give me |choose )?(?:un |a )?(?:random )?(?:numero|number) (?:al azar )?(?:del|entre(?: el)?|between|from) (\\d{1,9}) (?:al|y(?: el)?|and|to) (\\d{1,9})");
     private static final Pattern SUENA = Pattern.compile("que cancion (?:es|suena|esta sonando)(?: esta)?|que (?:suena|esta sonando)|como se llama (?:esta|la) cancion|what(?:'s| is) (?:this song|playing|the name of this song)|what song is (?:this|playing)|(?:(?:cuentame|dime|dame|muestrame|tell me|show me) )?(?:la |the )?(?:historia|story|history) (?:de|of|behind) (?:esta cancion|lo que (?:suena|esta sonando|escucho)|la cancion que (?:suena|esta sonando)|this song|what's playing)");
+    private static final Pattern EDIT = Pattern.compile("(?:(?:crea|creame|haz|hazme|quiero(?: hacer)?|abre|make|create|open)(?: me)? )?(?:un |una |los |el |an? |the )?(?:edits?|editor(?: de videos?)?|video editor)");
+    private static final Pattern JUEGO = Pattern.compile("(?:(?:abre|open)(?: los| the)? (?:juegos|games)|(?:quiero jugar|vamos a jugar|juegos|let's play|i want to play)|(?:juega(?: a)?|jugar(?: a)?|abre|play|open) ((?:entre )?(?:las )?nubes|al golpe|2048|(?:la )?estela|clouds|on the beat|the trail))");
     private static final Pattern HISTORIA = Pattern.compile("(?:(?:cuentame|dime|dame|busca|muestrame|tell me|show me) )?(?:la |the )?(?:historia|story|history) (?:de|of|behind) (?:la |the )?(?:cancion|rola|song)(?: (?:de|llamada|called))? (.+)");
     private static final Pattern TEMPO = Pattern.compile("(?:(?:pon|ponme|crea|creame|inicia|activa|haz|dame|programa|set|start|create)(?: me)? )?(?:un |una |el |otro |an? |another )?(?:temporizador|timer|cuenta regresiva)(?:[ :]+(.*))?");
     private static final Pattern AVISA = Pattern.compile("(?:avisame|recuerdame|despiertame|remind me|let me know|wake me up) (.+)");
@@ -151,6 +153,9 @@ final class Nuevo {
             int a = Integer.parseInt(m.group(1)), b = Integer.parseInt(m.group(2));
             return new Ordenes.Orden("azar").n(Math.min(a, b), Math.max(a, b));
         }
+        if (EDIT.matcher(n).matches()) return new Ordenes.Orden("crea", "edit");
+        m = JUEGO.matcher(n);
+        if (m.matches()) { String j = m.group(1) == null ? "" : m.group(1); return new Ordenes.Orden("crea", "juego" + (j.contains("nube") || j.contains("cloud") ? " nubes" : j.contains("golpe") || j.contains("beat") ? " golpe" : j.contains("2048") ? " dos" : j.contains("estela") || j.contains("trail") ? " estela" : "")); }
         if (SUENA.matcher(n).matches()) return new Ordenes.Orden("rola", "");
         m = HISTORIA.matcher(n);
         if (m.matches()) return new Ordenes.Orden("rola", tal(s, m.group(1)));
@@ -176,6 +181,7 @@ final class Nuevo {
         if (o.k.equals("moneda")) return Reglas.AZAR.nextBoolean() ? "Cayó cara." : "Cayó cruz.";
         if (o.k.equals("azar")) return "Salió el " + (o.n + (int) (Reglas.AZAR.nextDouble() * ((long) o.m - o.n + 1))) + ".";
         if (o.k.equals("fecha")) return fecha(s, Calendar.getInstance());
+        if (o.k.equals("crea")) { Director.abre(s, o.a); return ""; }
         if (o.k.equals("rola")) { Rola.pide(s, o.a); return ""; }
         if (o.k.equals("ajustes")) { s.startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return "Listo."; }
         if (o.k.equals("timer") && !o.a.isEmpty()) {
@@ -234,6 +240,15 @@ final class Nuevo {
         if (op.equals("media")) return r.put("ok", Rola.control(c, k));
         if (op.equals("letra")) return r.put("ok", true).put("dato", Letras.dame(c, k));
         if (op.equals("letraapp")) { String t = Letras.enLaApp(c); return r.put("ok", t.isEmpty()).put("t", t); }
+        if (op.equals("elegidos")) return r.put("ok", true).put("l", Fotos.elegidos(c));
+        if (op.equals("taller")) return Taller.pide(c, k, v);
+        if (op.equals("director")) { Director.contesta(k, v); return r.put("ok", true); }
+        if (op.equals("conia")) return Director.elige(c, k, v);
+        if (op.equals("cajon") && k.matches("edit|juegos") && v.length() < 60000) { Cfg.de(c).edit().putString("cajon_" + k, v).apply(); return r.put("ok", true); }
+        if (op.equals("cajonver")) return r.put("ok", true).put("dato", Cfg.de(c).getString("cajon_" + k, ""));
+        if (op.equals("traje") && k.equals("ver")) return r.put("ok", true).put("dato", Traje.dato(c));
+        if (op.equals("traje")) { String t = Traje.pon(c, k, v); cambio(); return r.put("ok", t.isEmpty()).put("t", t); }
+        if (op.equals("pruebas") && c.getPackageName().endsWith(".prueba")) { Taller.PRUEBAS = true; return r.put("ok", true).put("id", Fotos.recuerda(android.net.Uri.fromFile(new java.io.File(c.getFilesDir(), k.replaceAll("[^\\w.-]", ""))))); } // solo en la app de pruebas
         if (op.equals("ritmo")) Ritmo.mira(Servicio.yo); // la pantalla pregunta seguido: asi arranca o para en cuanto se cambia el ajuste
         if (op.equals("ritmo")) return Ritmo.estado(c).put("papel", papel(c));
         if (op.equals("ritmof")) { Cfg.de(c).edit().putInt("ritmof", Math.max(0, Math.min(2, k.isEmpty() ? 0 : k.charAt(0) - '0'))).apply(); cambio(); return r.put("ok", true); }
@@ -296,11 +311,12 @@ final class Nuevo {
     private static String apodo(String nombre) { return Rutinas.apodo(llano(nombre)); }
 
     private static void cambio() {
-        if (Servicio.yo != null) { Tuya.mira(Servicio.yo); Servicio.yo.estilo(); Ritmo.mira(Servicio.yo); }
+        if (Servicio.yo != null) { Tuya.mira(Servicio.yo); Traje.mira(Servicio.yo); Servicio.yo.estilo(); Ritmo.mira(Servicio.yo); }
         Principal.avisar();
     }
 
     private static Boolean flojo;
+    private static boolean abierta;
 
     /** El modo ligero: lo que eligio la persona o, si no ha elegido, prendido cuando el telefono tiene 3 GB de memoria o menos. */
     static boolean ligero(Context c) {
@@ -316,7 +332,14 @@ final class Nuevo {
     /** Lo nuevo del estado que recibe la pantalla. */
     static void estado(Context c, JSONObject o) throws JSONException {
         SharedPreferences p = Cfg.de(c);
+        if (!abierta && c.getPackageName().endsWith(".prueba")) { // la app de pruebas se deja manejar desde afuera; la de verdad, no
+            abierta = true;
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { android.webkit.WebView.setWebContentsDebuggingEnabled(true); } });
+        }
         Tuya.mira(c);
+        Traje.mira(c);
+        Director.estado(c, o.getJSONObject("cfg"));
+        o.put("boton", p.getInt("botimg", 0)).getJSONObject("cfg").put("gira", Traje.gira).put("colorp", p.getString("colorp", ""));
         o.getJSONObject("cfg").put("musica", p.getBoolean("musica", false)).put("mia", p.getBoolean("mia", false)).put("ritmof", p.getInt("ritmof", 0)).put("ligero", ligero(c));
         for (String k : new String[] { "ritmo", "ritmosolo", "ritmov", "sinambiente", "orillas", "letraauto", "siniconos", "ritmolupa", "sinmarco", "sinvisual", "visualizq" }) o.getJSONObject("cfg").put(k, p.getBoolean(k, false));
         if (System.currentTimeMillis() - pedidoN < 30000) o.put("pedido", new JSONObject().put("n", pedidoN).put("q", pedido));

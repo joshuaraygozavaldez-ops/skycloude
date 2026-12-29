@@ -47,6 +47,11 @@ final class Baile extends View implements Runnable {
     private volatile int cada = Build.VERSION.SDK_INT >= 31 ? 350 : 1030; // Android no deja tomar capturas mas seguido
     private boolean icos, dentro, usa;
     private volatile boolean pide;
+    private volatile long movio; // la ultima vez que algo de la pantalla cambio
+    private float movido; // que tanto cambio entre las dos ultimas capturas, de 0 a 1
+    private boolean sola; // la copia es solo de la ventana de la app: no trae el boton, el marco ni las barras
+    private volatile int noSirve = -1; // la ventana que no se puede copiar sola porque es transparente
+    private final Rect donde = new Rect();
     private float amp, fuerza, grave, lado = 1;
     private long golpe, foto, de, cambio, desde;
     private Bitmap copia;
@@ -105,9 +110,20 @@ final class Baile extends View implements Runnable {
         Baile b = uno;
         if (b == null || e == null) return;
         int t = e.getEventType();
+        if (t == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) { b.movio = SystemClock.uptimeMillis(); return; }
+        if (t == 0x400000) { // se abrio o se cerro una ventana: el teclado, un menu, las notificaciones
+            if (cambios(e)) { b.cambio = SystemClock.uptimeMillis(); if (b.usa) { b.usa = false; b.invalidate(); } }
+            return;
+        }
         if (t != AccessibilityEvent.TYPE_VIEW_SCROLLED && t != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
         b.cambio = SystemClock.uptimeMillis();
         if (b.usa || !b.puesto.isEmpty()) { b.usa = false; b.golpe = 0; b.puesto = b.visto = ""; b.l = new ArrayList<Uno>(); b.invalidate(); }
+    }
+
+    /** Si de verdad aparecio, se fue o se movio una ventana. Lo demas, como un titulo nuevo, no cambia lo que se ve. */
+    private static boolean cambios(AccessibilityEvent e) {
+        if (Build.VERSION.SDK_INT < 28) return false;
+        try { return ((Integer) AccessibilityEvent.class.getMethod("getWindowChanges").invoke(e) & (1 | 2 | 8)) != 0; } catch (Exception x) { return false; }
     }
 
     @Override protected void onSizeChanged(int w, int h, int a, int b) { suelta(); l = new ArrayList<Uno>(); puesto = visto = ""; }
@@ -118,7 +134,8 @@ final class Baile extends View implements Runnable {
         fuerza = f;
         grave = g;
         lado = -lado;
-        usa = amp > 0 && copia != null && !pide && cambio < de && ya - de < 1900;
+        // solo se usa una copia fresca: si algo cambio despues de tomarla se veria un instante la pantalla de antes, como corrompida
+        usa = amp > 0 && copia != null && !pide && cambio < de && ya - de < (cada < 1000 ? 1300 : 1900) && (movio < de || movido < .02f);
         // en un telefono muy lento cada golpe cancelaba la captura pendiente y la copia nunca se renovaba: ahora se salta un golpe y se toma
         if (!usa && (l.isEmpty() || amp > 0 && ya - Math.max(de, foto) > 2600)) { if (!pide) siguiente(0); return; }
         golpe = ya;
@@ -175,6 +192,19 @@ final class Baile extends View implements Runnable {
     }
 
     // ---------- la captura
+    /** Android 14 deja copiar solo la ventana de la app, sin lo que Skycloude pinta encima. -1 si hay que copiar toda la pantalla. */
+    private int ventana(Rect lugar) {
+        if (Build.VERSION.SDK_INT < 34) return -1;
+        try {
+            AccessibilityNodeInfo n = s.getRootInActiveWindow();
+            if (n == null || n.getWindowId() == noSirve || inicio.contentEquals(String.valueOf(n.getPackageName()))) return -1;
+            android.view.accessibility.AccessibilityWindowInfo w = n.getWindow();
+            if (w == null || w.getType() != android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION) return -1;
+            w.getBoundsInScreen(lugar);
+            return lugar.width() < getWidth() * .9f || lugar.height() < getHeight() * .8f ? -1 : n.getWindowId(); // en pantalla dividida se copia todo
+        } catch (RuntimeException e) { return -1; }
+    }
+
     private void captura() {
         if (!dentro || pide || amp == 0 && visto.equals(puesto)) return;
         final long ya = SystemClock.uptimeMillis();
@@ -183,21 +213,26 @@ final class Baile extends View implements Runnable {
         pide = true;
         final List<Uno> q = visto.isEmpty() || visto.equals(puesto) ? null : iconos();
         final String cual = visto;
+        final Rect lugar = new Rect(0, 0, getWidth(), getHeight());
+        final int v = q == null ? ventana(lugar) : -1;
         try {
             Class<?> k = Class.forName("android.accessibilityservice.AccessibilityService$TakeScreenshotCallback");
             Object c = Proxy.newProxyInstance(k.getClassLoader(), new Class<?>[] { k }, new InvocationHandler() {
                 @Override public Object invoke(Object x, Method m, Object[] a) {
-                    if (m.getName().equals("onSuccess")) try { llega(a[0], q, cual, ya); } catch (Throwable e) { pide = false; }
+                    if (m.getName().equals("onSuccess")) try { llega(a[0], q, cual, ya, v, lugar); } catch (Throwable e) { pide = false; }
                     else if (m.getName().equals("onFailure") && Integer.valueOf(3).equals(a[0])) { cada = 1030; pide = false; } // muy seguido: se sigue con la copia que ya hay
+                    else if (m.getName().equals("onFailure") && v >= 0 && !Integer.valueOf(6).equals(a[0])) { noSirve = v; pide = false; } // esa ventana no se deja: la siguiente es de toda la pantalla
                     else if (m.getName().equals("onFailure")) { dice = Integer.valueOf(6).equals(a[0]) ? "protegida" : "codigo " + a[0]; pide = false; post(new Runnable() { @Override public void run() { suelta(); } }); }
                     return m.getName().equals("hashCode") ? 1 : m.getName().equals("equals") ? (Object) (x == a[0]) : null;
                 }
             });
-            AccessibilityService.class.getMethod("takeScreenshot", int.class, Executor.class, k).invoke(s, 0, new Executor() { @Override public void execute(Runnable r) { if (!atras.post(r)) pide = false; } }, c);
+            Executor e = new Executor() { @Override public void execute(Runnable r) { if (!atras.post(r)) pide = false; } };
+            if (v < 0) AccessibilityService.class.getMethod("takeScreenshot", int.class, Executor.class, k).invoke(s, 0, e, c);
+            else AccessibilityService.class.getMethod("takeScreenshotOfWindow", int.class, Executor.class, k).invoke(s, v, e, c);
         } catch (Exception e) { pide = false; dice = "sin captura"; }
     }
 
-    private void llega(Object r, final List<Uno> q, final String cual, final long ya) throws Exception {
+    private void llega(Object r, final List<Uno> q, final String cual, final long ya, final int vent, final Rect lugar) throws Exception {
         Object h = r.getClass().getMethod("getHardwareBuffer").invoke(r);
         final Bitmap d = (Bitmap) Bitmap.class.getMethod("wrapHardwareBuffer", h.getClass(), Class.forName("android.graphics.ColorSpace")).invoke(null, h, r.getClass().getMethod("getColorSpace").invoke(r));
         Bitmap b = d == null ? null : d.copy(Bitmap.Config.ARGB_8888, false);
@@ -205,12 +240,15 @@ final class Baile extends View implements Runnable {
         if (b == null) { if (d != null) d.recycle(); pide = false; return; }
         // se compara con la anterior: si la pantalla se esta moviendo sola, como en un video, pintar una copia se veria trabado
         int[] m = new int[X * Y];
-        int negro = 0, otro = 0;
+        int negro = 0, otro = 0, hueco = 0;
         for (int i = 0; i < m.length; i++) {
             m[i] = b.getPixel((int) ((.1f + .8f * (i % X + .5f) / X) * b.getWidth()), (int) ((.11f + .8f * (i / X + .5f) / Y) * b.getHeight()));
+            if (m[i] >>> 24 < 250) hueco++;
             if ((m[i] & 0xFFFFFF) == 0) negro++;
             if (antes != null && Math.abs((m[i] >> 16 & 255) - (antes[i] >> 16 & 255)) + Math.abs((m[i] >> 8 & 255) - (antes[i] >> 8 & 255)) + Math.abs((m[i] & 255) - (antes[i] & 255)) > 60) otro++;
         }
+        if (vent >= 0 && hueco > 0) { noSirve = vent; b.recycle(); d.recycle(); pide = false; return; }
+        final float mov = antes == null ? 1 : otro / (float) m.length;
         final String v = negro > m.length * .92f ? "negra" : antes == null || otro > m.length * .09f ? "se mueve sola" : "si";
         antes = m;
         if (q != null) for (Uno u : q) {
@@ -230,6 +268,9 @@ final class Baile extends View implements Runnable {
             dice = v;
             boolean sirve = amp > 0 && v.equals("si");
             cambia(sirve ? d : null);
+            sola = vent >= 0;
+            donde.set(lugar);
+            movido = mov;
             if (!sirve) d.recycle();
             de = ya;
             if (q != null && cual.equals(visto) && ya - cambio > 900 && (v.equals("si") || ya - cambio > 3000)) { l = q; puesto = cual; }
@@ -243,16 +284,18 @@ final class Baile extends View implements Runnable {
         getLocationOnScreen(o);
         c.translate(-o[0], -o[1]);
         if (usa && copia != null && t0 < DURA) {
-            float t = t0 / (float) DURA, k = (float) Math.sin(Math.PI * Math.sqrt(t)) * (.6f + .4f * fuerza), e = 1 + (amp - 1) * k, w = copia.getWidth() / 2f, h = copia.getHeight() / 2f, q = grave * grave * .35f;
+            float t = t0 / (float) DURA, k = (float) Math.sin(Math.PI * Math.sqrt(t)) * (.6f + .4f * fuerza), e = 1 + (amp - 1) * k, w = getWidth() / 2f, h = getHeight() / 2f, q = grave * grave * .35f;
             long z = SystemClock.uptimeMillis() % 100000;
             c.save();
             c.translate(w + w * (e - 1) * Math.max(-1, Math.min(1, lado * .75f * (float) Math.cos(Math.PI * 1.4 * t) + q * (float) Math.sin(z / 8.3))), h + h * (e - 1) * Math.max(-1, Math.min(1, -.55f + q * (float) Math.sin(z / 6.7 + 1))));
             c.scale(e, e);
             c.translate(-w, -h);
-            c.drawBitmap(copia, 0, 0, p);
+            if (sola) { c.drawColor(0xFF000000); c.drawBitmap(copia, null, donde, p); } else c.drawBitmap(copia, 0, 0, p);
+            // el boton se pinta vivo sobre el que quedo en la copia: si va girando, no se ve doble
+            if (s.boton != null && s.marco != null && s.marco.getVisibility() == VISIBLE && s.boton.getWidth() > 0) { s.boton.getLocationOnScreen(ob); c.save(); c.translate(ob[0], ob[1]); s.boton.draw(c); c.restore(); }
             if (barras != null) { barras.getLocationOnScreen(ob); c.translate(ob[0], ob[1]); barras.pinta(c, barras.getWidth(), barras.getHeight()); }
             c.restore();
-            if (luz != null) luz.pinta(c, copia.getWidth(), copia.getHeight());
+            if (luz != null) luz.pinta(c, getWidth(), getHeight(), sola);
         }
         for (Uno u : l) {
             float t = (t0 - 50 * u.x / getWidth()) / 220f; // sale como ola, de izquierda a derecha

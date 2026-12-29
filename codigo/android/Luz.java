@@ -47,7 +47,10 @@ final class Luz extends View {
 
     @Override protected void onDraw(Canvas c) { if (pinta(c, getWidth(), getHeight())) postInvalidateOnAnimation(); }
 
-    boolean pinta(Canvas c, int an, int al) {
+    boolean pinta(Canvas c, int an, int al) { return pinta(c, an, al, true); }
+
+    /** brillo: false cuando debajo va una captura que ya trae el resplandor; si no, se pintaria doble y las orillas darian un chispazo. */
+    boolean pinta(Canvas c, int an, int al, boolean brillo) {
         if (an != w || al != h) {
             w = an;
             h = al;
@@ -62,7 +65,7 @@ final class Luz extends View {
         long ya = SystemClock.uptimeMillis();
         float t = (ya - golpe) / 420f, k = t < 1 ? fuerza * (1 - t) * (1 - t) : 0;
         p.setAlpha((int) (55 + 95 * k)); // sube y baja suave: nunca parpadea de apagado a prendido
-        if (!ligera) for (Shader q : s) { p.setShader(q); c.drawRect(0, 0, w, h, p); }
+        if (!ligera && brillo) for (Shader q : s) { p.setShader(q); c.drawRect(0, 0, w, h, p); }
         vuelta = (vuelta + Math.min(40, ya - antes) * (.03f + .16f * k)) % 360; // los colores le dan la vuelta al marco
         antes = ya;
         gira.setRotate(vuelta, w / 2f, h / 2f);

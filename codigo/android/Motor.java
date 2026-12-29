@@ -20,9 +20,9 @@ final class Motor {
     static String OPENAI = "https://api.openai.com/v1/responses";
     static String GEMINI = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 
-    static final int[] COLOR = {0xFFA48BFF, 0xFF4FD8B8, 0xFFFF8A65, 0xFFFF7EB6, 0xFFFFB454, 0xFFFF6B7A, 0xFF5AB0FF, 0xFF9BE35A, 0xFFFFDD4A, 0xFFDC78FF};
-    static final int[] SOMBRA = {0xFF6E55D6, 0xFF23977C, 0xFFD2553A, 0xFFD04A88, 0xFFDB7F1C, 0xFFC93348, 0xFF2873C4, 0xFF5CA322, 0xFFC99A0A, 0xFF9C3AC2};
-    static final int[] BRILLO = {0xFFD9CDFF, 0xFFC2F6EA, 0xFFFFD0C2, 0xFFFFD0E5, 0xFFFFE2B8, 0xFFFFCDD2, 0xFFCDE6FF, 0xFFDDF8C2, 0xFFFFF3B8, 0xFFF3D2FF};
+    static final int[] COLOR = {0xFFA48BFF, 0xFF4FD8B8, 0xFFFF8A65, 0xFFFF7EB6, 0xFFFFB454, 0xFFFF6B7A, 0xFF5AB0FF, 0xFF9BE35A, 0xFFFFDD4A, 0xFFDC78FF, 0xFFFF5FA2};
+    static final int[] SOMBRA = {0xFF6E55D6, 0xFF23977C, 0xFFD2553A, 0xFFD04A88, 0xFFDB7F1C, 0xFFC93348, 0xFF2873C4, 0xFF5CA322, 0xFFC99A0A, 0xFF9C3AC2, 0xFFC22E6E};
+    static final int[] BRILLO = {0xFFD9CDFF, 0xFFC2F6EA, 0xFFFFD0C2, 0xFFFFD0E5, 0xFFFFE2B8, 0xFFFFCDD2, 0xFFCDE6FF, 0xFFDDF8C2, 0xFFFFF3B8, 0xFFF3D2FF, 0xFFFFD0E4};
 
     private Motor() {}
 
@@ -117,6 +117,7 @@ final class Motor {
         String v = prov(clave);
         if (v.equals("claude")) {
             if (!cuadra(v, a.optString("model"))) a.put("model", base(v));
+            Director.esfuerzo(a);
             cache(a);
             return null;
         }

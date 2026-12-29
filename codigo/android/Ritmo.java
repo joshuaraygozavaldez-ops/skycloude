@@ -254,6 +254,7 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
         if (luz != null) luz.golpe(f);
         if (barras != null && como.equals("fijo")) barras.golpe(f);
         if (baile != null) baile.golpe(f, grave);
+        if (s.boton != null) s.boton.golpe(f);
         fuerza = f;
         lado = -lado;
         t0 = SystemClock.uptimeMillis();

@@ -41,6 +41,14 @@ final class Tuya {
     }
 
     static boolean guarda(Context c, String dato) {
+        if (!aDisco(c, dato, "flecha")) return false;
+        SharedPreferences p = Cfg.de(c);
+        p.edit().putInt("flecha", p.getInt("flecha_n", 0) + 1).putInt("flecha_n", p.getInt("flecha_n", 0) + 1).putBoolean("mia", true).apply();
+        return true;
+    }
+
+    /** Revisa que de verdad sea una imagen cuadrada y chica, y la guarda con ese nombre. */
+    static boolean aDisco(Context c, String dato, String nombre) {
         String pre = "data:image/png;base64,";
         if (!dato.startsWith(pre) || dato.length() > 700000) return false;
         try {
@@ -51,14 +59,11 @@ final class Tuya {
             if (o.outWidth != o.outHeight || o.outWidth < 32 || o.outWidth > 512) return false;
             Bitmap m = BitmapFactory.decodeByteArray(v, 0, v.length);
             if (m == null) return false;
-            File f = archivo(c), t = new File(c.getFilesDir(), "flecha.tmp");
+            File f = new File(c.getFilesDir(), nombre + ".png"), t = new File(c.getFilesDir(), nombre + ".tmp");
             FileOutputStream s = new FileOutputStream(t);
             boolean ok;
             try { ok = m.compress(Bitmap.CompressFormat.PNG, 100, s); } finally { s.close(); }
-            if (!ok || !t.renameTo(f)) return false;
-            SharedPreferences p = Cfg.de(c);
-            p.edit().putInt("flecha", p.getInt("flecha_n", 0) + 1).putInt("flecha_n", p.getInt("flecha_n", 0) + 1).putBoolean("mia", true).apply();
-            return true;
+            return ok && t.renameTo(f);
         } catch (IOException e) { return false; } catch (IllegalArgumentException e) { return false; }
     }
 
@@ -68,9 +73,11 @@ final class Tuya {
     }
 
     /** La imagen para la pantalla de la app, o "". */
-    static String dato(Context c) {
+    static String dato(Context c) { return leeDisco(archivo(c)); }
+
+    static String leeDisco(File f) {
         try {
-            InputStream s = new FileInputStream(archivo(c));
+            InputStream s = new FileInputStream(f);
             try {
                 ByteArrayOutputStream o = new ByteArrayOutputStream();
                 byte[] v = new byte[8192];

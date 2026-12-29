@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arma Skycloude 3.5.1.2 para Android a partir del APK 3.4, que es la app completa de JOSHUARAY432.
+"""Arma Skycloude 3.5.1.4 para Android a partir del APK 3.4, que es la app completa de JOSHUARAY432.
 
 Uso: python3 construir.py [salida.apk] [--probar] [--prueba]
 Deja un APK sin firmar. Para que se instale encima de la 3.4 hay que firmarlo con la misma llave de siempre, que solo
@@ -17,11 +17,11 @@ BASE = os.path.join(RAIZ, 'descargas', 'Skycloude-3.4-Android.apk')
 T = os.environ.get('TRABAJO', os.path.join(AQUI, 'sal'))
 PROBAR, PRUEBA = '--probar' in sys.argv, '--prueba' in sys.argv
 A = [a for a in sys.argv[1:] if not a.startswith('--')]
-SALIDA = os.path.abspath(A[0] if A else os.path.join(T, 'Skycloude-3.5.1.2-Android-sin-firmar.apk'))
+SALIDA = os.path.abspath(A[0] if A else os.path.join(T, 'Skycloude-3.5.1.4-Android-sin-firmar.apk'))
 SDK = '/usr/share/java/com.android.android-23.jar'
 D = os.path.join(T, 'sm/mx/vuelo/tres/')
-CODIGO, VERSION, VIEJA = 40, '3.5.1.2', '3.4'
-MIAS = 'Ambiente Barras Cartel Cuentas Estela Fotos Golpe Baile Lupa Luz Papel Pregunta Ritmo Salto Idioma Ingles Letras Motor Nuevo Oreja Rola Rutinas Servidor Tiempo Tuya Tunel'.split()
+CODIGO, VERSION, VIEJA = 41, '3.5.1.4', '3.4'
+MIAS = 'Ambiente Barras BotonView Director Logro Taller Traje Cartel Cuentas Estela Fotos Golpe Baile Lupa Luz Papel Pregunta Ritmo Salto Idioma Ingles Letras Motor Nuevo Oreja Rola Rutinas Servidor Tiempo Tuya Tunel'.split()
 N, SO, JS = 'Lmx/vuelo/tres/Nuevo;->', 'Ljava/lang/String;', 'Lorg/json/JSONObject;'
 
 
@@ -170,7 +170,7 @@ def parches():
             pon(p, s.replace(a, b).replace(a[0].upper() + a[1:], b[0].upper() + b[1:]))
     assert n >= 1, n
     # la flecha con su imagen
-    arriba('Dibujo.smali', 'dibuja(Landroid/graphics/Canvas;FIZFFZ)V', '''    invoke-static {p1, p2, p5, p6, p7}, Lmx/vuelo/tres/Tuya;->pinta(Landroid/graphics/Canvas;FFFZ)Z
+    arriba('Dibujo.smali', 'dibuja(Landroid/graphics/Canvas;FIZFFZ)V', '''    invoke-static/range {p1 .. p7}, Lmx/vuelo/tres/Traje;->pinta(Landroid/graphics/Canvas;FIZFFZ)Z
 
     move-result v0
 
@@ -179,6 +179,26 @@ def parches():
     return-void
 
     :la_de_siempre''')
+    # la IA también edita videos: una herramienta más, y se contesta antes de mirar la pantalla
+    al_salir('Herramientas.smali', 'lista()Lorg/json/JSONArray;', '    invoke-static {{{r}}}, Lmx/vuelo/tres/Director;->lista(Lorg/json/JSONArray;)Lorg/json/JSONArray;\n\n    move-result-object {r}\n')
+    arriba('Piloto.smali', f'usar({SO}{JS}Z)Lorg/json/JSONArray;', f'''    invoke-static/range {{p0 .. p3}}, Lmx/vuelo/tres/Director;->usa(Lmx/vuelo/tres/Piloto;{SO}{JS}Z)Lorg/json/JSONArray;
+
+    move-result-object v0
+
+    if-eqz v0, :de_siempre
+
+    return-object v0
+
+    :de_siempre''')
+    # con qué IA se piensa, y tiempo de sobra para cuando piensa mucho
+    cambia('Servicio.smali', f'    invoke-static {{p0}}, Lmx/vuelo/tres/Cfg;->api(Landroid/content/Context;){SO}\n', f'    invoke-static {{p0}}, Lmx/vuelo/tres/Director;->clave(Landroid/content/Context;){SO}\n')
+    cambia('Cerebro.smali', '    const v2, 0x15f90\n', '    const v2, 0x927c0\n')
+    # el color propio es el once
+    cambia('Principal$Puerta.smali', '    const/16 v2, 0x9\n\n    invoke-static {p2}, Ljava/lang/Integer;->parseInt', '    const/16 v2, 0xa\n\n    invoke-static {p2}, Ljava/lang/Integer;->parseInt')
+    s = lee(D + 'Servicio$8.smali')
+    s, n = re.subn(r'(const/16 v\d+, )0x9(\n\n    const-string v\d+, "color")', r'\g<1>0xa\2', s)
+    assert n == 1, n
+    pon(D + 'Servicio$8.smali', s)
     # ajustes nuevos y número de versión
     cambia('Principal$Puerta.smali', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio"', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio|musica|mia|ritmo|ritmosolo|ritmov|sinambiente|orillas|letraauto|siniconos|ritmolupa|sinmarco|sinvisual|visualizq|ligero"')
     # el ritmo, el ambiente y el widget siguen al servicio: se revisan cada vez que algo cambia y se sueltan al apagarlo
@@ -261,7 +281,7 @@ def main():
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/pregunta_info"/>
         </receiver>
         <activity android:excludeFromRecents="true" android:exported="false" android:name="mx.vuelo.tres.Salto" android:noHistory="true" android:taskAffinity="mx.vuelo.tres.salto" android:theme="@android:style/Theme.NoDisplay"/>
-''' + a).replace('    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n', '    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>\n'))
+''' + a).replace('    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n', '    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>\n'))
     assert lee(M).count('MODIFY_AUDIO_SETTINGS') == 1
     # recursos nuevos, y el permiso de la lupa para mover la pantalla con la música
     for p in glob.glob(os.path.join(AQUI, 'recursos', '*', '*.xml')):
