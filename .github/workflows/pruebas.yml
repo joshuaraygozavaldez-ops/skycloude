@@ -2,7 +2,7 @@
 name: Pruebas
 on:
   push:
-    paths: ["codigo/**", "iphone/**", "web/**", "servidor/**", ".github/workflows/**"]
+    paths: ["codigo/**", "iphone/**", "web/**", "servidor/**", "demo/**", "descargas/**", "index.html", ".github/workflows/**"]
   pull_request:
 permissions:
   contents: read

@@ -1,8 +1,8 @@
 # Cambios · Changelog
 
-## 3.5 (en pruebas · in testing)
+## 3.5
 
-Windows, Mac, Android y iPhone. La de iPhone ya está en línea; las de Windows, Mac y Android esperan a que el dueño las firme y las suelte.
+Windows, Mac, Android y iPhone. La de iPhone ya está en línea y las de Windows y Mac se bajan de la página. A la de Android le falta firmarse con la llave de siempre. A quien ya tiene Skycloude le avisa la app cuando el dueño suelta la versión desde su panel.
 
 ### Nuevo
 - **Rutinas** (Windows, Mac y Android): un nombre que hace hasta 12 órdenes. Se corren con un clic, escribiendo, por voz o desde el chat de Claude. El editor dice cuáles son gratis y cuáles necesitan IA.
@@ -37,7 +37,7 @@ Windows, Mac, Android y iPhone. La de iPhone ya está en línea; las de Windows,
 
 ---
 
-**In English:** routines, the story and release details of the song that's playing, a full-screen player with a moving cover and lines (lyrics are pasted by you and stay on your device), your own picture as the arrow, timers, several commands at once with no AI, math, a version picker, keyboard shortcuts and diagnostics. Safer clicks: long button names are read in full, invisible letters can't hide “Buy”, and stale screen numbers are rejected. Searches keep accents, your AI spends less and notices when it's stuck. iPhone is live; Windows, Mac and Android are waiting to be signed and released.
+**In English:** routines, the story and release details of the song that's playing, a full-screen player with a moving cover and lines (lyrics are pasted by you and stay on your device), your own picture as the arrow, timers, several commands at once with no AI, math, a version picker, keyboard shortcuts and diagnostics. Safer clicks: long button names are read in full, invisible letters can't hide “Buy”, and stale screen numbers are rejected. Searches keep accents, your AI spends less and notices when it's stuck. iPhone is live, and Windows and Mac are on the website. Android still needs to be signed with its usual key.
 
 ## 3.4
 Botón «Conectar con Claude», conserva la dirección al reiniciar y la conexión se levanta sola.
