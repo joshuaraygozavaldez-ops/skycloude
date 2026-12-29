@@ -96,7 +96,10 @@ final class Baile extends View implements Runnable {
         try { ((WindowManager) s.getSystemService(Context.WINDOW_SERVICE)).removeView(this); } catch (RuntimeException e) { }
     }
 
-    private void suelta() { copia = null; usa = false; }
+    private void suelta() { cambia(null); usa = false; }
+
+    /** Cada copia pesa varios megas: la de antes se suelta en el momento, sin esperar a que Android limpie. */
+    private void cambia(Bitmap n) { Bitmap v = copia; copia = n; if (v != null && v != n) v.recycle(); }
 
     /** Llega con cada cosa que cambia en la pantalla: si la persona desliza o cambia de app, la copia ya no sirve y se quita al instante. */
     static void evento(AccessibilityEvent e) {
@@ -186,8 +189,8 @@ final class Baile extends View implements Runnable {
             Class<?> k = Class.forName("android.accessibilityservice.AccessibilityService$TakeScreenshotCallback");
             Object c = Proxy.newProxyInstance(k.getClassLoader(), new Class<?>[] { k }, new InvocationHandler() {
                 @Override public Object invoke(Object x, Method m, Object[] a) {
-                    if (m.getName().equals("onSuccess")) try { llega(a[0], q, cual, ya); } catch (Exception e) { pide = false; }
-                    else if (m.getName().equals("onFailure") && Integer.valueOf(3).equals(a[0])) { cada = 1030; pide = false; } // muy seguido: se sigue con la copia que ya hay
+                    if (m.getName().equals("onSuccess")) try { llega(a[0], q, cual, ya); } catch (Throwable e) { android.util.Log.d("Baile", "fallo " + e); pide = false; }
+                    else if (m.getName().equals("onFailure") && Integer.valueOf(3).equals(a[0])) { android.util.Log.d("Baile", "muy seguido"); cada = 1030; pide = false; } // muy seguido: se sigue con la copia que ya hay
                     else if (m.getName().equals("onFailure")) { dice = Integer.valueOf(6).equals(a[0]) ? "protegida" : "codigo " + a[0]; pide = false; post(new Runnable() { @Override public void run() { suelta(); } }); }
                     return m.getName().equals("hashCode") ? 1 : m.getName().equals("equals") ? (Object) (x == a[0]) : null;
                 }
@@ -201,7 +204,7 @@ final class Baile extends View implements Runnable {
         final Bitmap d = (Bitmap) Bitmap.class.getMethod("wrapHardwareBuffer", h.getClass(), Class.forName("android.graphics.ColorSpace")).invoke(null, h, r.getClass().getMethod("getColorSpace").invoke(r));
         Bitmap b = d == null ? null : d.copy(Bitmap.Config.ARGB_8888, false);
         h.getClass().getMethod("close").invoke(h);
-        if (b == null) { pide = false; return; }
+        if (b == null) { android.util.Log.d("Baile", "sin copia " + d); if (d != null) d.recycle(); pide = false; return; }
         // se compara con la anterior: si la pantalla se esta moviendo sola, como en un video, pintar una copia se veria trabado
         int[] m = new int[X * Y];
         int negro = 0, otro = 0;
@@ -225,10 +228,12 @@ final class Baile extends View implements Runnable {
         b.recycle();
         post(new Runnable() { @Override public void run() {
             pide = false;
-            if (!dentro) return;
+            if (!dentro) { d.recycle(); return; }
             dice = v;
             android.util.Log.d("Baile", "captura " + v + " en " + (SystemClock.uptimeMillis() - ya));
-            copia = amp > 0 && v.equals("si") ? d : null;
+            boolean sirve = amp > 0 && v.equals("si");
+            cambia(sirve ? d : null);
+            if (!sirve) d.recycle();
             de = ya;
             if (q != null && cual.equals(visto) && ya - cambio > 900 && (v.equals("si") || ya - cambio > 3000)) { l = q; puesto = cual; }
         } });
