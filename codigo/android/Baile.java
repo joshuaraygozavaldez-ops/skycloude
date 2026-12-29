@@ -50,7 +50,6 @@ final class Baile extends View implements Runnable {
     private float amp, fuerza, grave, lado = 1;
     private long golpe, foto, de, cambio, desde;
     private Bitmap copia;
-    private long espia;
     // el marco y el visualizador quedan debajo de la copia: se vuelven a pintar encima para que sigan vivos
     private Luz luz;
     private Barras barras;
@@ -120,9 +119,8 @@ final class Baile extends View implements Runnable {
         grave = g;
         lado = -lado;
         usa = amp > 0 && copia != null && !pide && cambio < de && ya - de < 1900;
-        android.util.Log.d("Baile", "golpe usa=" + usa + " pide=" + pide + " copia=" + (copia != null) + " cambio=" + (ya - cambio) + " de=" + (ya - de) + " cada=" + cada + " " + dice);
-        espia = ya;
-        if (!usa && l.isEmpty()) { if (!pide) siguiente(0); return; }
+        // en un telefono muy lento cada golpe cancelaba la captura pendiente y la copia nunca se renovaba: ahora se salta un golpe y se toma
+        if (!usa && (l.isEmpty() || amp > 0 && ya - Math.max(de, foto) > 2600)) { if (!pide) siguiente(0); return; }
         golpe = ya;
         invalidate();
         siguiente(DURA + 45); // con la copia ya quitada
@@ -189,8 +187,8 @@ final class Baile extends View implements Runnable {
             Class<?> k = Class.forName("android.accessibilityservice.AccessibilityService$TakeScreenshotCallback");
             Object c = Proxy.newProxyInstance(k.getClassLoader(), new Class<?>[] { k }, new InvocationHandler() {
                 @Override public Object invoke(Object x, Method m, Object[] a) {
-                    if (m.getName().equals("onSuccess")) try { llega(a[0], q, cual, ya); } catch (Throwable e) { android.util.Log.d("Baile", "fallo " + e); pide = false; }
-                    else if (m.getName().equals("onFailure") && Integer.valueOf(3).equals(a[0])) { android.util.Log.d("Baile", "muy seguido"); cada = 1030; pide = false; } // muy seguido: se sigue con la copia que ya hay
+                    if (m.getName().equals("onSuccess")) try { llega(a[0], q, cual, ya); } catch (Throwable e) { pide = false; }
+                    else if (m.getName().equals("onFailure") && Integer.valueOf(3).equals(a[0])) { cada = 1030; pide = false; } // muy seguido: se sigue con la copia que ya hay
                     else if (m.getName().equals("onFailure")) { dice = Integer.valueOf(6).equals(a[0]) ? "protegida" : "codigo " + a[0]; pide = false; post(new Runnable() { @Override public void run() { suelta(); } }); }
                     return m.getName().equals("hashCode") ? 1 : m.getName().equals("equals") ? (Object) (x == a[0]) : null;
                 }
@@ -204,7 +202,7 @@ final class Baile extends View implements Runnable {
         final Bitmap d = (Bitmap) Bitmap.class.getMethod("wrapHardwareBuffer", h.getClass(), Class.forName("android.graphics.ColorSpace")).invoke(null, h, r.getClass().getMethod("getColorSpace").invoke(r));
         Bitmap b = d == null ? null : d.copy(Bitmap.Config.ARGB_8888, false);
         h.getClass().getMethod("close").invoke(h);
-        if (b == null) { android.util.Log.d("Baile", "sin copia " + d); if (d != null) d.recycle(); pide = false; return; }
+        if (b == null) { if (d != null) d.recycle(); pide = false; return; }
         // se compara con la anterior: si la pantalla se esta moviendo sola, como en un video, pintar una copia se veria trabado
         int[] m = new int[X * Y];
         int negro = 0, otro = 0;
@@ -230,7 +228,6 @@ final class Baile extends View implements Runnable {
             pide = false;
             if (!dentro) { d.recycle(); return; }
             dice = v;
-            android.util.Log.d("Baile", "captura " + v + " en " + (SystemClock.uptimeMillis() - ya));
             boolean sirve = amp > 0 && v.equals("si");
             cambia(sirve ? d : null);
             if (!sirve) d.recycle();
@@ -242,7 +239,6 @@ final class Baile extends View implements Runnable {
     // ---------- moverse
     @Override protected void onDraw(Canvas c) {
         long t0 = SystemClock.uptimeMillis() - golpe;
-        if (espia > 0) { android.util.Log.d("Baile", "primer cuadro a los " + (SystemClock.uptimeMillis() - espia) + " usa=" + usa); espia = 0; }
         if (t0 > DURA) return; // en reposo no se pinta nada: se ve la pantalla de verdad
         getLocationOnScreen(o);
         c.translate(-o[0], -o[1]);
