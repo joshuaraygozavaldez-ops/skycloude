@@ -234,6 +234,7 @@ final class Nuevo {
         if (op.equals("media")) return r.put("ok", Rola.control(c, k));
         if (op.equals("letra")) return r.put("ok", true).put("dato", Letras.dame(c, k));
         if (op.equals("letraapp")) { String t = Letras.enLaApp(c); return r.put("ok", t.isEmpty()).put("t", t); }
+        if (op.equals("ritmo")) Ritmo.mira(Servicio.yo); // la pantalla pregunta seguido: asi arranca o para en cuanto se cambia el ajuste
         if (op.equals("ritmo")) return Ritmo.estado(c).put("papel", papel(c));
         if (op.equals("ritmof")) { Cfg.de(c).edit().putInt("ritmof", Math.max(0, Math.min(2, k.isEmpty() ? 0 : k.charAt(0) - '0'))).apply(); cambio(); return r.put("ok", true); }
         if (op.equals("ritmopermiso")) { if (c instanceof android.app.Activity) ((android.app.Activity) c).requestPermissions(new String[] { "android.permission.RECORD_AUDIO" }, 21); return r.put("ok", true); }

@@ -1,5 +1,14 @@
 # Cambios · Changelog
 
+## 3.5.1
+
+- **Al ritmo de la canción:** en Android, todas las apps dan un empujón en cada golpe y tiemblan con los graves. Se elige la fuerza, si vibra y si solo se mueve Skycloude. El sonido se mide en el teléfono: no se graba ni se manda. En Windows, Mac y iPhone se marca el ritmo con unos toques y se mueve Skycloude.
+- **Ambiente de la canción,** que se prende o se apaga: los colores de la portada en Música y, en Android, en las orillas y como fondo de pantalla animado.
+- **Widgets de Android:** la portada con atrás, pausa y adelante, que se mueve con los BPM, y «Pregúntale a Skycloude».
+- **Letra:** la tuya o, en Android, un toque para abrir la de Spotify. Skycloude no copia letras.
+
+**In English:** apps move to the beat on Android, song colors you can turn on or off, a live wallpaper, two home screen widgets, and Spotify lyrics one tap away.
+
 ## 3.5
 
 Windows, Mac, Android y iPhone. La de iPhone ya está en línea y las demás se bajan de la página. En Android se instala encima de la 3.4 y conserva los ajustes. A quien ya tiene Skycloude le avisa la app cuando el dueño suelta la versión desde su panel.
