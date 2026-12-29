@@ -23,17 +23,18 @@ foto('ritmo.png')
 from PIL import ImageChops
 def baila(nombre, veces=9):  # fotos seguidas: en alguna la pantalla tiene que ir movida, y en ninguna debe salir la linea naranja
     f = [foto(f'{nombre}{i}.png', i < 6) for i in range(veces)]
-    d = [sum(ImageChops.difference(x, y).convert('L').point(lambda v: v > 40 and 255).histogram()[255:]) for x, y in zip(f, f[1:])]
+    z = [x.crop((130, 330, x.width - 130, x.height - 330)) for x in f]
+    d = [sum(ImageChops.difference(x, y).convert('L').point(lambda v: v > 40 and 255).histogram()[255:]) for x, y in zip(z, z[1:])]
     n = max(puntos(x.crop((0, 300, 8, x.height - 300)), 255, 122, 0, 60) for x in f)
     return d, n
 sh('am start -W -a android.settings.SETTINGS'); time.sleep(6)
 d, n = baila('ajustes')
-di(sum(x > 4000 for x in d) >= 2, 'mueve otra app', str(d))
+di(sum(x > 2500 for x in d) >= 2, 'mueve otra app', str(d))
 di(n < 300, 'sin linea naranja', f'{n} puntos')
 print(sh('dumpsys accessibility | grep -i magnif | head -5'))
 sh('input keyevent 3'); time.sleep(7)
 d, n = baila('inicio', 8)
-di(sum(x > 4000 for x in d) >= 2, 'mueve inicio y sus iconos', str(d))
+di(sum(x > 2500 for x in d) >= 2, 'mueve inicio y sus iconos', str(d))
 sh('am start -W -n mx.skycloude.sonadora/.Muestra'); time.sleep(9)
 l = pantalla(); print(l)
 foto('widgets.png'); time.sleep(4); foto('widgets2.png')

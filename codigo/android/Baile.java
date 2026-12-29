@@ -50,6 +50,10 @@ final class Baile extends View implements Runnable {
     private float amp, fuerza, grave, lado = 1;
     private long golpe, foto, de, cambio, desde;
     private Bitmap copia;
+    // el marco y el visualizador quedan debajo de la copia: se vuelven a pintar encima para que sigan vivos
+    private Luz luz;
+    private Barras barras;
+    private final int[] ob = new int[2];
     private int[] antes; // solo en el hilo de atras
     private final Runnable toma = new Runnable() { @Override public void run() { captura(); } };
 
@@ -77,7 +81,7 @@ final class Baile extends View implements Runnable {
     }
 
     /** ico: que salten los iconos. e: cuanto crece la pantalla completa, o 0 para no moverla. */
-    void modo(boolean ico, float e) { icos = ico; amp = e; if (e == 0) suelta(); }
+    void modo(boolean ico, float e, Luz luz, Barras barras) { icos = ico; amp = e; this.luz = luz; this.barras = barras; if (e == 0) suelta(); }
 
     void quita() {
         dentro = false;
@@ -198,7 +202,7 @@ final class Baile extends View implements Runnable {
         int[] m = new int[X * Y];
         int negro = 0, otro = 0;
         for (int i = 0; i < m.length; i++) {
-            m[i] = b.getPixel((int) ((i % X + .5f) * b.getWidth() / X), (int) ((i / X + .5f) * b.getHeight() / Y));
+            m[i] = b.getPixel((int) ((.1f + .8f * (i % X + .5f) / X) * b.getWidth()), (int) ((.11f + .8f * (i / X + .5f) / Y) * b.getHeight()));
             if ((m[i] & 0xFFFFFF) == 0) negro++;
             if (antes != null && Math.abs((m[i] >> 16 & 255) - (antes[i] >> 16 & 255)) + Math.abs((m[i] >> 8 & 255) - (antes[i] >> 8 & 255)) + Math.abs((m[i] & 255) - (antes[i] & 255)) > 60) otro++;
         }
@@ -234,10 +238,14 @@ final class Baile extends View implements Runnable {
         if (usa && copia != null && t0 < DURA) {
             float t = t0 / (float) DURA, k = (float) Math.sin(Math.PI * Math.sqrt(t)) * (.6f + .4f * fuerza), e = 1 + (amp - 1) * k, w = copia.getWidth() / 2f, h = copia.getHeight() / 2f, q = grave * grave * .35f;
             long z = SystemClock.uptimeMillis() % 100000;
+            c.save();
             c.translate(w + w * (e - 1) * Math.max(-1, Math.min(1, lado * .75f * (float) Math.cos(Math.PI * 1.4 * t) + q * (float) Math.sin(z / 8.3))), h + h * (e - 1) * Math.max(-1, Math.min(1, -.55f + q * (float) Math.sin(z / 6.7 + 1))));
             c.scale(e, e);
             c.translate(-w, -h);
             c.drawBitmap(copia, 0, 0, p);
+            if (barras != null) { barras.getLocationOnScreen(ob); c.translate(ob[0], ob[1]); barras.pinta(c, barras.getWidth(), barras.getHeight()); }
+            c.restore();
+            if (luz != null) luz.pinta(c, copia.getWidth(), copia.getHeight());
         }
         for (Uno u : l) {
             float t = (t0 - 50 * u.x / getWidth()) / 220f; // sale como ola, de izquierda a derecha

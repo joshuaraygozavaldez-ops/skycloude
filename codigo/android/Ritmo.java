@@ -46,6 +46,7 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
     // solo en el hilo de la pantalla
     private Luz luz;
     private Baile baile;
+    private Barras barras;
     private volatile boolean cerca, mueve;
     private float fuerza, lado = 1, cx, cy, amp;
     private volatile long t0;
@@ -66,7 +67,7 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
     static void mira(final Servicio s) {
         if (s == null) return;
         new Handler(Looper.getMainLooper()).post(new Runnable() { @Override public void run() {
-            boolean q = Servicio.yo == s && (si(s, "ritmo") || !si(s, "sinambiente") && (si(s, "orillas") || permiso(s) && Cartel.ids(s).length > 0));
+            boolean q = Servicio.yo == s && (si(s, "ritmo") || !si(s, "sinambiente") && (!si(s, "ritmo") && si(s, "orillas") || permiso(s) && Cartel.ids(s).length > 0));
             if (q && uno == null) uno = new Ritmo(s);
             else if (!q) para();
         } });
@@ -133,6 +134,7 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
             else if (!si(s, "ritmo") && !falta(ya)) { suelta(); espera = 900; pon(true); }
             else if (fijo > 0) {
                 suelta();
+                Barras.calla();
                 pon(true);
                 como = "fijo";
                 espera = 60000 / fijo;
@@ -153,6 +155,8 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
                     float k = hay ? pico / Math.max(nivel, .0008f) / 128f : 0;
                     for (int i = 0; i < b.length; i++) x[i] = ((b[i] & 255) - 128) * k;
                     if (ya / 1000 % 2 == 0) detalle = "sonido " + Math.round(20 * Math.log10(Math.max(pico, .00001f))) + " dB, bajo " + Math.round(grave * 100) + ", pantalla " + (cerca ? "con zoom" : Baile.dice.isEmpty() ? "no" : Baile.dice);
+                    byte[] q = new byte[b.length];
+                    if (hay && barras != null && v.getFft(q) == Visualizer.SUCCESS) Barras.oye(q); else Barras.calla();
                     final float f = g.mira(Golpe.graves(x, v.getSamplingRate() / 1000f), ya);
                     grave = g.grave();
                     if (grave > .3f && cerca && !mueve && SystemClock.uptimeMillis() - t0 > 330) ui.post(new Runnable() { @Override public void run() { arranca(); } });
@@ -184,17 +188,22 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
 
     private void prende() {
         SharedPreferences c = Cfg.de(s);
-        boolean orillas = c.getBoolean("orillas", false) && !c.getBoolean("sinambiente", false);
+        boolean rit = c.getBoolean("ritmo", false), orillas = !c.getBoolean("sinambiente", false) && (rit ? !c.getBoolean("sinmarco", false) : c.getBoolean("orillas", false));
+        boolean bar = rit && como.matches("oye|fijo") && !c.getBoolean("sinvisual", false) && !Estela.sinAnimaciones(s), izq = c.getBoolean("visualizq", false);
         if (orillas) {
             if (luz == null) try {
+                sueltaBaile(); // la copia va siempre hasta arriba
                 Luz l = new Luz(s);
                 WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -1, 2032, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT);
                 p.setTitle("Skycloude ambiente");
+                Servicio.muesca(p);
                 wm().addView(l, p);
                 luz = l;
             } catch (RuntimeException e) { }
             if (luz != null) luz.colores(Ambiente.col);
-        } else apaga();
+        } else apagaLuz();
+        if (barras != null && (!bar || barras.izq != izq)) sueltaBarras();
+        if (bar && barras == null) try { sueltaBaile(); barras = Barras.pon(s, izq); } catch (RuntimeException e) { }
         boolean lup = c.getBoolean("ritmo", false) && !c.getBoolean("ritmosolo", false) && como.matches("oye|fijo") && !Estela.sinAnimaciones(s);
         int f = c.getInt("ritmof", 0);
         float e = f == 1 ? 1.018f : f == 2 ? 1.05f : 1.032f;
@@ -202,7 +211,7 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
         if (!copia && !ico) sueltaBaile();
         else {
             if (baile == null) try { baile = Baile.pon(s, h); } catch (RuntimeException x) { Baile.dice = "sin permiso"; }
-            if (baile != null) baile.modo(ico, copia ? 1 + (e - 1) * 1.35f : 0);
+            if (baile != null) baile.modo(ico, copia ? 1 + (e - 1) * 1.35f : 0, luz, barras);
         }
         if (!lup || copia) { lejos(); lupaNo = false; }
         else if (!cerca || amp != e) {
@@ -225,7 +234,11 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
 
     private void lejos() { if (cerca) { cerca = false; lupa.quita(); } }
 
-    private void apaga() { if (luz != null) { try { wm().removeView(luz); } catch (RuntimeException e) { } luz = null; } }
+    private void sueltaBarras() { if (barras != null) { try { wm().removeView(barras); } catch (RuntimeException e) { } barras = null; } }
+
+    private void apaga() { sueltaBarras(); apagaLuz(); }
+
+    private void apagaLuz() { if (luz != null) { try { wm().removeView(luz); } catch (RuntimeException e) { } luz = null; } }
 
     private void arranca() { if (cerca && !mueve) { mueve = true; Choreographer.getInstance().postFrameCallback(this); } }
 
@@ -234,6 +247,7 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
         Ambiente.fuerza = f;
         Ambiente.golpe = SystemClock.uptimeMillis();
         if (luz != null) luz.golpe(f);
+        if (barras != null && como.equals("fijo")) barras.golpe(f);
         if (baile != null) baile.golpe(f, grave);
         fuerza = f;
         lado = -lado;
