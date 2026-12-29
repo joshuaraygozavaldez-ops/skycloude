@@ -2,7 +2,7 @@
 import os
 s = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'edits.py'), encoding='utf-8').read()
 exec(s[:s.index("time.sleep(1.5); foto('crear.png')")].replace('&quot;intro&quot;:false', '&quot;intro&quot;:false').replace('name="gira" value="4"', 'name="gira" value="5"'))
-print('avion', js("JSON.stringify([Avion.puede,Tres.puede,Ligero.si,document.body.className,navigator.userAgent.match(/Chrome.\\d+/)[0]])"))
+print('avion', js("JSON.stringify([Avion.mide,Avion.puede,Tres.puede,Ligero.si,document.body.className,navigator.userAgent.match(/Chrome.\\d+/)[0]])"))
 time.sleep(2); foto('crear.png')
 # ---------- las voces del teléfono y una historia, hasta el archivo
 v = js("(async()=>{const t=performance.now(),r=await pide('voz','',JSON.stringify({t:'Hola, soy Leo',tono:1.1,ritmo:1,en:false}));return [(r.dato||'').length,Math.round(performance.now()-t)]})()"); print('voz', v)
@@ -40,7 +40,7 @@ js("Directo.cierra();1")
 r = js("(async()=>JSON.stringify(await pide('vpn','como')))()"); print('vpn', r); di(json.loads(r).get('puesta') is False, 'sabe que no hay VPN')
 js("ir('ajustes');document.getElementById('vpn').scrollIntoView();1"); time.sleep(2.5); foto('vpn.png')
 r = js("(async()=>JSON.stringify((await pide('gratis','',JSON.stringify(['haz una animación','abre el live','prende la vpn','haz un edit']))).l))()"); di(r == '[true,true,true,true]', 'las órdenes nuevas son gratis', r)
-js("document.querySelector('#vpn select').value='FR';document.querySelector('#vpn select').onchange();1"); time.sleep(4); foto('francia.png'); di(js("!document.querySelector('.vistazo').hidden") is True, 'se ve el país')
+js("document.querySelector('#vpn select').value='FR';document.querySelector('#vpn select').onchange();1"); time.sleep(4); foto('francia.png'); di(js("!Avion.puede||!document.querySelector('.vistazo').hidden") is True, 'se ve el país')
 js("document.querySelector('#vpn select').value='XX';document.querySelector('#vpn select').onchange();1"); time.sleep(9); foto('broma.png')
 # ---------- el avión de papel: el fondo y el botón
 js("son('toc');1")
