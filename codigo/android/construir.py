@@ -21,7 +21,7 @@ SALIDA = os.path.abspath(A[0] if A else os.path.join(T, 'Skycloude-3.5.1-Android
 SDK = '/usr/share/java/com.android.android-23.jar'
 D = os.path.join(T, 'sm/mx/vuelo/tres/')
 CODIGO, VERSION, VIEJA = 39, '3.5.1', '3.4'
-MIAS = 'Ambiente Cartel Cuentas Estela Fotos Golpe Lupa Luz Papel Pregunta Ritmo Salto Idioma Ingles Letras Motor Nuevo Oreja Rola Rutinas Servidor Tiempo Tuya Tunel'.split()
+MIAS = 'Ambiente Cartel Cuentas Estela Fotos Golpe Iconos Lupa Luz Papel Pregunta Ritmo Salto Idioma Ingles Letras Motor Nuevo Oreja Rola Rutinas Servidor Tiempo Tuya Tunel'.split()
 N, SO, JS = 'Lmx/vuelo/tres/Nuevo;->', 'Ljava/lang/String;', 'Lorg/json/JSONObject;'
 
 
@@ -180,7 +180,7 @@ def parches():
 
     :la_de_siempre''')
     # ajustes nuevos y número de versión
-    cambia('Principal$Puerta.smali', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio"', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio|musica|mia|ritmo|ritmosolo|ritmov|sinambiente|orillas|letraauto"')
+    cambia('Principal$Puerta.smali', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio"', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio|musica|mia|ritmo|ritmosolo|ritmov|sinambiente|orillas|letraauto|siniconos"')
     # el ritmo, el ambiente y el widget siguen al servicio: se revisan cada vez que algo cambia y se sueltan al apagarlo
     arriba('Servicio.smali', 'cambio()V', '    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Ritmo;->mira(Lmx/vuelo/tres/Servicio;)V\n\n    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Cartel;->mira(Landroid/content/Context;)V\n')
     arriba('Servicio.smali', 'onDestroy()V', '    invoke-static {}, Lmx/vuelo/tres/Ritmo;->para()V\n')

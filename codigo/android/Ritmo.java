@@ -45,6 +45,7 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
     private volatile float grave;
     // solo en el hilo de la pantalla
     private Luz luz;
+    private Iconos iconos;
     private volatile boolean cerca, mueve;
     private float fuerza, lado = 1, cx, cy, amp;
     private volatile long t0;
@@ -195,6 +196,9 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
             if (luz != null) luz.colores(Ambiente.col);
         } else apaga();
         boolean lup = c.getBoolean("ritmo", false) && !c.getBoolean("ritmosolo", false) && como.matches("oye|fijo") && !Estela.sinAnimaciones(s);
+        boolean ico = lup && !c.getBoolean("siniconos", false);
+        if (ico && iconos == null) try { iconos = Iconos.pon(s); } catch (RuntimeException e) { }
+        if (!ico) sueltaIconos();
         int f = c.getInt("ritmof", 0);
         float e = f == 1 ? 1.018f : f == 2 ? 1.05f : 1.032f;
         if (!lup) quieta();
@@ -212,7 +216,9 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
 
     private WindowManager wm() { return (WindowManager) s.getSystemService(Context.WINDOW_SERVICE); }
 
-    private void quieta() { if (cerca) { cerca = false; lupa.quita(); } }
+    private void sueltaIconos() { if (iconos != null) { iconos.quita(); iconos = null; } }
+
+    private void quieta() { sueltaIconos(); if (cerca) { cerca = false; lupa.quita(); } }
 
     private void apaga() { if (luz != null) { try { wm().removeView(luz); } catch (RuntimeException e) { } luz = null; } }
 
@@ -223,6 +229,7 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
         Ambiente.fuerza = f;
         Ambiente.golpe = SystemClock.uptimeMillis();
         if (luz != null) luz.golpe(f);
+        if (iconos != null) iconos.golpe(f, grave);
         fuerza = f;
         lado = -lado;
         t0 = SystemClock.uptimeMillis();
