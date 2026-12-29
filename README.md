@@ -1,4 +1,4 @@
-<p align="center"><img src="web/icono-512.png" width="140" alt="Skycloude"></p>
+<p align="center"><img src="web/icono-512.png?2" width="140" alt="Skycloude"></p>
 <h1 align="center">Skycloude 3.5.1.2</h1>
 <p align="center">Dile qué hacer. Skycloude lo hace. · Tell it what to do. Skycloude does it.<br><b>Creado por JOSHUARAY432 · <a href="https://www.tiktok.com/@djjshf46">@djjshf46 en TikTok</a></b></p>
 <p align="center"><a href="https://joshuaraygozavaldez-ops.github.io/skycloude/"><b>Abrir la página · Open the website</b></a></p>
