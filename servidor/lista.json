@@ -1,24 +1,24 @@
 {
- "c": 307,
- "v": "3.5.12",
- "es": "Es la 3.5.1.2.\nLas apps se mueven al ritmo también con poco volumen, sin línea naranja ni icono de zoom.\nLos iconos de inicio brincan, con visualizador en la esquina y el marco con los colores de la canción.\nModo ligero para teléfonos de gama baja, y tablets en dos columnas.",
- "en": "This is 3.5.1.2.\nApps move to the beat even at low volume, with no orange line or zoom icon.\nHome icons hop, with a visualizer in the corner and the frame in the song's colors.\nLight mode for entry-level phones, and two columns on tablets.",
+ "c": 308,
+ "v": "3.6.201",
+ "es": "Es la 3.6.20.1.\nEl avión de papel de verdad, de fondo, y viaja contigo.\nHistorias animadas, video viral automático y edits al golpe de la canción.\nEn vivo en TikTok con un muñeco que contesta, y VPN gratis con Orbot.\nEn Windows y Mac: icono nuevo.",
+ "en": "This is 3.6.20.1.\nA real paper plane in the background that travels with you.\nAnimated stories, automatic viral video and beat-synced edits.\nLive on TikTok with a character that answers, and free VPN with Orbot.\nOn Windows and Mac: new icon.",
  "archivos": {
   "android": [
-   "Skycloude-3.5.1.2-Android.apk",
-   "bfcd01f238ef2fde9ced3446a5fcaa8a0f2c321713dd60d100c51a3d42968a09",
-   10929275
+   "Skycloude-3.6.20.1-Android.apk",
+   "829564da05ad3c250be864183a33cf6efd2eeb1dd40b1d57559fbc6ded196b24",
+   11098181
   ],
   "windows": [
-   "Skycloude-3.5.1.2-Windows.zip",
-   "8d22ac7c2563bcb22293761b90770f8cbc6b774e0a66fa21bbcf4d70029d25d7",
-   3970819
+   "Skycloude-3.6.20.1-Windows.zip",
+   "8bc2350068af14fc52732892ede339aa51bd95c3338cb4673ed36a261d2fe333",
+   3945310
   ],
   "mac": [
-   "Skycloude-3.5.1.2-Mac.zip",
-   "2984f7fa6f82d074ef3b8bdb9bb59ac982c9051328d1feaa9b5e5a15c3618820",
-   8020213
+   "Skycloude-3.6.20.1-Mac.zip",
+   "b390f26f8b7f54e270e63af9991e7bab110ac06e0f142b68b90d79da16a62bea",
+   8100589
   ]
  },
- "firma": "MEUCIDkWPEO7UHMyAyHdx89Rv8Aj3MDxHs7IhWUyUe9skDTuAiEA7Ip8lFZLF/CpldvcTWK7mPZmihMUce3FPyzDHCJOtnE="
+ "firma": "MEUCIFBmCGqq3mJogKFNwPlgxGx/dyBXntZ6+moU+vwpDxWjAiEAwCv+kdO0g77ZC2vwZnrfeFg8R+dDZQgvAKFmkcZ86nc="
 }
