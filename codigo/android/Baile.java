@@ -50,6 +50,7 @@ final class Baile extends View implements Runnable {
     private float amp, fuerza, grave, lado = 1;
     private long golpe, foto, de, cambio, desde;
     private Bitmap copia;
+    private long espia;
     // el marco y el visualizador quedan debajo de la copia: se vuelven a pintar encima para que sigan vivos
     private Luz luz;
     private Barras barras;
@@ -116,6 +117,8 @@ final class Baile extends View implements Runnable {
         grave = g;
         lado = -lado;
         usa = amp > 0 && copia != null && !pide && cambio < de && ya - de < 1900;
+        android.util.Log.d("Baile", "golpe usa=" + usa + " pide=" + pide + " copia=" + (copia != null) + " cambio=" + (ya - cambio) + " de=" + (ya - de) + " cada=" + cada + " " + dice);
+        espia = ya;
         if (!usa && l.isEmpty()) { if (!pide) siguiente(0); return; }
         golpe = ya;
         invalidate();
@@ -224,6 +227,7 @@ final class Baile extends View implements Runnable {
             pide = false;
             if (!dentro) return;
             dice = v;
+            android.util.Log.d("Baile", "captura " + v + " en " + (SystemClock.uptimeMillis() - ya));
             copia = amp > 0 && v.equals("si") ? d : null;
             de = ya;
             if (q != null && cual.equals(visto) && ya - cambio > 900 && (v.equals("si") || ya - cambio > 3000)) { l = q; puesto = cual; }
@@ -233,6 +237,7 @@ final class Baile extends View implements Runnable {
     // ---------- moverse
     @Override protected void onDraw(Canvas c) {
         long t0 = SystemClock.uptimeMillis() - golpe;
+        if (espia > 0) { android.util.Log.d("Baile", "primer cuadro a los " + (SystemClock.uptimeMillis() - espia) + " usa=" + usa); espia = 0; }
         if (t0 > DURA) return; // en reposo no se pinta nada: se ve la pantalla de verdad
         getLocationOnScreen(o);
         c.translate(-o[0], -o[1]);
