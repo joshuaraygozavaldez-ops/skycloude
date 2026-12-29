@@ -6,7 +6,7 @@ adb('root'); time.sleep(4); adb('wait-for-device')
 for a in (APK, SONADORA, LEE): adb('install', '-g', a, t=240)
 D = f'/data/data/{P}'
 u = re.search(r'(?:userId|appId)=(\d+)', sh(f'dumpsys package {P}')).group(1)
-open('cfg.xml', 'w').write('<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name="idioma">es</string><boolean name="contar" value="false" /><boolean name="visto" value="true" /><boolean name="ligero" value="false" /><boolean name="ritmo" value="true" /><string name="ui">{&quot;intro&quot;:false}</string></map>\n')
+open('cfg.xml', 'w').write('<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name="idioma">es</string><boolean name="contar" value="false" /><boolean name="visto" value="true" /><boolean name="ligero" value="false" /><boolean name="ritmo" value="true" /><int name="gira" value="0" /><string name="ui">{&quot;intro&quot;:false}</string></map>\n')
 sh(f'mkdir -p {D}/shared_prefs'); adb('push', 'cfg.xml', D + '/shared_prefs/cfg.xml'); sh(f'chown -R {u}:{u} {D}/shared_prefs; restorecon -R {D}')
 sh(f'settings put secure enabled_accessibility_services {S}; settings put secure accessibility_enabled 1; cmd notification allow_listener {P}/mx.vuelo.tres.Oreja; appwidget grantbind --package mx.skycloude.sonadora --user 0; logcat -c')
 time.sleep(4)
