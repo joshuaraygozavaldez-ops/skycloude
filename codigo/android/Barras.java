@@ -20,13 +20,14 @@ final class Barras extends View {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float dp;
     private final float[] y = new float[N];
-    final boolean izq;
+    final boolean izq, ligera;
     private long antes, golpe;
     private float fuerza;
 
     private Barras(Context c, boolean izq) {
         super(c);
         this.izq = izq;
+        ligera = Nuevo.ligero(c);
         dp = getResources().getDisplayMetrics().density;
         setWillNotDraw(false);
     }
@@ -63,7 +64,7 @@ final class Barras extends View {
     /** Cuando el ritmo se marca a mano no hay sonido que medir: las barras saltan con el golpe. */
     void golpe(float f) { fuerza = f; golpe = SystemClock.uptimeMillis(); }
 
-    @Override protected void onDraw(Canvas c) { pinta(c, getWidth(), getHeight()); postInvalidateOnAnimation(); }
+    @Override protected void onDraw(Canvas c) { pinta(c, getWidth(), getHeight()); if (ligera) postInvalidateDelayed(66); else postInvalidateOnAnimation(); }
 
     void pinta(Canvas c, float w, float h) {
         long ya = SystemClock.uptimeMillis();

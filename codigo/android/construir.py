@@ -180,7 +180,7 @@ def parches():
 
     :la_de_siempre''')
     # ajustes nuevos y número de versión
-    cambia('Principal$Puerta.smali', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio"', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio|musica|mia|ritmo|ritmosolo|ritmov|sinambiente|orillas|letraauto|siniconos|ritmolupa|sinmarco|sinvisual|visualizq"')
+    cambia('Principal$Puerta.smali', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio"', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio|musica|mia|ritmo|ritmosolo|ritmov|sinambiente|orillas|letraauto|siniconos|ritmolupa|sinmarco|sinvisual|visualizq|ligero"')
     # el ritmo, el ambiente y el widget siguen al servicio: se revisan cada vez que algo cambia y se sueltan al apagarlo
     arriba('Servicio.smali', 'cambio()V', '    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Ritmo;->mira(Lmx/vuelo/tres/Servicio;)V\n\n    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Cartel;->mira(Landroid/content/Context;)V\n')
     arriba('Servicio.smali', 'onAccessibilityEvent(Landroid/view/accessibility/AccessibilityEvent;)V', '    invoke-static {p1}, Lmx/vuelo/tres/Baile;->evento(Landroid/view/accessibility/AccessibilityEvent;)V\n')

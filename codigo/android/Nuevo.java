@@ -300,11 +300,24 @@ final class Nuevo {
         Principal.avisar();
     }
 
+    private static Boolean flojo;
+
+    /** El modo ligero: lo que eligio la persona o, si no ha elegido, prendido cuando el telefono tiene 3 GB de memoria o menos. */
+    static boolean ligero(Context c) {
+        if (flojo == null) try {
+            android.app.ActivityManager a = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+            android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo();
+            a.getMemoryInfo(m);
+            flojo = a.isLowRamDevice() || m.totalMem < 3200000000L;
+        } catch (RuntimeException e) { flojo = false; }
+        return Cfg.de(c).getBoolean("ligero", flojo);
+    }
+
     /** Lo nuevo del estado que recibe la pantalla. */
     static void estado(Context c, JSONObject o) throws JSONException {
         SharedPreferences p = Cfg.de(c);
         Tuya.mira(c);
-        o.getJSONObject("cfg").put("musica", p.getBoolean("musica", false)).put("mia", p.getBoolean("mia", false)).put("ritmof", p.getInt("ritmof", 0));
+        o.getJSONObject("cfg").put("musica", p.getBoolean("musica", false)).put("mia", p.getBoolean("mia", false)).put("ritmof", p.getInt("ritmof", 0)).put("ligero", ligero(c));
         for (String k : new String[] { "ritmo", "ritmosolo", "ritmov", "sinambiente", "orillas", "letraauto", "siniconos", "ritmolupa", "sinmarco", "sinvisual", "visualizq" }) o.getJSONObject("cfg").put(k, p.getBoolean(k, false));
         if (System.currentTimeMillis() - pedidoN < 30000) o.put("pedido", new JSONObject().put("n", pedidoN).put("q", pedido));
         o.put("rutinas", Rutinas.lista(c)).put("flecha", p.getInt("flecha", 0)).put("rola", Rola.pedida());

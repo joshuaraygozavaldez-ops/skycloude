@@ -25,10 +25,12 @@ final class Luz extends View {
     private final Shader[] s = new Shader[4];
     private Shader marco;
     private long golpe, antes;
+    private final boolean ligera;
 
     Luz(Context c) {
         super(c);
         setWillNotDraw(false);
+        ligera = Nuevo.ligero(c);
         dp = getResources().getDisplayMetrics().density;
         m.setStyle(Paint.Style.STROKE);
         redondo = 24 * dp;
@@ -60,7 +62,7 @@ final class Luz extends View {
         long ya = SystemClock.uptimeMillis();
         float t = (ya - golpe) / 420f, k = t < 1 ? fuerza * (1 - t) * (1 - t) : 0;
         p.setAlpha((int) (55 + 95 * k)); // sube y baja suave: nunca parpadea de apagado a prendido
-        for (Shader q : s) { p.setShader(q); c.drawRect(0, 0, w, h, p); }
+        if (!ligera) for (Shader q : s) { p.setShader(q); c.drawRect(0, 0, w, h, p); }
         vuelta = (vuelta + Math.min(40, ya - antes) * (.03f + .16f * k)) % 360; // los colores le dan la vuelta al marco
         antes = ya;
         gira.setRotate(vuelta, w / 2f, h / 2f);

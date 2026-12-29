@@ -47,7 +47,7 @@ public final class Papel extends WallpaperService {
             if (!quieto) t += Math.min(100, ya - antes) / 1000f;
             antes = ya;
             pinta();
-            h.postDelayed(this, quieto ? 2000 : 50);
+            h.postDelayed(this, quieto ? 2000 : Nuevo.ligero(Papel.this) ? 140 : 50);
         }
 
         private int mezcla(int a, int c) { int o = 0xFF; for (int i = 16; i >= 0; i -= 8) { int x = a >> i & 255, y = c >> i & 255; o = o << 8 | x + (y > x ? Math.max(1, (y - x) / 14) : y < x ? Math.min(-1, (y - x) / 14) : 0); } return o; }

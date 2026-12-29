@@ -47,6 +47,8 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
     private Luz luz;
     private Baile baile;
     private Barras barras;
+    private int ancho, alto;
+    private boolean ligera;
     private volatile boolean cerca, mueve;
     private float fuerza, lado = 1, cx, cy, amp;
     private volatile long t0;
@@ -188,13 +190,18 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
 
     private void prende() {
         SharedPreferences c = Cfg.de(s);
+        DisplayMetrics m = new DisplayMetrics();
+        wm().getDefaultDisplay().getRealMetrics(m);
+        boolean lig = Nuevo.ligero(s);
+        if (m.widthPixels != ancho || m.heightPixels != alto || lig != ligera) { quieta(); apaga(); ancho = m.widthPixels; alto = m.heightPixels; ligera = lig; } // giro la pantalla
         boolean rit = c.getBoolean("ritmo", false), orillas = !c.getBoolean("sinambiente", false) && (rit ? !c.getBoolean("sinmarco", false) : c.getBoolean("orillas", false));
         boolean bar = rit && como.matches("oye|fijo") && !c.getBoolean("sinvisual", false) && !Estela.sinAnimaciones(s), izq = c.getBoolean("visualizq", false);
         if (orillas) {
             if (luz == null) try {
                 sueltaBaile(); // la copia va siempre hasta arriba
                 Luz l = new Luz(s);
-                WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -1, 2032, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT);
+                WindowManager.LayoutParams p = new WindowManager.LayoutParams(ancho, alto, 2032, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT);
+                p.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
                 p.setTitle("Skycloude ambiente");
                 Servicio.muesca(p);
                 wm().addView(l, p);
@@ -210,13 +217,11 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
         boolean copia = lup && Baile.puede() && !c.getBoolean("ritmolupa", false), ico = lup && Baile.puede() && !c.getBoolean("siniconos", false);
         if (!copia && !ico) sueltaBaile();
         else {
-            if (baile == null) try { baile = Baile.pon(s, h); } catch (RuntimeException x) { Baile.dice = "sin permiso"; }
-            if (baile != null) baile.modo(ico, copia ? 1 + (e - 1) * 1.35f : 0, luz, barras);
+            if (baile == null) try { baile = Baile.pon(s, h, m); } catch (RuntimeException x) { Baile.dice = "sin permiso"; }
+            if (baile != null) baile.modo(ico, copia && !lig ? 1 + (e - 1) * 1.35f : 0, luz, barras);
         }
         if (!lup || copia) { lejos(); lupaNo = false; }
         else if (!cerca || amp != e) {
-            DisplayMetrics m = new DisplayMetrics();
-            wm().getDefaultDisplay().getRealMetrics(m);
             cx = m.widthPixels / 2f;
             cy = m.heightPixels / 2f;
             amp = e;

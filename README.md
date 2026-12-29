@@ -22,6 +22,7 @@ Skycloude mueve tu teléfono o tu computadora con la IA que elijas: tu chat de C
 - **Android:** instala el APK, activa el permiso de accesibilidad y conecta tu IA.
 - **Windows y Mac:** abre Skycloude, presiona «Conectar con Claude» y reinicia Claude.
 - **iPhone:** Apple no permite que una app controle a las demás, así que aquí abre la app correcta con tu búsqueda lista.
+- **¿Saltó el antivirus?** Puede pasar, porque no tiene una firma pagada y toca la pantalla por ti. Compara el SHA-256 y sigue [estos pasos](https://joshuaraygozavaldez-ops.github.io/skycloude/#antivirus). No apagues tu antivirus.
 
 **Cuidado:** pide permisos fuertes. Mientras trabaja, la IA que elijas recibe el texto y las capturas de tu pantalla. Pregunta antes de tocar botones como comprar, enviar, borrar o instalar, pero no es infalible: míralo mientras trabaja. La dirección de conexión de Android es como la llave de tu teléfono: no la compartas.
 

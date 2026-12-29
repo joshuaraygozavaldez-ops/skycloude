@@ -1,4 +1,12 @@
 // Dibujo del avión, colores y sonidos: los comparten todas las ventanas
+// modo ligero, para teléfonos de gama baja: dibuja la mitad de veces, con menos puntos, y nada se mueve sin parar
+const Ligero = (() => {
+  const raf = window.requestAnimationFrame.bind(window), lee = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio')?.get; let si = false;
+  window.requestAnimationFrame = f => si ? setTimeout(() => raf(f), 34) : raf(f);
+  if (lee) Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => si ? 1 : lee.call(window) });
+  const pon = v => { v = !!v; if (v === si) return; si = v; document.documentElement.classList.toggle('ligero', v); dispatchEvent(new Event('resize')); };
+  pon(navigator.deviceMemory <= 2); return { pon, get si() { return si; } };
+})();
 const COLORES = ['#A48BFF', '#4FD8B8', '#FF8A65', '#FF7EB6', '#FFB454', '#FF6B7A', '#5AB0FF', '#9BE35A', '#FFDD4A', '#DC78FF'], NOMBRES = ['Morado', 'Turquesa', 'Coral', 'Rosa', 'Naranja', 'Rojo', 'Azul', 'Lima', 'Amarillo', 'Violeta'];
 const SOMBRA = ['#6E55D6', '#23977C', '#D2553A', '#D04A88', '#DB7F1C', '#C93348', '#2873C4', '#5CA322', '#C99A0A', '#9C3AC2'], BRILLO = ['#D9CDFF', '#C2F6EA', '#FFD0C2', '#FFD0E5', '#FFE2B8', '#FFCDD2', '#CDE6FF', '#DDF8C2', '#FFF3B8', '#F3D2FF'];
 // lo que les falta a los WebView de 2020 y 2021

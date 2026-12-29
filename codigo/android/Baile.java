@@ -68,10 +68,11 @@ final class Baile extends View implements Runnable {
 
     static boolean puede() { return Build.VERSION.SDK_INT >= 30; } // las capturas necesitan Android 11
 
-    static Baile pon(Servicio s, Handler atras) {
+    static Baile pon(Servicio s, Handler atras, android.util.DisplayMetrics m) {
         Baile v = new Baile(s, atras);
-        WindowManager.LayoutParams q = new WindowManager.LayoutParams(-1, -1, 2032, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT);
+        WindowManager.LayoutParams q = new WindowManager.LayoutParams(m.widthPixels, m.heightPixels, 2032, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT);
         q.setTitle("Skycloude baile");
+        q.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
         Servicio.muesca(q);
         ((WindowManager) s.getSystemService(Context.WINDOW_SERVICE)).addView(v, q);
         v.dentro = true;
@@ -156,8 +157,8 @@ final class Baile extends View implements Runnable {
         boolean nombre = t != null && t.length() > 0;
         CharSequence x = nombre ? t : n.getContentDescription();
         n.getBoundsInScreen(r);
-        float w = getWidth(), h = getHeight();
-        if (n.getChildCount() == 0 && n.isVisibleToUser() && (n.isClickable() || n.isLongClickable()) && x != null && x.length() > 0 && r.width() > w * .1f && r.width() < w * .34f && r.height() > w * .1f && r.height() < h * .2f && r.height() > r.width() * .55f) {
+        float w = getWidth(), h = getHeight(), dp = getResources().getDisplayMetrics().density;
+        if (n.getChildCount() == 0 && n.isVisibleToUser() && (n.isClickable() || n.isLongClickable()) && x != null && x.length() > 0 && r.width() > 40 * dp && r.width() < Math.min(210 * dp, w * .34f) && r.height() > 40 * dp && r.height() < Math.min(230 * dp, h * .3f) && r.height() > r.width() * .5f) {
             Uno u = new Uno();
             nombre &= r.height() > r.width() * .9f;
             u.w = r.width();

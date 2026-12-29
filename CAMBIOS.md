@@ -6,11 +6,14 @@
 - **Sin línea naranja ni icono de zoom:** en Android 11 o más nuevo la pantalla se mueve sin usar la lupa de Android. En los videos se queda quieta; si quieres que también se muevan, elige «Con zoom».
 - **Visualizador en la esquina de arriba,** con siete barras que siguen el sonido. Lo pones a la izquierda, a la derecha o lo quitas.
 - **El marco de la pantalla** toma los colores de la canción en todas las apps y late con cada golpe. Se puede apagar.
+- **Modo ligero** para teléfonos de gama baja: menos animaciones, menos memoria y menos batería. Se prende solo con 3 GB de memoria o menos, y se cambia en Ajustes.
+- **Tablets:** dos columnas y el menú al centro.
+- La historia de la canción vuelve a salir junto al buscador, y no hasta abajo.
 - **Los iconos de inicio brincan** uno por uno con cada golpe. Se puede apagar.
 - Si tu teléfono no deja escuchar la música, marcas el ritmo con cuatro toques.
 - Para moverla sin la lupa, Skycloude toma capturas mientras suena la música. Se quedan en la memoria, se reemplazan en cada golpe y se borran al parar: no se guardan ni salen del teléfono.
 
-**In English:** apps now move even at low volume, with no orange line or zoom icon, home icons hop with the beat, there's a visualizer in the top corner, the screen frame takes the song's colors, and you can tap the rhythm yourself. Screen captures used for this stay in memory and are never saved or sent.
+**In English:** apps now move even at low volume, with no orange line or zoom icon, home icons hop with the beat, there's a visualizer in the top corner, the screen frame takes the song's colors, there's a light mode for entry-level phones and a tablet layout, and you can tap the rhythm yourself. Screen captures used for this stay in memory and are never saved or sent.
 
 Las apps que ya tienes pueden anunciarla como «3.5.12»: es la misma. · Your current app may announce it as “3.5.12”: it's the same one.
 
