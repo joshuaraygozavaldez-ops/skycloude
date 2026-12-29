@@ -13,7 +13,10 @@ time.sleep(4)
 sh('am start -W -n mx.skycloude.sonadora/.Sonadora'); sh(f'am start -W -n {P}/mx.vuelo.tres.Principal'); time.sleep(8)
 sh('cmd media_session volume --stream 3 --set 2'); print('volumen bajito', sh('cmd media_session volume --stream 3 --get')[-160:])  # como en un teléfono de verdad
 toca('Música'); time.sleep(1); [(sh('input swipe 1000 1650 1000 950 700'), time.sleep(1.5)) for _ in range(3)]
-ok, l = ve(r'Voy a 1(?:1[3-9]|2[0-7]) BPM', 14)
+ok, l = ve(r'Voy a 1(?:1[3-9]|2[0-7]) BPM', 6)
+for _ in range(3):  # la lista de textos a veces llega atrasada: un empujoncito la refresca
+    if ok: break
+    sh('input swipe 1000 1300 1000 1180 400'); time.sleep(2); ok, l = ve(r'Voy a 1(?:1[3-9]|2[0-7]) BPM', 5)
 t = ' · '.join(t for t, _ in l)
 di(ok, 'saca los BPM', t[-600:])
 foto('ritmo.png')

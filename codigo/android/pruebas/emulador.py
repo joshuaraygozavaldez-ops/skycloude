@@ -203,7 +203,7 @@ def main():
     foto('musica.png')
     sh('input keyevent 4')
     time.sleep(1.5)
-    ok, l = ve(r'Ver en grande')
+    ok, l = ve(r'Ver en grande|Ver su historia', 8)
     di(ok, 'con Atrás se cierra la pantalla grande', ' · '.join(t for t, _ in l)[:300])
 
     # lo que suena en otra app: con su portada, sus tiempos y sus botones
