@@ -57,7 +57,7 @@ final class Motor {
     }
 
     /** Skycloude nunca se toca a si misma: si no, una IA podria contestar sus propias preguntas de permiso. */
-    static boolean propia(String paquete) { return "mx.skycloude".equals(paquete); }
+    static boolean propia(String paquete) { return "mx.skycloude".equals(paquete) || "mx.skycloude.prueba".equals(paquete); }
 
     static void guardada(Context c, String clave) {
         SharedPreferences p = Cfg.de(c);

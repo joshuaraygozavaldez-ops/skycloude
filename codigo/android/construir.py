@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Arma Skycloude 3.5 para Android a partir del APK 3.4, que es la app completa de JOSHUARAY432.
 
-Uso: python3 construir.py [salida.apk] [--probar]
+Uso: python3 construir.py [salida.apk] [--probar] [--prueba]
 Deja un APK sin firmar. Para que se instale encima de la 3.4 hay que firmarlo con la misma llave de siempre, que solo
 tiene el dueño: apksigner sign --ks TU_LLAVE.keystore salida.apk
 
@@ -15,7 +15,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(os.path.dirname(AQUI))
 BASE = os.path.join(RAIZ, 'descargas', 'Skycloude-3.4-Android.apk')
 T = os.environ.get('TRABAJO', os.path.join(AQUI, 'sal'))
-PROBAR = '--probar' in sys.argv
+PROBAR, PRUEBA = '--probar' in sys.argv, '--prueba' in sys.argv
 A = [a for a in sys.argv[1:] if not a.startswith('--')]
 SALIDA = os.path.abspath(A[0] if A else os.path.join(T, 'Skycloude-3.5-Android-sin-firmar.apk'))
 SDK = '/usr/share/java/com.android.android-23.jar'
@@ -249,6 +249,17 @@ def main():
     print(SALIDA, os.path.getsize(SALIDA))
     if PROBAR:
         probar()
+    if PRUEBA:
+        # la misma app con otro nombre de paquete: se instala junto a la de siempre, sin tocarla ni ocupar su llave
+        s = lee(T + '/ap/apktool.yml')
+        assert 'renameManifestPackage: mx.skycloude\n' in s
+        pon(T + '/ap/apktool.yml', s.replace('renameManifestPackage: mx.skycloude\n', 'renameManifestPackage: mx.skycloude.prueba\n'))
+        for p in glob.glob(T + '/ap/res/values*/strings.xml'):
+            pon(p, lee(p).replace('>Skycloude ' + VERSION + '<', '>Skycloude ' + VERSION + ' prueba<'))
+        corre('apktool', 'b', T + '/ap', '-o', T + '/armado2.apk')
+        p = SALIDA[:-4] + '-prueba.apk'
+        corre('zipalign', '-f', '-p', '4', T + '/armado2.apk', p)
+        print(p, os.path.getsize(p))
 
 
 main()

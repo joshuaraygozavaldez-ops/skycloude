@@ -145,6 +145,7 @@ final class Nuevo {
         if (n.matches("(?:lanza|tira|echa) una moneda|echa un volado|cara o cruz|aguila o sol|(?:flip|toss) a coin|heads or tails")) return new Ordenes.Orden("moneda");
         if (n.matches("(?:lanza|tira) (?:un|el) dado|roll (?:a|the) (?:die|dice)")) return new Ordenes.Orden("azar").n(1, 6);
         if (n.matches("(?:que (?:dia|fecha) es(?: hoy)?|dime la fecha|la fecha|what day is (?:it|today)(?: today)?|what(?:'s| is) (?:the|today's) date(?: today)?)")) return new Ordenes.Orden("fecha");
+        if (n.matches("(?:abre|abreme|open)(?: me)?(?: los| la| the| my| mis)? (?:ajustes|configuracion|settings)(?: (?:del|de mi) (?:telefono|celular))?")) return new Ordenes.Orden("ajustes"); // aunque el telefono este en otro idioma
         Matcher m = AZAR.matcher(n);
         if (m.matches()) {
             int a = Integer.parseInt(m.group(1)), b = Integer.parseInt(m.group(2));
@@ -176,6 +177,7 @@ final class Nuevo {
         if (o.k.equals("azar")) return "Salió el " + (o.n + (int) (Reglas.AZAR.nextDouble() * ((long) o.m - o.n + 1))) + ".";
         if (o.k.equals("fecha")) return fecha(s, Calendar.getInstance());
         if (o.k.equals("rola")) { Rola.pide(s, o.a); return ""; }
+        if (o.k.equals("ajustes")) { s.startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return "Listo."; }
         if (o.k.equals("timer") && !o.a.isEmpty()) {
             try {
                 s.startActivity(new Intent("android.intent.action.SET_TIMER").putExtra("android.intent.extra.alarm.LENGTH", o.n).putExtra("android.intent.extra.alarm.MESSAGE", o.a).putExtra("android.intent.extra.alarm.SKIP_UI", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

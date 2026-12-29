@@ -28,3 +28,5 @@ apksigner sign --ks TU_LLAVE.keystore Skycloude-3.5-Android.apk
 ```
 
 Tiene que firmarse con la misma llave que la 3.4. Con otra, Android no la deja instalar encima.
+
+Con `--prueba` también deja otra copia, «Skycloude 3.5 prueba», que se instala junto a la de siempre sin tocarla. Sirve para probar; no se publica.

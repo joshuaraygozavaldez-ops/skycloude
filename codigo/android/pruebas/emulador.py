@@ -85,8 +85,11 @@ def orden(t):
         if q[6:].strip():
             sh('input keyevent 123; input keyevent ' + ' '.join(['67'] * (len(q) + 4)))
         for i, w in enumerate(t.split(' ')):
-            sh(('input keyevent 62; ' if i else '') + f"input text '{w}'")
-            time.sleep(.3)
+            if i:
+                sh('input keyevent 62')
+            for k in range(0, len(w), 4):
+                sh(f"input text '{w[k:k + 4]}'")
+                time.sleep(.2)
         time.sleep(2)
         print('escribí', [q for q, _ in pantalla() if q.startswith('CAMPO')], flush=True)
     return False
@@ -193,10 +196,10 @@ def main():
     di(ok, 'explica el permiso antes de pedirlo')
     sh(f'cmd notification allow_listener {P}/mx.vuelo.tres.Oreja')
     toca('Volar')
-    orden('cuentame la historia de la cancion Bohemian Rhapsody')
-    ok, l = ve(r'Queen', 14)
+    orden('historia de la cancion Thriller')
+    ok, l = ve(r'Michael Jackson', 14)
     t = '\n'.join(q for q, _ in l)
-    di(ok and 'Dónde se publicó' in t, 'cuenta la historia de una canción de verdad', t[t.find('Bohemian'):][:700])
+    di(ok and 'Dónde se publicó' in t, 'cuenta la historia de una canción de verdad', t[t.find('Thriller'):][:700])
     foto('musica.png')
     sh('input keyevent 4')
     time.sleep(1.5)
@@ -235,6 +238,18 @@ def main():
     time.sleep(12)
     foto('animada.png')
     sh('am force-stop mx.skycloude.sonadora')
+
+    # la de prueba se instala junto a la otra y abre
+    if len(sys.argv) > 4:
+        x = adb('install', '-g', sys.argv[4], t=240)
+        sh(f'am force-stop {P}')
+        anima(False)
+        sh(f'am start -W -n {P}.prueba/mx.vuelo.tres.Principal')
+        ok, l = ve(r'Espa[nñ]ol|Dale alas|Get wings|English')
+        q = sh('pm list packages mx.skycloude').split()
+        di('Success' in x and ok and f'package:{P}' in q and f'package:{P}.prueba' in q, 'la de prueba se instala junto a la de siempre', ' · '.join(t for t, _ in l)[:200])
+        foto('prueba.png')
+        adb('uninstall', P + '.prueba')
 
     x = sh('logcat -d')
     f = [q for q in x.split('\n') if 'FATAL EXCEPTION' in q or 'VerifyError' in q and P in q or 'AndroidRuntime' in q and 'mx.vuelo' in q]
