@@ -2,7 +2,7 @@
 
 ## 3.5
 
-Windows, Mac, Android y iPhone. La de iPhone ya está en línea y las de Windows y Mac se bajan de la página. A la de Android le falta firmarse con la llave de siempre. A quien ya tiene Skycloude le avisa la app cuando el dueño suelta la versión desde su panel.
+Windows, Mac, Android y iPhone. La de iPhone ya está en línea y las demás se bajan de la página. En Android se instala encima de la 3.4 y conserva los ajustes. A quien ya tiene Skycloude le avisa la app cuando el dueño suelta la versión desde su panel.
 
 ### Nuevo
 - **Rutinas** (Windows, Mac y Android): un nombre que hace hasta 12 órdenes. Se corren con un clic, escribiendo, por voz o desde el chat de Claude. El editor dice cuáles son gratis y cuáles necesitan IA.
@@ -37,7 +37,7 @@ Windows, Mac, Android y iPhone. La de iPhone ya está en línea y las de Windows
 
 ---
 
-**In English:** routines, the story and release details of the song that's playing, a full-screen player with a moving cover and lines (lyrics are pasted by you and stay on your device), your own picture as the arrow, timers, several commands at once with no AI, math, a version picker, keyboard shortcuts and diagnostics. Safer clicks: long button names are read in full, invisible letters can't hide “Buy”, and stale screen numbers are rejected. Searches keep accents, your AI spends less and notices when it's stuck. iPhone is live, and Windows and Mac are on the website. Android still needs to be signed with its usual key.
+**In English:** routines, the story and release details of the song that's playing, a full-screen player with a moving cover and lines (lyrics are pasted by you and stay on your device), your own picture as the arrow, timers, several commands at once with no AI, math, a version picker, keyboard shortcuts and diagnostics. Safer clicks: long button names are read in full, invisible letters can't hide “Buy”, and stale screen numbers are rejected. Searches keep accents, your AI spends less and notices when it's stuck. iPhone is live, and the others are on the website. On Android it installs on top of 3.4 and keeps your settings.
 
 ## 3.4
 Botón «Conectar con Claude», conserva la dirección al reiniciar y la conexión se levanta sola.
