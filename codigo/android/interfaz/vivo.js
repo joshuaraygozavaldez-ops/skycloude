@@ -4,7 +4,7 @@
 // Todo sale de un solo archivo público, servidor/vivo.json, que solo puede cambiar el dueño desde su panel.
 // Son datos y nada más: textos, números y qué está suelto. De ahí nunca se ejecuta nada.
 const Vivo = (() => {
-  const CODIGO = 305, VERSION = '3.5', FOTO = /^servidor\/fotos\/[\w-]{3,40}\.(?:jpg|png|webp)$/, WEB = 'https://joshuaraygozavaldez-ops.github.io/skycloude/', RAW = 'https://raw.githubusercontent.com/joshuaraygozavaldez-ops/skycloude/main/';
+  const CODIGO = 306, VERSION = '3.5.1', FOTO = /^servidor\/fotos\/[\w-]{3,40}\.(?:jpg|png|webp)$/, WEB = 'https://joshuaraygozavaldez-ops.github.io/skycloude/', RAW = 'https://raw.githubusercontent.com/joshuaraygozavaldez-ops/skycloude/main/';
   const T = s => typeof tr === 'function' ? tr(s) : s, zona = () => typeof Idioma !== 'undefined' ? Idioma.zona : 'es-MX', enIngles = () => typeof Idioma !== 'undefined' && Idioma.en, suena = k => { if (typeof son === 'function') son(k); };
   const el = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; };
   const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true"${extra}><path d="${d}"/></svg>`, EQUIS = 'M6 6l12 12M18 6 6 18', CORONA = 'M4 18.500h16M4.500 15.500 3 6.500l5 4 4-6.500 4 6.500 5-4-1.500 9z', CANDADO = 'M7 11V8a5 5 0 0 1 10 0v3M5.500 11h13v9h-13z';

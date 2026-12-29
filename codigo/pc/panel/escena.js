@@ -34,10 +34,10 @@ const Escena = (() => {
     const mancha = (o, r, X, Y, l, a) => { x.save(); x.globalAlpha = a; x.translate(X, Y); x.rotate(r); x.drawImage(o, -l / 2, -l / 2, l, l); x.restore(); };
     // de la portada se quedan 12 por 12 puntos: lisa para el fondo y redonda, con orilla suave, para las manchas
     const usa = img => { const m = cuadro(48), y = m.getContext('2d'), lisa = cuadro(12), z = lisa.getContext('2d'), bola = cuadro(48), b = bola.getContext('2d'); y.imageSmoothingQuality = z.imageSmoothingQuality = 'high'; y.drawImage(img, 0, 0, 48, 48); z.drawImage(m, 0, 0, 12, 12); b.drawImage(lisa, 0, 0, 48, 48); const g = b.createRadialGradient(24, 24, 5, 24, 24, 24); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); b.globalCompositeOperation = 'destination-in'; b.fillStyle = g; b.fillRect(0, 0, 48, 48); vieja = nueva; nueva = { lisa, bola }; cambio = performance.now(); if (QUIETO && x) { vieja = null; pinta(); } };
-    const pinta = () => { const W = lienzo.width, H = lienzo.height, L = Math.max(W, H), de = (o, a) => { mancha(o.lisa, t * .11, W / 2, H / 2, L * 1.7, a); mancha(o.bola, -t * .19, W * (.78 + .1 * Math.sin(t * .23)), H * (.2 + .06 * Math.cos(t * .31)), L * 1.05, a * .9); mancha(o.bola, t * .15 + 2, W * (.2 + .1 * Math.cos(t * .19)), H * (.82 + .06 * Math.sin(t * .27)), L * 1.1, a * .85); }; x.globalAlpha = 1; x.fillStyle = '#100B1C'; x.fillRect(0, 0, W, H); const p = Math.min(1, (performance.now() - cambio) / 900); if (vieja && p < 1) de(vieja, 1); else vieja = null; if (nueva) de(nueva, vieja || !QUIETO && p < 1 ? p : 1); };
-    const cuadros = ya => { if (!lienzo) return; requestAnimationFrame(cuadros); if (ya - antes < 40) return; const d = Math.min(.1, (ya - antes) / 1000); antes = ya; if (!D?.classList.contains('pausa')) t += d; else if (ya - cambio > 1500) return; pinta(); };
+    let salto = 0; const pinta = () => { if (typeof Ritmo !== 'undefined' && !Ritmo.ambiente) { x.fillStyle = '#17102A'; return x.fillRect(0, 0, lienzo.width, lienzo.height); } const e = 1 + salto * .12, W = lienzo.width, H = lienzo.height, L = Math.max(W, H) * e, de = (o, a) => { mancha(o.lisa, t * .11, W / 2, H / 2, L * 1.7, a); mancha(o.bola, -t * .19, W * (.78 + .1 * Math.sin(t * .23)), H * (.2 + .06 * Math.cos(t * .31)), L * 1.05, a * .9); mancha(o.bola, t * .15 + 2, W * (.2 + .1 * Math.cos(t * .19)), H * (.82 + .06 * Math.sin(t * .27)), L * 1.1, a * .85); }; x.globalAlpha = 1; x.fillStyle = '#100B1C'; x.fillRect(0, 0, W, H); const p = Math.min(1, (performance.now() - cambio) / 900); if (vieja && p < 1) de(vieja, 1); else vieja = null; if (nueva) de(nueva, vieja || !QUIETO && p < 1 ? p : 1); };
+    const cuadros = ya => { if (!lienzo) return; salto *= .86; requestAnimationFrame(cuadros); if (ya - antes < 40) return; const d = Math.min(.1, (ya - antes) / 1000); antes = ya; if (!D?.classList.contains('pausa')) t += d; else if (ya - cambio > 1500) return; pinta(); };
     const mide = () => { if (!lienzo) return; const k = 72 / Math.max(innerWidth, innerHeight); lienzo.width = Math.max(24, Math.round(innerWidth * k)); lienzo.height = Math.max(24, Math.round(innerHeight * k)); pinta(); };
-    return { usa, mide, abre: c => { lienzo = c; x = c.getContext('2d'); nueva = vieja = null; mide(); if (!QUIETO) requestAnimationFrame(cuadros); }, cierra: () => { lienzo = x = null; } };
+    return { salta: k => { salto = Math.min(1.6, k); }, usa, mide, abre: c => { lienzo = c; x = c.getContext('2d'); nueva = vieja = null; mide(); if (!QUIETO) requestAnimationFrame(cuadros); }, cierra: () => { lienzo = x = null; } };
   })();
 
   // casa: { arte(h, r) → url o null, letra(k) → texto, ponLetra(k, texto) → { ok, t }, control(que) o null, busca(texto), mira() → lo que suena }
@@ -64,11 +64,15 @@ const Escena = (() => {
   const pintaModo = async m => {
     modo = m; marcas = null; for (const b of D.querySelectorAll('.esm button')) b.ariaChecked = String(b.dataset.m === m); const z = $q('.esp2'); z.hidden = true; $q('.esl').hidden = false; $q('.marcar').hidden = true;
     if (m === 'historia') { conTiempo = false; pon(0, true); pintaLineas(deHistoria(h || {})); return; }
+    if (casa.letraApp && casa.auto() && rola) { $q('.esl').hidden = true; editor(); return deSpotify(); }
     if (!letra) { $q('.esl').hidden = true; editor(); return; } const r = deLetra(letra, rola?.dur); conTiempo = r.tiempo; if (rola?.pos >= 0) sigue(); else pon(0, true); pintaLineas(r.l); $q('.marcar').hidden = conTiempo || !(rola?.pos >= 0);
   };
+  const deSpotify = async () => { const r = await casa.letraApp(); if (r && !r.ok && D) { const p = $q('.esp2 .res'); if (p) { p.hidden = false; p.className = 'res mal'; p.textContent = tr(r.t); } } };
   const editor = () => {
     const z = $q('.esp2'), t = el('textarea', 'campo'), g = el('button', 'b1', tr('Guardar letra')), b = el('button', 'b2', tr('Buscar la letra')), r = el('p', 'res'), f = el('div', 'par'); $q('.esl').hidden = true; $q('.marcar').hidden = true; z.hidden = false; t.value = letra; t.rows = 7; t.maxLength = 12000; t.placeholder = tr('Pega aquí la letra, una línea por renglón'); t.ariaLabel = tr('Letra'); r.hidden = true; g.type = b.type = 'button'; f.append(b, g);
     b.onclick = () => { son('vuela'); casa.busca(`${tr('letra')} ${h?.titulo || ''} ${h?.artista || ''}`.trim()); }; g.onclick = async () => { const q = await casa.ponLetra(clave, t.value.trim()); if (!q.ok) { r.hidden = false; r.className = 'res mal'; r.textContent = tr(q.t); son('mal'); return; } letra = t.value.trim(); son('listo'); pintaModo(letra ? 'letra' : 'historia'); };
+    if (casa.letraApp && casa.auto()) { const q = el('button', 'b1', tr('Abrir la letra en Spotify')), m = el('button', 'b2', tr('Poner la mía')), e = el('p', 'res'); e.hidden = true; q.type = m.type = 'button'; q.onclick = () => { son('vuela'); deSpotify(); }; m.onclick = () => { son('boton'); casa.auto(false); setTimeout(() => D && pintaModo('letra'), 120); }; return z.replaceChildren(el('p', '', tr('La letra se abre en Spotify, sincronizada. Allá también se mueve al ritmo si lo tienes prendido.')), q, m, e); }
+    if (casa.letraApp) { const q = el('button', 'b2', tr('Mejor usar la de Spotify')); q.type = 'button'; q.onclick = () => { son('boton'); casa.auto(true); setTimeout(() => D && pintaModo('letra'), 120); }; b.replaceWith(q); f.prepend(q); }
     z.replaceChildren(el('p', '', tr('Las letras tienen dueño, así que yo no las bajo. Pega la que tengas o la de tu propia canción: se queda solo en este aparato.')), t, f, r);
   };
   // poner la letra a tiempo: un toque por línea mientras suena
@@ -117,6 +121,6 @@ const Escena = (() => {
     document.body.append(D); Fondo.abre($q('.esf')); medida(); addEventListener('resize', alMedir); document.addEventListener('keydown', tecla, true); D.tabIndex = -1; D.focus({ preventScroll: true }); tic = setInterval(pasa, 80); sondeo = setInterval(ve, 2500); return carga(hist, r);
   };
   let cambia = null; const ve = async () => { if (!D || !casa.mira || document.hidden) return; const r = await casa.mira(); if (r && oye(r) && cambia) { const c = cambia; await c(r); } };
-  return { numero, monta: c => { casa = c; }, abre, llega, cierra, oye, alCambiar: f => { cambia = f; }, deLRC, aLRC, deLetra, frases, get abierta() { return !!D; } };
+  return { golpe: k => Fondo.salta(k), numero, monta: c => { casa = c; }, abre, llega, cierra, oye, alCambiar: f => { cambia = f; }, deLRC, aLRC, deLetra, frases, get abierta() { return !!D; } };
 })();
 if (typeof module !== 'undefined') module.exports = { Escena };

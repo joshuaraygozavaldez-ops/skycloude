@@ -40,7 +40,10 @@ type ajustes struct {
 	Musica bool   `json:"musica"` // buscar sola la historia de la canción que suena
 	Mia    bool   `json:"mia"`    // usar la flecha con su imagen
 	// lo guardo al revés para que quien no lo ha tocado lo tenga prendido
-	MiaNoMouse bool `json:"mianomouse"`
+	MiaNoMouse  bool `json:"mianomouse"`
+	Ritmo       bool `json:"ritmo"`       // moverse al ritmo que marque la persona
+	RitmoF      int  `json:"ritmof"`      // 0 normal, 1 suave, 2 fuerte
+	SinAmbiente bool `json:"sinambiente"` // al revés, para que venga prendido
 }
 
 type panel struct {
@@ -314,6 +317,13 @@ func (p *panel) api(w http.ResponseWriter, q *http.Request) {
 			c.Musica = m.V == "true"
 		case "mia":
 			c.Mia = m.V == "true"
+		case "ritmo":
+			c.Ritmo = m.V == "true"
+		case "ritmof":
+			fmt.Sscanf(m.V, "%d", &c.RitmoF)
+			c.RitmoF = limita(c.RitmoF, 0, 2)
+		case "sinambiente":
+			c.SinAmbiente = m.V == "true"
 		case "mianomouse":
 			c.MiaNoMouse = m.V == "true"
 		case "leidos":

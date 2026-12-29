@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arma Skycloude 3.5 para Android a partir del APK 3.4, que es la app completa de JOSHUARAY432.
+"""Arma Skycloude 3.5.1 para Android a partir del APK 3.4, que es la app completa de JOSHUARAY432.
 
 Uso: python3 construir.py [salida.apk] [--probar] [--prueba]
 Deja un APK sin firmar. Para que se instale encima de la 3.4 hay que firmarlo con la misma llave de siempre, que solo
@@ -17,12 +17,23 @@ BASE = os.path.join(RAIZ, 'descargas', 'Skycloude-3.4-Android.apk')
 T = os.environ.get('TRABAJO', os.path.join(AQUI, 'sal'))
 PROBAR, PRUEBA = '--probar' in sys.argv, '--prueba' in sys.argv
 A = [a for a in sys.argv[1:] if not a.startswith('--')]
-SALIDA = os.path.abspath(A[0] if A else os.path.join(T, 'Skycloude-3.5-Android-sin-firmar.apk'))
+SALIDA = os.path.abspath(A[0] if A else os.path.join(T, 'Skycloude-3.5.1-Android-sin-firmar.apk'))
 SDK = '/usr/share/java/com.android.android-23.jar'
 D = os.path.join(T, 'sm/mx/vuelo/tres/')
-CODIGO, VERSION, VIEJA = 38, '3.5', '3.4'
-MIAS = 'Cuentas Estela Fotos Idioma Ingles Letras Motor Nuevo Oreja Rola Rutinas Servidor Tiempo Tuya Tunel'.split()
+CODIGO, VERSION, VIEJA = 39, '3.5.1', '3.4'
+MIAS = 'Ambiente Cartel Cuentas Estela Fotos Golpe Lupa Luz Papel Pregunta Ritmo Salto Idioma Ingles Letras Motor Nuevo Oreja Rola Rutinas Servidor Tiempo Tuya Tunel'.split()
 N, SO, JS = 'Lmx/vuelo/tres/Nuevo;->', 'Ljava/lang/String;', 'Lorg/json/JSONObject;'
+
+
+PALABRAS = {
+    'w_cartel': ('Skycloude: la canción', 'Skycloude: the song'), 'w_cartel_d': ('La portada se mueve con los BPM, con atrás, pausa y adelante.', 'The cover moves with the BPM, with back, pause and next.'),
+    'w_pregunta': ('Pregúntale a Skycloude', 'Ask Skycloude'), 'w_pregunta_d': ('Toca para escribirle una orden, o el micrófono para hablarle.', 'Tap to type a command, or the microphone to talk.'),
+    'w_papel': ('Ambiente de la canción', 'Song colors'), 'w_papel_d': ('Los colores de la portada se mueven con lo que suena.', 'The colors of the cover move with what is playing.'),
+    'w_vacio': ('Pon una canción y aquí la sigo.', 'Play a song and I will follow it here.'), 'w_hablar': ('Hablar', 'Talk'),
+    'w_anterior': ('Anterior', 'Previous'), 'w_pausa_': ('Reproducir o pausar', 'Play or pause'), 'w_siguiente': ('Siguiente', 'Next'),
+}
+DICE = (('No entra a bancos ni contraseñas, y pregunta antes de comprar, enviar o borrar.', ' Si prendes «Al ritmo», también mueve la pantalla con la música.'),
+        ('and it asks before buying, sending or deleting.', ' If you turn on “Move to the beat”, it also moves the screen with the music.'))
 
 
 def corre(*a, **k):
@@ -169,7 +180,10 @@ def parches():
 
     :la_de_siempre''')
     # ajustes nuevos y número de versión
-    cambia('Principal$Puerta.smali', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio"', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio|musica|mia"')
+    cambia('Principal$Puerta.smali', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio"', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio|musica|mia|ritmo|ritmosolo|ritmov|sinambiente|orillas|letraauto"')
+    # el ritmo, el ambiente y el widget siguen al servicio: se revisan cada vez que algo cambia y se sueltan al apagarlo
+    arriba('Servicio.smali', 'cambio()V', '    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Ritmo;->mira(Lmx/vuelo/tres/Servicio;)V\n\n    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Cartel;->mira(Landroid/content/Context;)V\n')
+    arriba('Servicio.smali', 'onDestroy()V', '    invoke-static {}, Lmx/vuelo/tres/Ritmo;->para()V\n')
     cambia('Principal.smali', f'"{VIEJA}"', f'"{VERSION}"')
     cambia('Puente.smali', f'"{VIEJA}"', f'"{VERSION}"')
 
@@ -227,7 +241,42 @@ def main():
             <meta-data android:name="android.service.notification.default_filter_types" android:value=""/>
             <meta-data android:name="android.service.notification.disabled_filter_types" android:value="conversations|alerting|ongoing|silent"/>
         </service>
-''' + a))
+        <service android:exported="true" android:label="@string/w_papel" android:name="mx.vuelo.tres.Papel" android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService"/>
+            </intent-filter>
+            <meta-data android:name="android.service.wallpaper" android:resource="@xml/papel"/>
+        </service>
+        <receiver android:exported="true" android:label="@string/w_cartel" android:name="mx.vuelo.tres.Cartel">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/cartel_info"/>
+        </receiver>
+        <receiver android:exported="true" android:label="@string/w_pregunta" android:name="mx.vuelo.tres.Pregunta">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/pregunta_info"/>
+        </receiver>
+        <activity android:excludeFromRecents="true" android:exported="false" android:name="mx.vuelo.tres.Salto" android:noHistory="true" android:taskAffinity="mx.vuelo.tres.salto" android:theme="@android:style/Theme.NoDisplay"/>
+''' + a).replace('    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n', '    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>\n'))
+    assert lee(M).count('MODIFY_AUDIO_SETTINGS') == 1
+    # recursos nuevos, y el permiso de la lupa para mover la pantalla con la música
+    for p in glob.glob(os.path.join(AQUI, 'recursos', '*', '*.xml')):
+        q = os.path.join(T, 'ap/res', os.path.basename(os.path.dirname(p)))
+        os.makedirs(q, exist_ok=True)
+        shutil.copy(p, q)
+    X = T + '/ap/res/xml/servicio.xml'
+    s = lee(X)
+    assert s.count('android:canTakeScreenshot="true"') == 1
+    pon(X, s.replace('android:canTakeScreenshot="true"', 'android:canTakeScreenshot="true" android:canControlMagnification="true"'))
+    for carpeta, i in (('values', 0), ('values-en', 1)):
+        p = T + f'/ap/res/{carpeta}/strings.xml'
+        s = lee(p)
+        s = s.replace(DICE[i][0], DICE[i][0] + DICE[i][1])
+        assert DICE[i][1] in s, p
+        pon(p, s.replace('</resources>', ''.join(f'    <string name="{k}">{v[i]}</string>\n' for k, v in PALABRAS.items()) + '</resources>'))
     for p in glob.glob(T + '/ap/res/values*/strings.xml'):
         s = lee(p)
         if 'Skycloude ' + VIEJA in s:

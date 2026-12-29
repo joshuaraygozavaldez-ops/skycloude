@@ -54,7 +54,7 @@ final class Rola {
     private static String titulo(MediaMetadata d) { return uno(d, MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE); }
 
     /** La que suena o, si no hay, la que esta en pausa. */
-    private static MediaController cual(Context c) {
+    static MediaController cual(Context c) {
         List<MediaController> l;
         try { l = ((MediaSessionManager) c.getSystemService(Context.MEDIA_SESSION_SERVICE)).getActiveSessions(new ComponentName(c, Oreja.class)); } catch (RuntimeException e) { return null; }
         MediaController pausa = null;
@@ -74,6 +74,19 @@ final class Rola {
             if (b != null && b.getWidth() > 40 && b.getHeight() > 40) return b;
         }
         return null;
+    }
+
+    /** «artista|titulo» de lo que suena, o "" si no se sabe. */
+    static String clave(Context c) {
+        MediaController m = permiso(c) ? cual(c) : null;
+        MediaMetadata d = m == null ? null : m.getMetadata();
+        return d == null ? "" : uno(d, MediaMetadata.METADATA_KEY_ARTIST, MediaMetadata.METADATA_KEY_ALBUM_ARTIST, MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE) + "|" + titulo(d);
+    }
+
+    static Bitmap bitmap(Context c) {
+        MediaController m = permiso(c) ? cual(c) : null;
+        MediaMetadata d = m == null ? null : m.getMetadata();
+        return d == null ? null : tapa(d);
     }
 
     /** La portada que ya tiene la app de musica, para verla en grande. No sale del telefono. */

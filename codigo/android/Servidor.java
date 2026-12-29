@@ -38,7 +38,7 @@ import org.json.JSONObject;
  *  puede mandar a la app a otro lado, y la llave del admin nunca pasa por la pantalla despues de guardarla.
  *  Creado por JOSHUARAY432 (@djjshf46) */
 final class Servidor {
-    static final int CODIGO = 305;
+    static final int CODIGO = 306;
     static final String REPO = "joshuaraygozavaldez-ops/skycloude", ESPACIO = "skycloude.djjshf46";
     static String WEB = "https://joshuaraygozavaldez-ops.github.io/skycloude/", RAW = "https://raw.githubusercontent.com/" + REPO + "/main/", API = "https://api.github.com/repos/" + REPO, CUENTA = "https://abacus.jasoncameron.dev/";
     /** Con esta llave publica se comprueba que una version nueva la hizo quien hace Skycloude. */
@@ -190,6 +190,13 @@ final class Servidor {
         try { c.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (RuntimeException e) { return false; }
     }
 
+    /** Le avisa algo a la pantalla de la app, si esta abierta. dato ya va en JSON. */
+    static void avisa(String k, String dato) {
+        final WebView w = lista.get();
+        final String js = "window.oye&&oye('" + k + "'," + dato + ")";
+        if (w != null) w.post(new Runnable() { @Override public void run() { try { w.evaluateJavascript(js, null); } catch (RuntimeException e) { } } });
+    }
+
     /** Para poder elegir una foto desde el panel. */
     private static void prepara(final Activity a, final WebView w) {
         if (lista.get() == w) return;
@@ -319,7 +326,7 @@ final class Servidor {
         h.setReadTimeout(30000);
         h.setUseCaches(false);
         h.setRequestMethod(m);
-        h.setRequestProperty("User-Agent", "Skycloude/3.5 ( " + WEB + " )"); // MusicBrainz pide decir quien pregunta
+        h.setRequestProperty("User-Agent", "Skycloude/3.5.1 ( " + WEB + " )"); // MusicBrainz pide decir quien pregunta
         if (k != null) {
             h.setInstanceFollowRedirects(false); // la llave no viaja a ninguna otra direccion
             h.setRequestProperty("Authorization", "Bearer " + k);

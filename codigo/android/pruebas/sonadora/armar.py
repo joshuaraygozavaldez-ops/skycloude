@@ -7,7 +7,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 SDK = '/usr/share/java/com.android.android-23.jar'
 A = 'xmlns:android="http://schemas.android.com/apk/res/android" package="mx.skycloude.%s"'
 APPS = {
-    'sonadora': '<application android:label="@string/n"><activity android:name="mx.skycloude.sonadora.Sonadora" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application>',
+    'sonadora': '<application android:label="@string/n"><activity android:name="mx.skycloude.sonadora.Sonadora" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity><activity android:name="mx.skycloude.sonadora.Muestra" android:exported="true"/></application>',
     'lee': '<instrumentation android:name="mx.skycloude.sonadora.Lee" android:targetPackage="mx.skycloude.lee"/><application android:label="@string/n"/>',
 }
 

@@ -51,6 +51,34 @@ public final class Prueba {
 
         igual("su propia pantalla", Motor.propia("mx.skycloude") && Motor.propia("mx.skycloude.prueba") && !Motor.propia("mx.otra") && !Motor.propia(null), true);
 
+        // ---------- los golpes de una cancion inventada: bombo a 120, bajo sostenido y platillos
+        for (int bpm : new int[] {90, 120, 150}) {
+            int hz = 44100, largo = hz * 14, cada = hz * 60 / bpm;
+            float[] x = new float[largo];
+            java.util.Random al = new java.util.Random(7);
+            for (int i = 0; i < largo; i++) {
+                float t = (i % cada) / (float) hz, m = (i % (cada / 2)) / (float) hz;
+                x[i] = (float) (.62 * Math.exp(-t * 14) * Math.sin(2 * Math.PI * (52 * t + 9 * (1 - Math.exp(-t * 30)) / 3)) + .1 * Math.sin(2 * Math.PI * 110 * i / hz) + .12 * Math.sin(2 * Math.PI * 440 * i / hz) + .16 * Math.exp(-m * 60) * (al.nextFloat() - .5));
+            }
+            Golpe g = new Golpe();
+            int golpes = 0, falsos = 0;
+            for (int ms = 1000; ms * (long) hz / 1000 + 1024 < largo; ms += 20) {
+                int d = (int) (ms * (long) hz / 1000);
+                float[] v = new float[1024];
+                for (int i = 0; i < 1024; i++) v[i] = Math.round(x[d + i] * 128) / 128f; // Android solo da 8 bits
+                if (g.mira(Golpe.graves(v, hz), ms) > 0 && ms > 3000) { golpes++; float f = (ms + 12) * hz / 1000f % cada / hz; if (f > .13f && f < 60f / bpm - .05f) falsos++; }
+            }
+            int hay = 11 * bpm / 60;
+            igual("golpes a " + bpm + " (" + golpes + " de " + hay + ", " + falsos + " falsos)", Math.abs(golpes - hay) <= 2 && falsos <= 1, true);
+            igual("bpm " + bpm, Math.abs(g.bpm(13900) - bpm) <= 4, true);
+        }
+        Golpe callada = new Golpe();
+        int de = 0;
+        for (int i = 0; i < 400; i++) if (callada.mira(.002f * (i % 7), 1000 + i * 20) > 0) de++;
+        igual("silencio", de, 0);
+        for (String q : new String[] {"Letra", "Lyrics", "Ver letra", "Show lyrics"}) igual("letra: " + q, Letras.esLetra(q), true);
+        for (String q : new String[] {"Compartir", "Letras de cambio por pagar", "Comprar"}) igual("no es letra: " + q, Letras.esLetra(q), false);
+
         // ---------- lo de siempre sigue igual
         for (String[] q : new String[][] {
             {"abre YouTube y busca gatos", "[busca:gatos@youtube]"}, {"busca feliz año nuevo", "[busca:feliz año nuevo@google]"}, {"pon Bad Bunny en Spotify", "[busca:Bad Bunny@spotify]"}, {"prende la linterna", "[linterna#1,0]"}, {"pon el volumen al 40", "[paso:volume@40]"},

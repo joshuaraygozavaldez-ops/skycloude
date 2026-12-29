@@ -233,6 +233,17 @@ final class Nuevo {
         if (op.equals("arte")) return r.put("ok", true).put("dato", Rola.arte(c));
         if (op.equals("media")) return r.put("ok", Rola.control(c, k));
         if (op.equals("letra")) return r.put("ok", true).put("dato", Letras.dame(c, k));
+        if (op.equals("letraapp")) { String t = Letras.enLaApp(c); return r.put("ok", t.isEmpty()).put("t", t); }
+        if (op.equals("ritmo")) return Ritmo.estado(c).put("papel", papel(c));
+        if (op.equals("ritmof")) { Cfg.de(c).edit().putInt("ritmof", Math.max(0, Math.min(2, k.isEmpty() ? 0 : k.charAt(0) - '0'))).apply(); cambio(); return r.put("ok", true); }
+        if (op.equals("ritmopermiso")) { if (c instanceof android.app.Activity) ((android.app.Activity) c).requestPermissions(new String[] { "android.permission.RECORD_AUDIO" }, 21); return r.put("ok", true); }
+        if (op.equals("papel")) {
+            try { c.startActivity(new Intent("android.service.wallpaper.CHANGE_LIVE_WALLPAPER").putExtra("android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT", new android.content.ComponentName(c, Papel.class))); } catch (RuntimeException e) {
+                try { c.startActivity(new Intent("android.service.wallpaper.LIVE_WALLPAPER_CHOOSER")); } catch (RuntimeException f) { return r.put("ok", false).put("t", "Este teléfono no deja poner fondos animados."); }
+            }
+            return r.put("ok", true);
+        }
+        if (op.equals("ponwidget")) { boolean b = Cartel.ofrece(c, k); return r.put("ok", b).put("t", b ? "" : "Mantén presionada tu pantalla de inicio, toca Widgets y busca Skycloude."); }
         if (op.equals("ponletra")) { boolean b = Letras.pon(c, k, v); return r.put("ok", b).put("t", b ? "" : "No pude guardar la letra en este aparato."); }
         if (op.equals("buscaweb")) {
             try { c.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com/search?q=" + android.net.Uri.encode(Reglas.corta(v, 200)))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException e) { return r.put("ok", false); }
@@ -270,10 +281,20 @@ final class Nuevo {
         return op.equals("flechaver") ? r.put("ok", true).put("dato", Tuya.dato(c)) : null;
     }
 
+    private static boolean papel(Context c) {
+        try { android.app.WallpaperInfo i = android.app.WallpaperManager.getInstance(c).getWallpaperInfo(); return i != null && i.getPackageName().equals(c.getPackageName()); } catch (RuntimeException e) { return false; }
+    }
+
+    // lo que se pidio desde un widget: la pantalla lo lee al abrirse
+    private static volatile String pedido = "";
+    private static volatile long pedidoN;
+
+    static void pidio(String que) { pedido = que; pedidoN = System.currentTimeMillis(); Principal.avisar(); }
+
     private static String apodo(String nombre) { return Rutinas.apodo(llano(nombre)); }
 
     private static void cambio() {
-        if (Servicio.yo != null) { Tuya.mira(Servicio.yo); Servicio.yo.estilo(); }
+        if (Servicio.yo != null) { Tuya.mira(Servicio.yo); Servicio.yo.estilo(); Ritmo.mira(Servicio.yo); }
         Principal.avisar();
     }
 
@@ -281,7 +302,9 @@ final class Nuevo {
     static void estado(Context c, JSONObject o) throws JSONException {
         SharedPreferences p = Cfg.de(c);
         Tuya.mira(c);
-        o.getJSONObject("cfg").put("musica", p.getBoolean("musica", false)).put("mia", p.getBoolean("mia", false));
+        o.getJSONObject("cfg").put("musica", p.getBoolean("musica", false)).put("mia", p.getBoolean("mia", false)).put("ritmof", p.getInt("ritmof", 0));
+        for (String k : new String[] { "ritmo", "ritmosolo", "ritmov", "sinambiente", "orillas", "letraauto" }) o.getJSONObject("cfg").put(k, p.getBoolean(k, false));
+        if (System.currentTimeMillis() - pedidoN < 30000) o.put("pedido", new JSONObject().put("n", pedidoN).put("q", pedido));
         o.put("rutinas", Rutinas.lista(c)).put("flecha", p.getInt("flecha", 0)).put("rola", Rola.pedida());
     }
 }

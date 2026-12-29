@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/p_caja" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_pildora" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="10dip" android:paddingRight="8dip">
+  <ImageView android:layout_width="42dip" android:layout_height="42dip" android:src="@mipmap/icono" android:importantForAccessibility="no"/>
+  <TextView android:id="@+id/p_texto" android:layout_width="0dip" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="12dip" android:singleLine="true" android:ellipsize="end" android:textColor="#ffc3b9dd" android:textSize="16sp" android:text="@string/w_pregunta"/>
+  <ImageView android:id="@+id/p_mic" android:layout_width="50dip" android:layout_height="50dip" android:src="@drawable/w_mic" android:contentDescription="@string/w_hablar"/>
+</LinearLayout>

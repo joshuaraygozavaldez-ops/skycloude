@@ -25,8 +25,23 @@ public class Sonadora extends Activity {
         });
         pon();
         s.setActive(true);
+        suena();
         moveTaskToBack(true);
     }
+
+    /** Un bombo a 120 golpes por minuto con un bajo, para que haya algo que seguir. */
+    private void suena() {
+        final int hz = 44100;
+        short[] x = new short[hz * 2];
+        for (int i = 0; i < x.length; i++) { double t = i % (hz / 2) / (double) hz; x[i] = (short) (32767 * (.7 * Math.exp(-t * 12) * Math.sin(2 * Math.PI * 58 * t) + .1 * Math.sin(2 * Math.PI * 330 * i / hz))); }
+        android.media.AudioTrack a = new android.media.AudioTrack(3, hz, 4, 2, x.length * 2, 0);
+        a.write(x, 0, x.length);
+        a.setLoopPoints(0, x.length, -1);
+        a.play();
+        pista = a;
+    }
+
+    private static android.media.AudioTrack pista; // que no se la lleve el recolector
 
     private void pon() {
         Bitmap b = Bitmap.createBitmap(400, 400, Bitmap.Config.ARGB_8888);

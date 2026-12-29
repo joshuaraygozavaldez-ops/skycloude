@@ -23,7 +23,8 @@ const Musica = (() => {
   // de dónde sale cada cosa en este aparato: el panel de la compu y la app de Android contestan a los mismos nombres
   const casa = {
     arte: async (h, r) => { if (r?.arte) { const q = await pide('arte'); if (q.dato) return q.dato; } if (!Cancion.portada(h)) return null; if (typeof RedApp === 'undefined') return Cancion.portada(h); return (await pide('portada', Cancion.tapa(h))).dato || null; },
-    letra: async k => (await pide('letra', k)).dato || '', ponLetra: (k, v) => pide('ponletra', k, v), control: k => pide('media', k), busca: t => pide('buscaweb', '', t), mira: () => mira()
+    letra: async k => (await pide('letra', k)).dato || '', ponLetra: (k, v) => pide('ponletra', k, v), control: k => pide('media', k), busca: t => pide('buscaweb', '', t), mira: () => mira(),
+    ...(typeof RedApp === 'undefined' ? {} : { letraApp: () => pide('letraapp'), auto: v => { if (v === undefined) return !!E.cfg.letraauto; E.cfg.letraauto = v; J.cfg('letraauto', String(v)); return v; } })
   };
   // lo que se pide con palabras: «¿qué canción es?», «cuéntame la historia de la canción…»
   const orden = async o => {
@@ -34,6 +35,7 @@ const Musica = (() => {
   const barras = t => { requestAnimationFrame(barras); const s = $('suena'); if (s.hidden || ahora?.suena === false || pestana !== 'musica' || document.hidden) return; const c = s.querySelector('canvas').getContext('2d'); c.clearRect(0, 0, 72, 72); for (let i = 0; i < 5; i++) { const h = 14 + 40 * Math.abs(Math.sin(t / 1000 * (2.1 + i * .47) + i * 1.7)); c.fillStyle = COLORES[(E.cfg.color + i) % COLORES.length]; c.beginPath(); c.roundRect(7 + i * 12.500, 36 - h / 2, 8, h, 4); c.fill(); } };
   const monta = () => {
     $('rolaf').onsubmit = e => { e.preventDefault(); const t = $('rolaq').value.trim(); if (!t) return $('rolaq').focus(); son('vuela'); cuenta(Cancion.parte(t)); };
+    const app = typeof RedApp !== 'undefined'; if ($('ritmo')) Ritmo.monta($('ritmo'), { cfg: () => E?.cfg || {}, pon: (k, v) => { E.cfg[k] = v; if (k === 'ritmof' && app) pide('ritmof', v); else if (app) J.cfg(k, String(v)); else cfg(k, v); }, estado: () => app ? pide('ritmo') : Promise.resolve({}), pide });
     Escena.monta(casa); Escena.alCambiar(r => { ultima = r.artista + '|' + r.titulo; return cuenta(r); });
     $('suenava').onclick = () => { if (ahora) { son('vuela'); cuenta(ahora); } }; setInterval(vigila, 5000); if (!QUIETO) requestAnimationFrame(barras);
   };
