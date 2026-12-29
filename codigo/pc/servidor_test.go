@@ -29,12 +29,13 @@ func TestVersiones(t *testing.T) {
 		}
 		return
 	}
-	nueva, vieja := l[0], l[1]
-	if n := num(juntaVersiones(nueva, b)); len(n) != 2 || n[0] != 304 || n[1] != 303 {
+	// la lista crece con cada versión: se revisa el orden y que no salga ninguna que todavía no se suelta
+	nueva, vieja := l[0], l[len(l)-1]
+	if n := num(juntaVersiones(nueva, b)); len(n) != len(l) || n[0] != nueva.C || n[len(n)-1] != vieja.C {
 		t.Errorf("%v", n)
 	}
-	if n := num(juntaVersiones(vieja, b)); len(n) != 1 || n[0] != 303 {
-		t.Errorf("la 3.4 todavía no sale y ya aparece: %v", n)
+	if n := num(juntaVersiones(vieja, b)); len(n) != 1 || n[0] != vieja.C {
+		t.Errorf("aparece una que todavía no sale: %v", n)
 	}
 	falsa := vieja
 	falsa.C, falsa.V = 200, "2.0"

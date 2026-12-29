@@ -1,24 +1,24 @@
 {
- "c": 305,
- "v": "3.5",
- "es": "Música en grande: la portada, la historia de la canción y tu letra, línea por línea.\nRutinas: un nombre que hace muchas órdenes. También temporizadores y cuentas.\nTu flecha con tu imagen.\nBotones más seguros antes de comprar.",
- "en": "Full-screen music: the cover, the story of the song and your lyrics, line by line.\nRoutines: one name that runs many commands. Timers and math too.\nYour own picture as the arrow.\nSafer buttons before you buy.",
+ "c": 306,
+ "v": "3.5.1",
+ "es": "Al ritmo: las apps se mueven con los BPM y tiemblan con los graves.\nAmbiente de la canción, que prendes o apagas, también de fondo de pantalla.\nDos widgets: la canción y Pregúntale a Skycloude.\nAbre la letra en Spotify con un toque.",
+ "en": "To the beat: apps move with the BPM and tremble with the bass.\nSong colors you can turn on or off, also as wallpaper.\nTwo widgets: the song and Ask Skycloude.\nOpen the lyrics on Spotify with one tap.",
  "archivos": {
   "android": [
-   "Skycloude-3.5-Android.apk",
-   "d0534905109e6a77bf855e263a51530577284e7b0b4f47a430a9ecf952c03549",
-   10882928
+   "Skycloude-3.5.1-Android.apk",
+   "571b846775992ac053b388d84e0cda86d871a1fbcb16f5f602f56d9674583b50",
+   10921083
   ],
   "windows": [
-   "Skycloude-3.5-Windows.zip",
-   "5cccf710291a57c589a75e64f0e6d45e0e55b72a256ce371736312b22a6148d7",
-   3963957
+   "Skycloude-3.5.1-Windows.zip",
+   "ee1d2e8d8ea3ac354cab9b5b5c9e452a8703b01580920e96e87fa3bfd944689c",
+   3967951
   ],
   "mac": [
-   "Skycloude-3.5-Mac.zip",
-   "11cb28cbe73bcbe1527fe0889cf7d40f5cccb788c0993ddf2e0da17e81949c2a",
-   8007317
+   "Skycloude-3.5.1-Mac.zip",
+   "6b2c1de4fc8c2510f995982d7388db0229db09d08e2a13ce0dc86e7de882ff6c",
+   8015222
   ]
  },
- "firma": "MEQCID+epFHcSOQhgJbwQxqNh+djuVrHt/6skYhdQQZwHq7uAiADIchDElM0tuLwe6aAOyxndCOa2Gr2GpmZHdxHMyxD+g=="
+ "firma": "MEQCIC4uZ+SKBpLHVYFyEJ8/k1r3Uot2wvKa7YwO88k1xFihAiAOwjReB2se/+HdYPbLOOyNoNot9HZIRhS0eAmlYtBymA=="
 }

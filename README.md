@@ -7,7 +7,7 @@
 
 | Aparato · Device | Archivo · File |
 |---|---|
-| Android 7+ | [Skycloude-3.5-Android.apk](descargas/Skycloude-3.5-Android.apk) (la 3.5.1 llega pronto · 3.5.1 coming soon) |
+| Android 7+ | [Skycloude-3.5.1-Android.apk](descargas/Skycloude-3.5.1-Android.apk) |
 | Windows 10/11 (64 bits) | [Skycloude-3.5.1-Windows.zip](descargas/Skycloude-3.5.1-Windows.zip) |
 | macOS 13+ (beta) | [Skycloude-3.5.1-Mac.zip](descargas/Skycloude-3.5.1-Mac.zip) |
 | iPhone (iOS 16+) | [Ábrela en Safari · Open it in Safari](https://joshuaraygozavaldez-ops.github.io/skycloude/iphone/) |
