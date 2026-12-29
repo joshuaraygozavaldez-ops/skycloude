@@ -127,7 +127,7 @@ def main():
     x = adb('install', SONADORA, t=120) + adb('install', LEE, t=120)
     di(x.count('Success') == 2, 'se instalan las dos apps de prueba', x.strip()[-200:])
     v = sh(f'dumpsys package {P}')
-    di('versionName=3.5.1' in v and 'versionCode=39' in v, 'es la 3.5.1', ' '.join(re.findall(r'version(?:Name|Code)=\S+', v)))
+    di('versionName=3.5.1.2' in v and 'versionCode=40' in v, 'es la 3.5.1.2', ' '.join(re.findall(r'version(?:Name|Code)=\S+', v)))
     anima(False)
     # como si ya la hubiera usado: en español, sin contar y con una flecha magenta
     dueno = re.search(r'(?:userId|appId)=(\d+)', v).group(1)

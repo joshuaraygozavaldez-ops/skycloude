@@ -45,7 +45,7 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
     private volatile float grave;
     // solo en el hilo de la pantalla
     private Luz luz;
-    private Iconos iconos;
+    private Baile baile;
     private volatile boolean cerca, mueve;
     private float fuerza, lado = 1, cx, cy, amp;
     private volatile long t0;
@@ -90,7 +90,7 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
     static boolean permiso(Context c) { return c.checkSelfPermission("android.permission.RECORD_AUDIO") == 0; }
 
     static JSONObject estado(Context c) throws JSONException {
-        return new JSONObject().put("ok", true).put("oye", true).put("apps", true).put("vibra", true).put("permiso", permiso(c)).put("servicio", Servicio.yo != null).put("como", como).put("bpm", fijo > 0 ? fijo : bpm).put("lupano", lupaNo).put("detalle", detalle);
+        return new JSONObject().put("ok", true).put("oye", true).put("apps", true).put("vibra", true).put("permiso", permiso(c)).put("servicio", Servicio.yo != null).put("como", como).put("bpm", fijo > 0 ? fijo : bpm).put("copia", Baile.puede()).put("lupano", lupaNo).put("detalle", detalle);
     }
 
     // ---------- escuchar
@@ -152,7 +152,7 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
                     if (ya - callado > 6000) como = "mudo"; // suena algo, pero este telefono no deja oirlo
                     float k = hay ? pico / Math.max(nivel, .0008f) / 128f : 0;
                     for (int i = 0; i < b.length; i++) x[i] = ((b[i] & 255) - 128) * k;
-                    if (ya / 1000 % 2 == 0) detalle = "sonido " + Math.round(20 * Math.log10(Math.max(pico, .00001f))) + " dB, bajo " + Math.round(grave * 100) + ", pantalla " + (cerca ? "si" : "no");
+                    if (ya / 1000 % 2 == 0) detalle = "sonido " + Math.round(20 * Math.log10(Math.max(pico, .00001f))) + " dB, bajo " + Math.round(grave * 100) + ", pantalla " + (cerca ? "con zoom" : Baile.dice.isEmpty() ? "no" : Baile.dice);
                     final float f = g.mira(Golpe.graves(x, v.getSamplingRate() / 1000f), ya);
                     grave = g.grave();
                     if (grave > .3f && cerca && !mueve && SystemClock.uptimeMillis() - t0 > 330) ui.post(new Runnable() { @Override public void run() { arranca(); } });
@@ -196,12 +196,15 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
             if (luz != null) luz.colores(Ambiente.col);
         } else apaga();
         boolean lup = c.getBoolean("ritmo", false) && !c.getBoolean("ritmosolo", false) && como.matches("oye|fijo") && !Estela.sinAnimaciones(s);
-        boolean ico = lup && !c.getBoolean("siniconos", false);
-        if (ico && iconos == null) try { iconos = Iconos.pon(s); } catch (RuntimeException e) { }
-        if (!ico) sueltaIconos();
         int f = c.getInt("ritmof", 0);
         float e = f == 1 ? 1.018f : f == 2 ? 1.05f : 1.032f;
-        if (!lup) quieta();
+        boolean copia = lup && Baile.puede() && !c.getBoolean("ritmolupa", false), ico = lup && Baile.puede() && !c.getBoolean("siniconos", false);
+        if (!copia && !ico) sueltaBaile();
+        else {
+            if (baile == null) try { baile = Baile.pon(s, h); } catch (RuntimeException x) { Baile.dice = "sin permiso"; }
+            if (baile != null) baile.modo(ico, copia ? 1 + (e - 1) * 1.35f : 0);
+        }
+        if (!lup || copia) { lejos(); lupaNo = false; }
         else if (!cerca || amp != e) {
             DisplayMetrics m = new DisplayMetrics();
             wm().getDefaultDisplay().getRealMetrics(m);
@@ -216,9 +219,11 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
 
     private WindowManager wm() { return (WindowManager) s.getSystemService(Context.WINDOW_SERVICE); }
 
-    private void sueltaIconos() { if (iconos != null) { iconos.quita(); iconos = null; } }
+    private void sueltaBaile() { if (baile != null) { baile.quita(); baile = null; } }
 
-    private void quieta() { sueltaIconos(); if (cerca) { cerca = false; lupa.quita(); } }
+    private void quieta() { sueltaBaile(); lejos(); }
+
+    private void lejos() { if (cerca) { cerca = false; lupa.quita(); } }
 
     private void apaga() { if (luz != null) { try { wm().removeView(luz); } catch (RuntimeException e) { } luz = null; } }
 
@@ -229,7 +234,7 @@ final class Ritmo implements Runnable, Choreographer.FrameCallback {
         Ambiente.fuerza = f;
         Ambiente.golpe = SystemClock.uptimeMillis();
         if (luz != null) luz.golpe(f);
-        if (iconos != null) iconos.golpe(f, grave);
+        if (baile != null) baile.golpe(f, grave);
         fuerza = f;
         lado = -lado;
         t0 = SystemClock.uptimeMillis();

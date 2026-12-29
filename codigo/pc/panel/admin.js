@@ -70,9 +70,9 @@ const Admin = (() => {
 
   // versiones
   const version = () => {
-    const c = caja('Versión'), v = base.version?.v || Vivo.VERSION; if (!lista) { c.append(el('p', '', `Todos tienen disponible la ${v}. Cuando le pidas una versión nueva a Claude y la suba, aparecerá aquí para que tú la sueltes.`)); return c; }
-    const l = el('label', 'int'), s = el('span', '', `Soltar la ${lista.v} para todos`), i = el('input'), n = lista.es; s.append(el('small', '', `Ahora todos tienen la ${v}.`)); i.type = 'checkbox'; i.setAttribute('role', 'switch'); i.checked = pones; i.onchange = () => { pones = i.checked; sonar('boton'); pintaBoton(); }; l.append(s, i); if (n) c.append(el('p', 'salto', n)); c.append(l);
-    if (Vivo.so === 'android' || Vivo.so === 'windows' || Vivo.so === 'macos') if (lista.c > Vivo.CODIGO) c.append(boton(`Probar la ${lista.v} antes que nadie`, 'b2', async e => { sonar('vuela'); const b = e.currentTarget; b.disabled = true; const r = await red('baja', { de: 'lista' }); b.disabled = false; Vivo.dice(r?.ok ? 'Se está bajando. Ábrela cuando termine.' : 'No la pude bajar. Revisa tu internet.'); })); return c;
+    const c = caja('Versión'), v = Vivo.nom(base.version) || Vivo.VERSION; if (!lista) { c.append(el('p', '', `Todos tienen disponible la ${v}. Cuando le pidas una versión nueva a Claude y la suba, aparecerá aquí para que tú la sueltes.`)); return c; }
+    const l = el('label', 'int'), s = el('span', '', `Soltar la ${Vivo.nom(lista)} para todos`), i = el('input'), n = lista.es; s.append(el('small', '', `Ahora todos tienen la ${v}.`)); i.type = 'checkbox'; i.setAttribute('role', 'switch'); i.checked = pones; i.onchange = () => { pones = i.checked; sonar('boton'); pintaBoton(); }; l.append(s, i); if (n) c.append(el('p', 'salto', n)); c.append(l);
+    if (Vivo.so === 'android' || Vivo.so === 'windows' || Vivo.so === 'macos') if (lista.c > Vivo.CODIGO) c.append(boton(`Probar la ${Vivo.nom(lista)} antes que nadie`, 'b2', async e => { sonar('vuela'); const b = e.currentTarget; b.disabled = true; const r = await red('baja', { de: 'lista' }); b.disabled = false; Vivo.dice(r?.ok ? 'Se está bajando. Ábrela cuando termine.' : 'No la pude bajar. Revisa tu internet.'); })); return c;
   };
   const salir = () => boton('Salir del panel en este aparato', 'b3', async () => { await red('llave', { v: '' }); Vivo.haceAdmin(false); sonar('aterriza'); entrada(); });
 

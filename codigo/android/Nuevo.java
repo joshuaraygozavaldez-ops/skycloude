@@ -305,7 +305,7 @@ final class Nuevo {
         SharedPreferences p = Cfg.de(c);
         Tuya.mira(c);
         o.getJSONObject("cfg").put("musica", p.getBoolean("musica", false)).put("mia", p.getBoolean("mia", false)).put("ritmof", p.getInt("ritmof", 0));
-        for (String k : new String[] { "ritmo", "ritmosolo", "ritmov", "sinambiente", "orillas", "letraauto", "siniconos" }) o.getJSONObject("cfg").put(k, p.getBoolean(k, false));
+        for (String k : new String[] { "ritmo", "ritmosolo", "ritmov", "sinambiente", "orillas", "letraauto", "siniconos", "ritmolupa" }) o.getJSONObject("cfg").put(k, p.getBoolean(k, false));
         if (System.currentTimeMillis() - pedidoN < 30000) o.put("pedido", new JSONObject().put("n", pedidoN).put("q", pedido));
         o.put("rutinas", Rutinas.lista(c)).put("flecha", p.getInt("flecha", 0)).put("rola", Rola.pedida());
     }

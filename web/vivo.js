@@ -4,7 +4,7 @@
 // Todo sale de un solo archivo público, servidor/vivo.json, que solo puede cambiar el dueño desde su panel.
 // Son datos y nada más: textos, números y qué está suelto. De ahí nunca se ejecuta nada.
 const Vivo = (() => {
-  const CODIGO = 306, VERSION = '3.5.1', FOTO = /^servidor\/fotos\/[\w-]{3,40}\.(?:jpg|png|webp)$/, WEB = 'https://joshuaraygozavaldez-ops.github.io/skycloude/', RAW = 'https://raw.githubusercontent.com/joshuaraygozavaldez-ops/skycloude/main/';
+  const CODIGO = 307, VERSION = '3.5.1.2', FOTO = /^servidor\/fotos\/[\w-]{3,40}\.(?:jpg|png|webp)$/, WEB = 'https://joshuaraygozavaldez-ops.github.io/skycloude/', RAW = 'https://raw.githubusercontent.com/joshuaraygozavaldez-ops/skycloude/main/';
   const T = s => typeof tr === 'function' ? tr(s) : s, zona = () => typeof Idioma !== 'undefined' ? Idioma.zona : 'es-MX', enIngles = () => typeof Idioma !== 'undefined' && Idioma.en, suena = k => { if (typeof son === 'function') son(k); };
   const el = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; };
   const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true"${extra}><path d="${d}"/></svg>`, EQUIS = 'M6 6l12 12M18 6 6 18', CORONA = 'M4 18.500h16M4.500 15.500 3 6.500l5 4 4-6.500 4 6.500 5-4-1.500 9z', CANDADO = 'M7 11V8a5 5 0 0 1 10 0v3M5.500 11h13v9h-13z';
@@ -14,9 +14,11 @@ const Vivo = (() => {
     if (!o || typeof o !== 'object' || Array.isArray(o)) return null; const f = {}, v = o.version;
     for (const k in SECRETAS) { const n = o.funciones?.[k]; f[k] = n === 1 || n === 2 ? n : 0; }
     const a = (Array.isArray(o.adelantos) ? o.adelantos : []).slice(0, 24).map(q => ({ id: texto(q?.id, 14).replace(/[^\w-]/g, ''), f: /^\d{4}-\d\d-\d\d$/.test(q?.f) ? q.f : '', i: texto(q?.i, 12), es: texto(q?.es, 400), en: texto(q?.en, 400), foto: FOTO.test(q?.foto) ? q.foto : '' })).filter(q => q.id && (q.es || q.en));
-    return { n: Number.isSafeInteger(o.n) && o.n > 0 ? o.n : 0, sello: texto(o.sello, 30), version: v && Number.isSafeInteger(v.c) && /^\d{1,3}(\.\d{1,3}){1,2}$/.test(v.v) ? { ...v, es: texto(v.es, 500), en: texto(v.en, 500) } : null, funciones: f, adelantos: a };
+    return { n: Number.isSafeInteger(o.n) && o.n > 0 ? o.n : 0, sello: texto(o.sello, 30), version: v && Number.isSafeInteger(v.c) && /^\d{1,3}(\.\d{1,3}){1,3}$/.test(v.v) ? { ...v, es: texto(v.es, 500), en: texto(v.en, 500) } : null, funciones: f, adelantos: a };
   };
   const M = { CODIGO, VERSION, WEB, RAW, limpia, el, svg, CORONA, EQUIS, texto, num: null, admin: false, so: 'web' };
+  // las apps de antes solo entienden versiones de tres números: el nombre completo va en el archivo
+  M.nom = v => (/^Skycloude-(\d+(?:\.\d+)*)-/.exec(v?.archivos?.android?.[0] || '') || [])[1] || v?.v || '';
   let d = null, firme = false, red = null, casa = {}, ult = 0, sale = 0, visto = 0, chip = null, tt = 0, desf = 0, corriendo = false, viejo = {};
 
   // ---------- lo secreto: 0 solo el admin, 1 se anuncia, 2 para todos
@@ -72,7 +74,7 @@ const Vivo = (() => {
     const p = b.parentNode.querySelector('.res') || b.parentNode.appendChild(el('p', 'res')); p.className = 'res ' + (r?.ok ? 'ok' : 'mal'); p.textContent = T(r?.t || (r?.ok ? M.so === 'android' ? 'Se está bajando en tu navegador. Cuando termine, ábrelo y toca Instalar o Actualizar.' : 'Se está bajando. Ábrelo y reemplaza la versión que ya tienes.' : 'No se pudo. Revisa tu internet.')); suena(r?.ok ? 'listo' : 'mal');
   };
   const cajaVersion = () => {
-    const c = el('div', 'caja version'), h = el('h3'); if (hayNueva()) { c.classList.add('hay'); h.textContent = T('Ya salió Skycloude') + ' ' + d.version.v; c.append(h); const t = nota(d.version); if (t) c.append(el('p', 'salto', t)); const b = el('button', 'b1', T(M.so === 'iphone' ? 'Actualizar ahora' : 'Actualizar')); b.type = 'button'; b.onclick = () => { suena('despega'); M.actualiza(b); }; c.append(b); }
+    const c = el('div', 'caja version'), h = el('h3'); if (hayNueva()) { c.classList.add('hay'); h.textContent = T('Ya salió Skycloude') + ' ' + M.nom(d.version); c.append(h); const t = nota(d.version); if (t) c.append(el('p', 'salto', t)); const b = el('button', 'b1', T(M.so === 'iphone' ? 'Actualizar ahora' : 'Actualizar')); b.type = 'button'; b.onclick = () => { suena('despega'); M.actualiza(b); }; c.append(b); }
     else { h.textContent = T('Tienes la más nueva'); c.append(h, el('p', '', 'Skycloude ' + VERSION)); } if (M.so === 'windows' || M.so === 'macos' || M.so === 'android') c.append(otras()); return c;
   };
   // ---------- elegir qué versión instalar
@@ -81,8 +83,8 @@ const Vivo = (() => {
     d.ontoggle = async () => {
       if (!d.open || ya) return; ya = true; suena('boton'); const r = await red('versiones'), l = r?.l || []; if (!l.length) { ya = false; z.replaceChildren(el('p', '', T('No se pudo. Revisa tu internet.'))); return; }
       const g = el('div', 'versiones'), b = el('button', 'b1'), res = el('p', 'res'), que = el('p', 'salto'); let sel = null; g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', T('Versión')); b.type = 'button'; res.hidden = true;
-      const elige = (v, q) => { sel = v; for (const o of g.children) o.ariaChecked = String(o === q); que.textContent = nota(v) || ''; const mia = v.c === CODIGO; b.disabled = mia; b.textContent = mia ? T('Es la que tienes') : `${T('Instalar la')} ${v.v}`; };
-      for (const v of l) { const q = el('button'); q.type = 'button'; q.setAttribute('role', 'radio'); q.append(el('b', '', v.v), el('span', '', T(v.c === CODIGO ? 'la que tienes' : v === l[0] ? 'la más nueva' : 'anterior'))); q.onclick = () => { suena('toc'); elige(v, q); }; g.append(q); }
+      const elige = (v, q) => { sel = v; for (const o of g.children) o.ariaChecked = String(o === q); que.textContent = nota(v) || ''; const mia = v.c === CODIGO; b.disabled = mia; b.textContent = mia ? T('Es la que tienes') : `${T('Instalar la')} ${M.nom(v)}`; };
+      for (const v of l) { const q = el('button'); q.type = 'button'; q.setAttribute('role', 'radio'); q.append(el('b', '', M.nom(v)), el('span', '', T(v.c === CODIGO ? 'la que tienes' : v === l[0] ? 'la más nueva' : 'anterior'))); q.onclick = () => { suena('toc'); elige(v, q); }; g.append(q); }
       b.onclick = async () => { suena('despega'); b.disabled = true; const t = b.textContent, win = M.so === 'windows'; b.textContent = T(win ? 'Bajando…' : 'Abriendo la descarga…'); const r = await red(win ? 'actualiza' : 'baja', { de: 'otra', k: String(sel.c) }); if (r?.ok && win) M.cambiada = true; b.disabled = false; b.textContent = t; res.hidden = false; res.className = 'res ' + (r?.ok ? 'ok' : 'mal'); res.textContent = T(r?.t || (r?.ok ? M.so === 'android' ? 'Se está bajando en tu navegador. Cuando termine, ábrelo y toca Instalar o Actualizar.' : 'Se está bajando. Ábrelo y reemplaza la versión que ya tienes.' : 'No se pudo. Revisa tu internet.')); suena(r?.ok ? 'listo' : 'mal'); };
       z.replaceChildren(g, que, el('p', 'ojo', T(M.so === 'android' ? 'Una versión anterior puede tener errores que ya se corrigieron. En Android, primero tienes que desinstalar la que tienes, y se borran tus ajustes.' : 'Una versión anterior puede tener errores que ya se corrigieron.')), b, res); elige(l[0], g.firstChild);
     }; return d;

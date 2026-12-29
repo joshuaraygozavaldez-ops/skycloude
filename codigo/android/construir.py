@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arma Skycloude 3.5.1 para Android a partir del APK 3.4, que es la app completa de JOSHUARAY432.
+"""Arma Skycloude 3.5.1.2 para Android a partir del APK 3.4, que es la app completa de JOSHUARAY432.
 
 Uso: python3 construir.py [salida.apk] [--probar] [--prueba]
 Deja un APK sin firmar. Para que se instale encima de la 3.4 hay que firmarlo con la misma llave de siempre, que solo
@@ -17,11 +17,11 @@ BASE = os.path.join(RAIZ, 'descargas', 'Skycloude-3.4-Android.apk')
 T = os.environ.get('TRABAJO', os.path.join(AQUI, 'sal'))
 PROBAR, PRUEBA = '--probar' in sys.argv, '--prueba' in sys.argv
 A = [a for a in sys.argv[1:] if not a.startswith('--')]
-SALIDA = os.path.abspath(A[0] if A else os.path.join(T, 'Skycloude-3.5.1-Android-sin-firmar.apk'))
+SALIDA = os.path.abspath(A[0] if A else os.path.join(T, 'Skycloude-3.5.1.2-Android-sin-firmar.apk'))
 SDK = '/usr/share/java/com.android.android-23.jar'
 D = os.path.join(T, 'sm/mx/vuelo/tres/')
-CODIGO, VERSION, VIEJA = 39, '3.5.1', '3.4'
-MIAS = 'Ambiente Cartel Cuentas Estela Fotos Golpe Iconos Lupa Luz Papel Pregunta Ritmo Salto Idioma Ingles Letras Motor Nuevo Oreja Rola Rutinas Servidor Tiempo Tuya Tunel'.split()
+CODIGO, VERSION, VIEJA = 40, '3.5.1.2', '3.4'
+MIAS = 'Ambiente Cartel Cuentas Estela Fotos Golpe Baile Lupa Luz Papel Pregunta Ritmo Salto Idioma Ingles Letras Motor Nuevo Oreja Rola Rutinas Servidor Tiempo Tuya Tunel'.split()
 N, SO, JS = 'Lmx/vuelo/tres/Nuevo;->', 'Ljava/lang/String;', 'Lorg/json/JSONObject;'
 
 
@@ -180,9 +180,10 @@ def parches():
 
     :la_de_siempre''')
     # ajustes nuevos y número de versión
-    cambia('Principal$Puerta.smali', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio"', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio|musica|mia|ritmo|ritmosolo|ritmov|sinambiente|orillas|letraauto|siniconos"')
+    cambia('Principal$Puerta.smali', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio"', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio|musica|mia|ritmo|ritmosolo|ritmov|sinambiente|orillas|letraauto|siniconos|ritmolupa"')
     # el ritmo, el ambiente y el widget siguen al servicio: se revisan cada vez que algo cambia y se sueltan al apagarlo
     arriba('Servicio.smali', 'cambio()V', '    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Ritmo;->mira(Lmx/vuelo/tres/Servicio;)V\n\n    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Cartel;->mira(Landroid/content/Context;)V\n')
+    arriba('Servicio.smali', 'onAccessibilityEvent(Landroid/view/accessibility/AccessibilityEvent;)V', '    invoke-static {p1}, Lmx/vuelo/tres/Baile;->evento(Landroid/view/accessibility/AccessibilityEvent;)V\n')
     arriba('Servicio.smali', 'onDestroy()V', '    invoke-static {}, Lmx/vuelo/tres/Ritmo;->para()V\n')
     cambia('Principal.smali', f'"{VIEJA}"', f'"{VERSION}"')
     cambia('Puente.smali', f'"{VIEJA}"', f'"{VERSION}"')
@@ -270,7 +271,7 @@ def main():
     X = T + '/ap/res/xml/servicio.xml'
     s = lee(X)
     assert s.count('android:canTakeScreenshot="true"') == 1
-    pon(X, s.replace('android:canTakeScreenshot="true"', 'android:canTakeScreenshot="true" android:canControlMagnification="true"'))
+    pon(X, s.replace('android:canTakeScreenshot="true"', 'android:canTakeScreenshot="true" android:canControlMagnification="true"').replace('typeWindowsChanged"', 'typeWindowsChanged|typeViewScrolled"'))
     for carpeta, i in (('values', 0), ('values-en', 1)):
         p = T + f'/ap/res/{carpeta}/strings.xml'
         s = lee(p)

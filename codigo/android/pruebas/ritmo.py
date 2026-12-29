@@ -16,11 +16,21 @@ toca('Música'); time.sleep(1); [(sh('input swipe 540 1600 540 900 500'), time.s
 ok, l = ve(r'Voy a 1(?:1[6-9]|2[0-4]) BPM', 8)
 t = ' · '.join(t for t, _ in l)
 di(ok, 'saca los BPM', t[t.find('Al ritmo de'):][:600])
-n = puntos(foto('ritmo.png'), 255, 122, 0, 30)
-di(n > 600, 'mueve la pantalla completa', f'{n} puntos')
-print(sh('dumpsys audio | grep -iE "state:|usage=|music active|AudioPlaybackConfiguration" | tail -12'))
+foto('ritmo.png')
+from PIL import ImageChops
+def baila(nombre, veces=9):  # fotos seguidas: en alguna la pantalla tiene que ir movida, y en ninguna debe salir la linea naranja
+    f = [foto(f'{nombre}{i}.png', i < 6) for i in range(veces)]
+    d = [sum(ImageChops.difference(x, y).convert('L').point(lambda v: v > 40 and 255).histogram()[255:]) for x, y in zip(f, f[1:])]
+    n = max(puntos(x, 255, 122, 0, 30) for x in f)
+    return d, n
+sh('am start -W -a android.settings.SETTINGS'); time.sleep(6)
+d, n = baila('ajustes')
+di(sum(x > 4000 for x in d) >= 2, 'mueve otra app', str(d))
+di(n < 300, 'sin linea naranja', f'{n} puntos')
+print(sh('dumpsys accessibility | grep -i magnif | head -5'))
 sh('input keyevent 3'); time.sleep(7)
-for i in range(5): foto(f'inicio{i}.png'); time.sleep(.13 * i)
+d, n = baila('inicio', 7)
+di(sum(x > 4000 for x in d) >= 2, 'mueve inicio y sus iconos', str(d))
 sh('am start -W -n mx.skycloude.sonadora/.Muestra'); time.sleep(9)
 l = pantalla(); print(l)
 foto('widgets.png'); time.sleep(4); foto('widgets2.png')
@@ -29,5 +39,5 @@ ok, q = ve(r'Bohemian Rhapsody', 5)
 di(ok, 'el widget cambia de canción', ' · '.join(t for t, _ in q)[:200])
 print(sh('dumpsys media_session | grep -iE "sonadora|description|state=" | head -8'))
 x = sh('logcat -d')
-print('\n'.join(q for q in x.split('\n') if re.search(r'mx\.vuelo|Visualizer|AudioEffect|EffectProxy|W System.err|FATAL|Cartel|RemoteViews|appwidget', q, re.I))[-5000:])
+print('\n'.join(q for q in x.split('\n') if re.search(r'mx\.vuelo|Baile|Visualizer|AudioEffect|EffectProxy|W System.err|FATAL|Cartel|RemoteViews|appwidget', q, re.I))[-5000:])
 sys.exit(1 if mal else 0)
