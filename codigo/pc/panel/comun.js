@@ -13,6 +13,8 @@ const SOMBRA = ['#6E55D6', '#23977C', '#D2553A', '#D04A88', '#DB7F1C', '#C93348'
 if (typeof Element !== 'undefined' && !Element.prototype.replaceChildren) Element.prototype.replaceChildren = function (...n) { while (this.lastChild) this.lastChild.remove(); this.append(...n); };
 if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(+[].concat(r)[0] || 0, Math.abs(w) / 2, Math.abs(h) / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
 const TAU = Math.PI * 2, lerp = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => Math.max(a, Math.min(b, v)), $ = i => document.getElementById(i);
+// las pestañas escondidas siguen en su lugar: un dibujo solo se mueve si su pestaña es la que se ve
+const seVe = e => { if (!e || document.hidden || !e.offsetParent) return false; const s = e.closest('section'); return !s || s.classList.contains('on'); };
 // la punta está en 0,0: es donde toca
 const AVION = [[0, 0], [1, .5], [.62, .6], [.66, .92], [.5, .72], [.44, 1]], PLIEGUE = [[0, 0], [.62, .6], [.5, .72]], ALA = [[0, 0], [1, .5], [.62, .6]], FLECHA = [[0, 0], [1, .42], [.53, .56], [.36, 1]];
 const traza = (c, p, s) => { c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x * s, y * s) : c.moveTo(0, 0)); c.closePath(); };
