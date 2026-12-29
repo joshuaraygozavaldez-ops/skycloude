@@ -41,6 +41,7 @@ r = js("(async()=>JSON.stringify(await pide('vpn','como')))()"); print('vpn', r)
 js("ir('ajustes');document.getElementById('vpn').scrollIntoView();1"); time.sleep(2.5); foto('vpn.png')
 r = js("(async()=>JSON.stringify((await pide('gratis','',JSON.stringify(['haz una animación','abre el live','prende la vpn','haz un edit']))).l))()"); di(r == '[true,true,true,true]', 'las órdenes nuevas son gratis', r)
 js("document.querySelector('#vpn select').value='FR';document.querySelector('#vpn select').onchange();1"); time.sleep(4); foto('francia.png'); di(js("!document.querySelector('.vistazo').hidden") is True, 'se ve el país')
+js("document.querySelector('#vpn select').value='XX';document.querySelector('#vpn select').onchange();1"); time.sleep(9); foto('broma.png')
 # ---------- el avión de papel: el fondo y el botón
 js("son('toc');1")
 js("ir('volar');1"); time.sleep(3); foto('mesa.png'); js("J.alterna(true);1"); time.sleep(6); foto('vuelo.png')

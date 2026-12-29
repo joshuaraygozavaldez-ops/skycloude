@@ -36,7 +36,7 @@ final class Director {
 
     /** Para que la IA escriba y dirija historias animadas, y conduzca el live. */
     private static JSONArray anima(JSONArray l) throws JSONException {
-        String acciones = "quieto camina corre salta saluda senala baila floss gira tiembla celebra rie llora piensa enoja cae acostado vuela agacha golpea encoge", emociones = "normal feliz risa triste llora enojo sorpresa susto picaro amor duerme duda orgullo", lugares = "calle escuela cuarto obby noche tienda playa espacio escenario";
+        String acciones = "quieto camina corre salta saluda senala baila floss gira tiembla celebra rie llora piensa enoja cae acostado vuela agacha golpea encoge", emociones = "normal feliz risa triste llora enojo sorpresa susto picaro amor duerme duda orgullo", lugares = "calle escuela cuarto obby noche tienda playa espacio palacio escenario";
         JSONObject p = new JSONObject()
             .put("action", new JSONObject().put("type", "string").put("enum", new JSONArray().put("ver").put("armar").put("guardar").put("vivo")).put("description", "ver: cómo va la animación, el estilo elegido, la skill y los cuadros del video a imitar; armar: hace la animación con tu guion; guardar: la vuelve video y lo deja en la galería; vivo: habla en el escenario del live y te da los comentarios nuevos"))
             .put("guion", new JSONObject().put("type", "object").put("additionalProperties", true).put("description", "Solo para armar. {titulo (hasta 60 letras), musica: alegre, suspenso, triste, accion, misterio o ninguna, "
