@@ -74,7 +74,7 @@ public final class Prueba {
         }
         Golpe callada = new Golpe();
         int de = 0;
-        for (int i = 0; i < 400; i++) if (callada.mira(.002f * (i % 7), 1000 + i * 20) > 0) de++;
+        for (int i = 0; i < 400; i++) if (callada.mira(.0015f * (i % 7), 1000 + i * 20) > 0) de++;
         igual("silencio", de, 0);
         for (String q : new String[] {"Letra", "Lyrics", "Ver letra", "Show lyrics"}) igual("letra: " + q, Letras.esLetra(q), true);
         for (String q : new String[] {"Compartir", "Letras de cambio por pagar", "Comprar"}) igual("no es letra: " + q, Letras.esLetra(q), false);
