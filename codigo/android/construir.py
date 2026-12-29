@@ -284,6 +284,10 @@ def main():
 ''' + a).replace('    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n', '    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>\n'))
     assert lee(M).count('MODIFY_AUDIO_SETTINGS') == 1
     # recursos nuevos, y el permiso de la lupa para mover la pantalla con la música
+    for p in glob.glob(os.path.join(AQUI, 'recursos', 'iconos', '*.png')): # el icono nuevo, en el lugar del de siempre
+        q = glob.glob(T + '/ap/res/mipmap-xxxhdpi*/' + os.path.basename(p))
+        assert len(q) == 1, p
+        shutil.copy(p, q[0])
     for p in glob.glob(os.path.join(AQUI, 'recursos', '*', '*.xml')):
         q = os.path.join(T, 'ap/res', os.path.basename(os.path.dirname(p)))
         os.makedirs(q, exist_ok=True)

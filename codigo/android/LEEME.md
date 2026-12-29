@@ -19,6 +19,10 @@ Skycloude 3.4 parte de Vuelo 3.0, también de JOSHUARAY432. Aquí está todo lo 
 - `Rola.java` y `Oreja.java`: qué canción suena, su portada, por dónde va y sus botones. Usan el permiso de notificaciones de Android, que es el que el sistema pide para ver la música. `Oreja` está vacía: Skycloude no lee ni guarda notificaciones.
 - `Letras.java`: las letras que pega la persona. Se quedan en el teléfono.
 - `Tuya.java`: la flecha con la imagen de la persona.
+- `Taller.java` (3.5.1.4): hace el video de un edit dentro del teléfono, con los cuadros que calcula `interfaz/edits.js`. `interfaz/oido.js` encuentra los golpes de la canción y cómo está hecho otro edit.
+- `Director.java` (3.5.1.4): la herramienta `editar_video`, para que la IA vea los clips y arme el edit, y con qué IA se hacen las cosas.
+- `Logro.java` (3.5.1.4): el diamante que sale al terminar un video, y sus notificaciones.
+- `Traje.java` y `BotonView.java` (3.5.1.4): el botón que flota, con su color, su imagen y cómo gira.
 - `pruebas/`: `Prueba.java` revisa todas las clases y las órdenes en la compu; `emulador.py` usa la app en un teléfono Android virtual, con una app de música de mentira (`sonadora/`). GitHub las corre en cada cambio.
 
 ```
