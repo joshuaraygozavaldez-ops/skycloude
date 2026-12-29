@@ -19,22 +19,29 @@ jobs:
         with: { sparse-checkout: descargas }
       - shell: pwsh
         run: |
-          $mp = (Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1).FullName
-          if (-not $mp) { $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
-          & $mp -SignatureUpdate | Out-Host
-          $s = Get-MpComputerStatus
-          $t = "$env:RUNNER_TEMP\eicar"; mkdir $t | Out-Null
-          [IO.File]::WriteAllText("$t\eicar.com", 'X5O!P%@AP[4\PZX54(P^)7CC)7}$' + 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*')
-          & $mp -Scan -ScanType 3 -File $t -DisableRemediation | Out-Host
-          if ($LASTEXITCODE -ne 2) { Write-Output "::error::Defender no detectó el archivo de prueba, así que su resultado no vale ($LASTEXITCODE)"; exit 1 }
+          function Busca { $p = (Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1).FullName; if ($p) { $p } else { "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" } }
+          # Devuelve 'limpio', 'virus' o 'fallo'. El código 2 sirve para las dos últimas, así que también se lee lo que dice.
+          function Revisa($f) {
+            $o = & (Busca) -Scan -ScanType 3 -File $f -DisableRemediation 2>&1 | Out-String; $c = $LASTEXITCODE; Write-Host $o
+            if ($o -match 'Failed with hr|\[Failed\]') { 'fallo' } elseif ($c -eq 0) { 'limpio' } elseif ($o -match 'found [1-9]\d* threat|Threat\s+:') { 'virus' } else { 'fallo' }
+          }
+          # A veces Defender se está actualizando y su servicio no contesta: se le espera hasta que detecte el archivo de prueba.
+          $t = "$env:RUNNER_TEMP\eicar"; mkdir $t | Out-Null; $q = ''
+          foreach ($i in 1..12) {
+            & (Busca) -SignatureUpdate | Out-Host
+            [IO.File]::WriteAllText("$t\eicar.com", 'X5O!P%@AP[4\PZX54(P^)7CC)7}$' + 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*')
+            $q = Revisa $t; if ($q -eq 'virus') { break }; Start-Sleep 25
+          }
+          if ($q -ne 'virus') { Write-Output "::error::Defender no detectó el archivo de prueba ($q), así que su resultado no vale"; exit 1 }
           $r = "$env:RUNNER_TEMP\r"; mkdir $r | Out-Null; $mal = 0
           Get-ChildItem descargas -File | Where-Object Name -ne 'SHA256.txt' | ForEach-Object {
             $d = "$r\$($_.Name)"; mkdir "$d\dentro" | Out-Null; Copy-Item $_.FullName $d
             [IO.Compression.ZipFile]::ExtractToDirectory($_.FullName, "$d\dentro", $true)
-            & $mp -Scan -ScanType 3 -File $d -DisableRemediation | Out-Host
+            $q = Revisa $d; if ($q -eq 'fallo') { Start-Sleep 30; $q = Revisa $d }
             $h = (Get-FileHash $_.FullName).Hash.ToLower()
-            if ($LASTEXITCODE -eq 0) { Write-Output "::notice::$($_.Name): 0 amenazas · $h" } else { $mal++; Write-Output "::error::$($_.Name): Defender avisó ($LASTEXITCODE) · $h" }
+            if ($q -eq 'limpio') { Write-Output "::notice::$($_.Name): 0 amenazas · $h" } elseif ($q -eq 'virus') { $mal++; Write-Output "::error::$($_.Name): Defender avisó · $h" } else { $mal++; Write-Output "::error::$($_.Name): Defender no pudo revisarlo · $h" }
           }
+          $s = Get-MpComputerStatus -ErrorAction SilentlyContinue
           Write-Output "::notice::Microsoft Defender, lista de virus $($s.AntivirusSignatureVersion)"
           exit [Math]::Min(1, $mal)
   clamav:
