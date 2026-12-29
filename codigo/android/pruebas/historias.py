@@ -30,6 +30,9 @@ r = js("(async()=>{const r=[];for(let i=0;i<10;i++){const [k,t]=Viral.inventa(),
 # ---------- el live: cada persona una sola vez
 js("Directo.abre();1"); time.sleep(4); js("for(const [n,t] of [['Ana','hola'],['ana','baila'],['@Ana','otra vez'],['Beto','salta']]) Directo.llega(n,t);1"); time.sleep(3); foto('live.png')
 r = js("JSON.stringify(Directo.estado.gente.map(g=>[g.n,g.c]))"); di(r == '[["Ana",3],["Beto",1]]', 'cada persona sale una sola vez', r)
+js("Directo.cierra();Directo.formato='carrera';Directo.abre();1"); time.sleep(3)
+for i in range(5): js(f"Directo.llega('Ana','corre {i}');1"); time.sleep(1.1)
+r = json.loads(js("JSON.stringify(Directo.estado.juego.meta)")); di(bool(r) and r[0][1] > 25, 'en la carrera avanza quien comenta', r); foto('carrera.png')
 di('KEEP_SCREEN_ON' in sh(f'dumpsys window windows | grep -A30 "{P}"'), 'la pantalla no se apaga en el live')
 js("Directo.cierra();1")
 # ---------- la VPN y las órdenes gratis
