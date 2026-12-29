@@ -59,6 +59,10 @@ const Cancion = (() => {
   const nombres = (t, titulo) => { const v = new Set(), l = []; for (const m of (t || '').slice(0, 420).matchAll(/\p{Lu}[\p{L}\d'’-]*(?:(?: (?:de|del|la|los|y|of|the|and|&))? \p{Lu}[\p{L}\d'’-]*)*/gu)) { const n = m[0].replace(/[.'’-]+$/, ''), k = plano(n); if (k.length < 3 || k === plano(titulo) || /^(?:es|fue|la|el|los|las|una?|su|en|de|se|it|is|the|this|and|was|its|in|on|enero|julio|canci[oó]n|song)$/.test(k) || v.has(k)) continue; v.add(k); l.push(n); } return l.slice(0, 7); };
   // si lo que se encontró es de muchos años después de lo que cuenta Wikipedia, es otra versión o una reedición: mejor no decir fecha que decir una falsa
   const conAnio = (m, anio, pista) => !anio || !(+(m.fecha || '').slice(0, 4) > anio + 2) ? m : ` ${pista} `.includes(` ${plano(m.principal)} `) ? { titulo: m.titulo, artista: m.artista, principal: m.principal } : null;
+  const grupo = (l, m) => {
+    const g = (l || []).filter(q => (q.score ?? 100) >= 80 && plano(limpia(q.title)) === plano(limpia(m.titulo)) && plano(quien(q)).includes(plano(m.principal || m.artista)) && !(q['secondary-types'] || []).length && /^\d{4}/.test(q['first-release-date'] || '')).sort((x, y) => dia(x['first-release-date']) < dia(y['first-release-date']) ? -1 : 1)[0];
+    return g ? { fecha: g['first-release-date'], disco: g.title, tipo: g['primary-type'] || '', grupo: g.id, enlaceMB: 'https://musicbrainz.org/release-group/' + g.id } : null;
+  };
   const disco = async (c, previa) => {
     const pista = previa ? plano(previa.extract) : '', anio = +(/\b(?:1[89]|20)\d\d\b/.exec(previa?.extract || '') || [])[0], de = a => ` AND artist:${comillas(a)}`;
     const busca = async (x, mas) => mejor((await mb('recording', { query: `recording:${comillas(x.titulo)}` + mas, limit: '100' })).recordings, x, pista);
@@ -68,16 +72,18 @@ const Cancion = (() => {
       if (m) { const r = await busca({ titulo: m.titulo, artista: m.principal }, de(m.principal) + (anio ? ` AND firstreleasedate:[${anio - 1} TO ${anio + 1}-12-31]` : '')).catch(() => null); m = r || conAnio(m, anio, pista); }
       const p = !m && /^(.+) (?:de|by|del) (.+?)$/i.exec(c.titulo); if (p) m = await busca({ titulo: p[1], artista: p[2] }, de(p[2]));
     }
+    // entre las grabaciones no salió su disco original (las más famosas tienen cientos): se busca entre los discos que se llaman igual
+    if (m && !m.id) { const g = await mb('release-group', { query: `releasegroup:${comillas(m.titulo)}${de(m.principal || m.artista)} AND primarytype:(single OR album OR ep)`, limit: '50' }).then(r => grupo(r['release-groups'], m)).catch(() => { incompleta = true; return null; }); if (g) m = { ...m, ...g }; else m.fecha = ''; } // sin disco no hay cómo saber si la fecha es la buena
     if (m?.id) try { const d = await mb('release/' + m.id, { inc: 'labels' }); m.disquera = [...new Set((d['label-info'] || []).map(x => x.label?.name).filter(x => x && x !== '[no label]'))].join(', '); } catch { }
     return m;
   };
 
-  const memoria = new Map();
+  const memoria = new Map(); let incompleta = false; // si un servidor no contestó, la próxima vez se vuelve a preguntar
   // busca todo de una canción. Devuelve null si nadie la conoce, y lanza un error si no hay internet
   const historia = async (c, lengua = 'es') => {
     c = { titulo: limpia(c.titulo).slice(0, 120), artista: limpia(c.artista).slice(0, 80) }; if (!plano(c.titulo)) return null;
     const k = [lengua, plano(c.artista), plano(c.titulo)].join('|'); if (memoria.has(k)) return memoria.get(k);
-    let fallas = 0; const orden = lengua === 'en' ? ['en', 'es'] : ['es', 'en'], pags = {}; let w = null;
+    incompleta = false; let fallas = 0; const orden = lengua === 'en' ? ['en', 'es'] : ['es', 'en'], pags = {}; let w = null;
     // sin saber quién la canta, primero se lee Wikipedia: suele decirlo, y así no gana una versión cualquiera
     let previa = null; if (!c.artista) for (const l of orden) { pags[l] = await wiki(c, l).catch(() => { fallas++; return []; }); if (previa = elige(pags[l], c)) break; }
     const m = await disco(c, previa).catch(() => { fallas++; return null; }), x = m ? { titulo: limpia(m.titulo), artista: m.principal || c.artista } : c;
@@ -86,7 +92,7 @@ const Cancion = (() => {
     for (const l of orden) { pags[l] = pags[l] || await wiki(x, l).catch(() => { fallas++; return []; }); if (mira(l, x, false)) break; }
     if (!w && x.artista) orden.some(l => mira(l, { titulo: x.titulo, artista: '' }, !!c.artista));
     if (!m && !w) { if (fallas) throw new Error('red'); memoria.set(k, null); return null; }
-    const r = { titulo: m?.titulo || c.titulo, artista: m?.artista || c.artista, ...m, ...w }; if (!fallas) { if (memoria.size > 60) memoria.delete(memoria.keys().next().value); memoria.set(k, r); } return r;
+    const r = { titulo: m?.titulo || c.titulo, artista: m?.artista || c.artista, ...m, ...w }; if (!fallas && !incompleta) { if (memoria.size > 60) memoria.delete(memoria.keys().next().value); memoria.set(k, r); } return r;
   };
 
   // ---------- escribirlo
@@ -101,10 +107,10 @@ const Cancion = (() => {
     dato('Salió', fecha(h.fecha, z)); dato(TIPO[h.tipo] || 'Disco', h.disco); dato('Dónde se publicó', pais(h.pais, z)); dato('Disquera', h.disquera); if (dl.children.length) c.append(dl);
     if (h.texto && h.duda) c.append(el('p', 'duda', tr('Wikipedia habla de una canción con este nombre. Puede ser otra versión.')));
     if (h.texto) { const t = el('div', 'cuento'); t.lang = h.lengua; for (const p of h.texto.split('\n')) t.append(el('p', '', p)); c.append(t); } else c.append(el('p', '', tr('Wikipedia todavía no cuenta su historia.')));
-    const f = el('p', 'fuente'); if (h.enlace) f.append(tr('Historia de') + ' ', liga('Wikipedia', h.enlace), ' (', liga('CC BY-SA', 'https://creativecommons.org/licenses/by-sa/4.0/deed.' + (h.lengua || 'es')), ')'); if (h.enlaceMB) f.append(h.enlace ? '. ' : '', tr('Datos del disco de') + ' ', liga('MusicBrainz', h.enlaceMB)); if (h.id) f.append(' · ', liga(tr('Portada'), 'https://coverartarchive.org/release/' + h.id)); if (f.childNodes.length) c.append(f); return c;
+    const f = el('p', 'fuente'); if (h.enlace) f.append(tr('Historia de') + ' ', liga('Wikipedia', h.enlace), ' (', liga('CC BY-SA', 'https://creativecommons.org/licenses/by-sa/4.0/deed.' + (h.lengua || 'es')), ')'); if (h.enlaceMB) f.append(h.enlace ? '. ' : '', tr('Datos del disco de') + ' ', liga('MusicBrainz', h.enlaceMB)); if (tapa(h)) f.append(' · ', liga(tr('Portada'), 'https://coverartarchive.org/' + tapa(h))); if (f.childNodes.length) c.append(f); return c;
   };
   // las portadas las guarda Cover Art Archive, por el número del disco en MusicBrainz
-  const portada = h => /^[0-9a-f-]{36}$/.test(h?.id || '') ? `https://coverartarchive.org/release/${h.id}/front-500` : null;
-  return { nombres, conAnio, portada, plano, limpia, parte, quien0, deOrden, elige, mejor, historia, fecha, pais, tarjeta, recorta, usa: f => { sale = f; } };
+  const tapa = h => { const [q, i] = h?.id ? ['release', h.id] : ['release-group', h?.grupo || '']; return /^[0-9a-f-]{36}$/.test(i) ? q + '/' + i : ''; }, portada = h => tapa(h) ? `https://coverartarchive.org/${tapa(h)}/front-500` : null;
+  return { nombres, conAnio, grupo, tapa, portada, plano, limpia, parte, quien0, deOrden, elige, mejor, historia, fecha, pais, tarjeta, recorta, usa: f => { sale = f; } };
 })();
 if (typeof module !== 'undefined') module.exports = { Cancion };

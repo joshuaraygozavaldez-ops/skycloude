@@ -125,14 +125,14 @@ final class Servidor {
         if (op.equals("llave")) return guarda(c, q.optString("v").trim()) ? r.put("ok", true) : r.put("ok", false).put("t", "Este teléfono no pudo guardarla cifrada.");
         if (op.equals("pregunta")) { // la historia de una cancion: solo a Wikipedia y a MusicBrainz
             String u = q.optString("k");
-            if (!u.matches("https://(?:(?:es|en)\\.wikipedia\\.org/w/api\\.php|musicbrainz\\.org/ws/2/(?:recording|release/[0-9a-f-]{36}))\\?[\\w.~%+&=*-]{1,1500}")) return r.put("e", 400);
+            if (!u.matches("https://(?:(?:es|en)\\.wikipedia\\.org/w/api\\.php|musicbrainz\\.org/ws/2/(?:recording|release-group|release/[0-9a-f-]{36}))\\?[\\w.~%+&=*-]{1,1500}")) return r.put("e", 400);
             Res x = http("GET", u, null, null);
             return r.put("e", x.e).put("t", x.t);
         }
         if (op.equals("portada")) { // la imagen del disco, de Cover Art Archive
             String k = q.optString("k");
-            if (!k.matches("[0-9a-f-]{36}")) return r.put("e", 400);
-            Res x = http("GET", "https://coverartarchive.org/release/" + k + "/front-500", null, null);
+            if (!k.matches("release(?:-group)?/[0-9a-f-]{36}")) return r.put("e", 400);
+            Res x = http("GET", "https://coverartarchive.org/" + k + "/front-500", null, null);
             boolean b = x.e == 200 && x.tipo.matches("image/(?:jpeg|png|webp)") && x.crudo.length < TOPE;
             return r.put("e", x.e).put("dato", b ? "data:" + x.tipo + ";base64," + Base64.encodeToString(x.crudo, Base64.NO_WRAP) : "");
         }

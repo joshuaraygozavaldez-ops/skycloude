@@ -104,7 +104,7 @@ const Escena = (() => {
   };
   // la pantalla abre de una vez con lo que ya se sabe; la historia llega después y se acomoda sin mover lo demás
   const llega = hist => {
-    if (!D || !h?.espera) return; const antes = h; h = { ...antes, ...hist, espera: false }; $q('h2').textContent = h.titulo; $q('.esn p').textContent = h.artista || ''; if (h.id && !rola?.arte) ponArte(); if (modo === 'historia') pintaModo('historia');
+    if (!D || !h?.espera) return; const antes = h; h = { ...antes, ...hist, espera: false }; $q('h2').textContent = h.titulo; $q('.esn p').textContent = h.artista || ''; if (Cancion.tapa(h) && !rola?.arte) ponArte(); if (modo === 'historia') pintaModo('historia');
   };
   const abre = async (hist, r = null) => {
     if (D) return carga(hist, r); h = hist; foco = document.activeElement; D = el('div'); D.id = 'escena'; D.setAttribute('role', 'dialog'); D.setAttribute('aria-modal', 'true');

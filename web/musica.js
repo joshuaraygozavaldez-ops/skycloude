@@ -22,7 +22,7 @@ const Musica = (() => {
   };
   // de dónde sale cada cosa en este aparato: el panel de la compu y la app de Android contestan a los mismos nombres
   const casa = {
-    arte: async (h, r) => { if (r?.arte) { const q = await pide('arte'); if (q.dato) return q.dato; } if (!Cancion.portada(h)) return null; if (typeof RedApp === 'undefined') return Cancion.portada(h); return (await pide('portada', h.id)).dato || null; },
+    arte: async (h, r) => { if (r?.arte) { const q = await pide('arte'); if (q.dato) return q.dato; } if (!Cancion.portada(h)) return null; if (typeof RedApp === 'undefined') return Cancion.portada(h); return (await pide('portada', Cancion.tapa(h))).dato || null; },
     letra: async k => (await pide('letra', k)).dato || '', ponLetra: (k, v) => pide('ponletra', k, v), control: k => pide('media', k), busca: t => pide('buscaweb', '', t), mira: () => mira()
   };
   // lo que se pide con palabras: «¿qué canción es?», «cuéntame la historia de la canción…»

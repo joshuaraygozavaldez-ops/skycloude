@@ -61,3 +61,10 @@ test('no dice una fecha que no cuadra con la historia', () => {
   assert.strictEqual(Cancion.conAnio({ ...m, principal: 'Otro' }, 1982, p), null); assert.strictEqual(Cancion.conAnio(m, NaN, p), m);
   const l = ['2001', '', '1982-11-30', '1983'].map((f, i) => ({ id: 'r' + i, score: 100, title: 'Mi Canción', 'artist-credit': [{ name: 'La Banda' }], 'first-release-date': f })); assert.strictEqual(Cancion.mejor(l, { titulo: 'Mi canción', artista: '' }).fecha, '1982-11-30');
 });
+
+test('si no sale el disco entre las grabaciones, lo busca entre los discos', () => {
+  const q = (id, title, f, t, s = [], a = 'Michael Jackson') => ({ id, score: 100, title, 'first-release-date': f, 'primary-type': t, 'secondary-types': s, 'artist-credit': [{ name: a }] }), m = { titulo: 'Thriller', principal: 'Michael Jackson' };
+  const g = Cancion.grupo([q('a', 'Thriller', '2001', 'Album', ['Compilation']), q('b', 'Thriller', '1983-11-02', 'Single'), q('c', 'Thriller', '1982-11-29', 'Album'), q('d', 'Thriller', '1970', 'Album', [], 'Otro'), q('e', 'Thriller Night', '1960', 'Album')], m);
+  assert.deepStrictEqual([g.fecha, g.tipo, g.grupo], ['1982-11-29', 'Album', 'c']); assert.strictEqual(Cancion.grupo([], m), null);
+  assert.strictEqual(Cancion.portada({ grupo: '96e5dc55-fa8b-483e-a673-e04e1f4cfd2b' }), 'https://coverartarchive.org/release-group/96e5dc55-fa8b-483e-a673-e04e1f4cfd2b/front-500'); assert.strictEqual(Cancion.portada({ id: 'x' }), null);
+});
