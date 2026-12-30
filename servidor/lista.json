@@ -1,24 +1,24 @@
 {
- "c": 308,
- "v": "3.6.201",
- "es": "Es la 3.6.20.1.\nEl avión de papel de verdad, de fondo, y viaja contigo.\nHistorias animadas, video viral automático y edits al golpe de la canción.\nEn vivo en TikTok con un muñeco que contesta, y VPN gratis con Orbot.\nEn Windows y Mac: icono nuevo.",
- "en": "This is 3.6.20.1.\nA real paper plane in the background that travels with you.\nAnimated stories, automatic viral video and beat-synced edits.\nLive on TikTok with a character that answers, and free VPN with Orbot.\nOn Windows and Mac: new icon.",
+ "c": 309,
+ "v": "3.6.3",
+ "es": "Es la 3.6.3.\nDi «Skycloude», o el nombre que le enseñes, y te escucha sin abrir la app.\nTu teléfono es el control de tu tele: Google TV, Chromecast, Roku, Samsung y LG.\nTambién en tu Google TV, con un teléfono virtual y su cursor.\nCámara 3D con fotos de verdad, modo hacker y Skycloude para Linux.",
+ "en": "This is 3.6.3.\nSay “Skycloude”, or a name you teach it, and it listens without opening the app.\nYour phone is the remote for your TV: Google TV, Chromecast, Roku, Samsung and LG.\nAlso on your Google TV, with a virtual phone and its own cursor.\n3D camera with real photos, hacker mode and Skycloude for Linux.",
  "archivos": {
   "android": [
-   "Skycloude-3.6.20.1-Android.apk",
-   "829564da05ad3c250be864183a33cf6efd2eeb1dd40b1d57559fbc6ded196b24",
-   11098181
+   "Skycloude-3.6.3-Android.apk",
+   "11c7fa8a8e51faecbd79e08fead91ef6b9b7aa4046dfd1aac46a1f9eb0679253",
+   12901398
   ],
   "windows": [
-   "Skycloude-3.6.20.1-Windows.zip",
-   "8bc2350068af14fc52732892ede339aa51bd95c3338cb4673ed36a261d2fe333",
-   3945310
+   "Skycloude-3.6.3-Windows.zip",
+   "2f68c095134543d9d931022b3ee414c0bb6db6c69fe3e679a6f1d35c86c428fa",
+   3955317
   ],
   "mac": [
-   "Skycloude-3.6.20.1-Mac.zip",
-   "b390f26f8b7f54e270e63af9991e7bab110ac06e0f142b68b90d79da16a62bea",
-   8100589
+   "Skycloude-3.6.3-Mac.zip",
+   "63e1857cd30f666b6caf20c2bbec48291fd3b06a79f77fc35f18bdf22ab7d575",
+   8118321
   ]
  },
- "firma": "MEUCIFBmCGqq3mJogKFNwPlgxGx/dyBXntZ6+moU+vwpDxWjAiEAwCv+kdO0g77ZC2vwZnrfeFg8R+dDZQgvAKFmkcZ86nc="
+ "firma": "MEQCICAymFUgJN69z0hV6hJnGOwfjI99JX2O26vcqJJicihMAiBVsuUk5LW2mL6gR1qzISZhYwSKDiEL4oTUmT+YqXKhjA=="
 }
