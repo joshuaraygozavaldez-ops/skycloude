@@ -33,7 +33,7 @@ def js(c, w='tele'):
     while True:
         r = json.loads(W[w].recv())
         if r.get('id') == N[0]: return 'EXC ' + json.dumps(r['result']['exceptionDetails'])[:500] if 'exceptionDetails' in r['result'] else r['result']['result'].get('value')
-print('estado', js('T.estado()')); print(js('navigator.userAgent')); di(js("document.activeElement.id") == 'orbe', 'empieza en el micrófono', js("document.activeElement.id"))
+print('raiz', sh('id').strip()[:60]); js("T.idioma('es')"); time.sleep(1); print('estado', js('T.estado()')); print(js('navigator.userAgent')); di(js("document.activeElement.id") == 'orbe', 'empieza en el micrófono', js("document.activeElement.id"))
 for k in (20, 22): sh(f'input keyevent {k}'); time.sleep(.6)
 print('foco', js("document.activeElement.textContent")); foto('tele2.png')
 # ---------- un teléfono (en Python, con su propia criptografía) se junta y manda

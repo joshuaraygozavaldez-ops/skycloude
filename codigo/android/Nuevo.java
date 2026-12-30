@@ -146,6 +146,7 @@ final class Nuevo {
             if (r != null) return new Ordenes.Orden("rutina", r.optString("nombre"));
         }
         if (n.matches("(?:abre |muestra |saca |open |show )?(?:el |the |mi |my )?(?:control(?: remoto| virtual)?(?: de)?(?: la| mi)? (?:tele|tv|television|pantalla)|(?:tv|tele) remote|remote(?: control)?(?: for (?:the|my) tv)?|control (?:remoto|virtual))")) return new Ordenes.Orden("crea", "control");
+        if (n.matches("(?:abre |open )?(?:la |the )?(?:camara 3d|3d camera|camara ia|ai camera)")) return new Ordenes.Orden("crea", "camara");
         if (n.matches("(?:(?:activa|prende|pon|entra (?:a|al|en)|quita|apaga|desactiva|turn on|turn off|enable|disable)(?: el| the| me)? )?(?:modo hacker|hacker mode|modo hack)")) return new Ordenes.Orden("crea", "hacker");
         JSONObject t = Casa.lee(n);
         if (t == null && Casa.directo()) try { t = Casa.accion(n); } catch (JSONException e) { }
@@ -253,6 +254,7 @@ final class Nuevo {
         if (op.equals("letra")) return r.put("ok", true).put("dato", Letras.dame(c, k));
         if (op.equals("letraapp")) { String t = Letras.enLaApp(c); return r.put("ok", t.isEmpty()).put("t", t); }
         if (op.equals("elegidos")) return r.put("ok", true).put("l", Fotos.elegidos(c));
+        if (op.equals("camara")) return Camara.pide(c, k, v);
         if (op.equals("taller")) return Taller.pide(c, k, v);
         if (op.equals("envivo")) return EnVivo.pide(c, k, v);
         if (op.equals("vpn")) return Viaje.pide(c, k);
@@ -345,13 +347,17 @@ final class Nuevo {
         return Cfg.de(c).getBoolean("ligero", flojo);
     }
 
+    /** La app de pruebas se deja manejar desde afuera; la de verdad, no. */
+    static void prueba(Context c) {
+        if (abierta || !c.getPackageName().endsWith(".prueba")) return;
+        abierta = true;
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { android.webkit.WebView.setWebContentsDebuggingEnabled(true); } });
+    }
+
     /** Lo nuevo del estado que recibe la pantalla. */
     static void estado(Context c, JSONObject o) throws JSONException {
         SharedPreferences p = Cfg.de(c);
-        if (!abierta && c.getPackageName().endsWith(".prueba")) { // la app de pruebas se deja manejar desde afuera; la de verdad, no
-            abierta = true;
-            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { android.webkit.WebView.setWebContentsDebuggingEnabled(true); } });
-        }
+        prueba(c);
         Tuya.mira(c);
         Traje.mira(c);
         Director.estado(c, o.getJSONObject("cfg"));

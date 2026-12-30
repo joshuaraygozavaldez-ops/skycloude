@@ -87,6 +87,7 @@ public final class Tele extends Activity implements RecognitionListener {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         viva = new WeakReference<Tele>(this);
+        Nuevo.prueba(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         SharedPreferences p = Cfg.de(this);
         if (!p.contains("boton")) p.edit().putBoolean("boton", false).apply(); // en la tele no hace falta el boton que flota

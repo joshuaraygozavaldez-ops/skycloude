@@ -28,6 +28,12 @@ final class Fotos extends WebChromeClient {
 
     Fotos(Activity a) { this.a = a; }
 
+    /** La camara, solo para la pantalla de la propia app y solo si la persona ya dio el permiso. El microfono no se da por aqui. */
+    @Override public void onPermissionRequest(android.webkit.PermissionRequest p) {
+        String[] r = p.getResources();
+        if (r.length == 1 && r[0].equals("android.webkit.resource.VIDEO_CAPTURE") && "vuelo.local".equals(p.getOrigin().getHost()) && Camara.permiso(a)) p.grant(r); else p.deny();
+    }
+
     @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> r, FileChooserParams p) {
         if (espera != null) { ValueCallback<Uri[]> v = espera; espera = null; v.onReceiveValue(null); }
         try {
