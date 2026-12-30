@@ -97,7 +97,7 @@ di(min(ver) > 200, 'el botón trae el color propio', ver); di(sum(g > 150 for g 
 b = io.BytesIO(); c[0].save(b, 'PNG'); print('FOTO deCerca.png ' + base64.b64encode((lambda im: (lambda o: (im.convert('RGB').save(o, 'JPEG'), o.getvalue())[1])(io.BytesIO()))(c[0])).decode(), flush=True)
 sh(f'am start -n {P}/mx.vuelo.tres.Principal'); time.sleep(3)
 js("(async()=>{const q=document.createElement('canvas');q.width=q.height=256;const g=q.getContext('2d');g.fillStyle='#ff00ff';g.fillRect(0,0,256,256);return (await pide('traje','foto',q.toDataURL('image/png'))).ok})()"); time.sleep(2); js("pide('traje','gira','3')"); time.sleep(1); sh('input keyevent 3'); time.sleep(3)
-f = [puntos(foto(f'moneda{i}.png', i == 0), 255, 0, 255, 60) for i in range(5)]; di(max(f) > 1500 and min(f) < max(f) * .75, 'lleva la imagen y da vueltas como moneda', f)
+f = [puntos(foto(f'moneda{i}.png', i == 0), 255, 0, 255, 60) for i in range(14)]; di(max(f) > 1500 and min(f) < max(f) * .75, 'lleva la imagen y da vueltas como moneda', f)
 # ---------- la IA edita, por el mismo camino que usa Claude
 k = re.search(r'name="llave">([^<]+)', sh(f'cat {D}/shared_prefs/cfg.xml')); p = [8797, 8798]; print('puertos', p, bool(k))
 sh(f'am start -n {P}/mx.vuelo.tres.Principal'); time.sleep(3)
