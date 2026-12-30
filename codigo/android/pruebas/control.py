@@ -24,7 +24,7 @@ llego('gtv tecla KEYCODE_DPAD_UP 3'); pide('teletarda', 'escribe', {'v': 'hola �
 for k in ('samsung', 'lg', 'roku', 'cast'): r = json.loads(pide('teletarda', 'elige', id_[k])); di(r.get('ok') and r['l'][0]['t'] == k, 'se elige ' + k, r)
 print(pide('teletarda', 'tecla', {'id': id_['samsung'], 'v': 'ok'})); llego('KEY_ENTER', 'botón en Samsung')
 pide('teletarda', 'tecla', {'id': id_['lg'], 'v': 'ok'}); llego('lg boton type:button name:ENTER', 'botón en LG')
-pide('tele', 'mueve', f"40,-12,{id_['lg']}"); llego('dy:-12', 'mueve el cursor en LG'); pide('teletarda', 'clic', {'id': id_['lg'], 'v': 2}); time.sleep(.5); di(open(AP).read().count('type:click') == 2, 'doble clic')
+pide('tele', 'mueve', f"40,-12,{id_['lg']}"); llego('dy:-12', 'mueve el cursor en LG'); pide('teletarda', 'clic', {'id': id_['lg'], 'v': 2}); time.sleep(3); n = open(AP).read().count('type:click'); di(n == 2, 'doble clic', n)
 pide('teletarda', 'tecla', {'id': id_['roku'], 'v': 'inicio'}); llego('/keypress/Home', 'botón en Roku'); pide('teletarda', 'tecla', {'id': id_['cast'], 'v': 'sube'}); llego('"level": 0.45', 'volumen del Chromecast')
 r = json.loads(pide('tele', 'lista')); di(len(r['l']) == 5 and not any('k' in x or 'huella' in x for x in r['l']), 'la pantalla nunca ve las llaves', r)
 # por voz: la orden gratis

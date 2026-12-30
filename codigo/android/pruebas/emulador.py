@@ -26,6 +26,7 @@ def sh(c, t=90):
 def di(bien, que, dio=''):
     global mal
     mal += not bien
+    if not bien: print('MAL:', que, '|', str(dio)[:300])
     print(f"::{'notice' if bien else 'error'} title={'Bien' if bien else 'MAL'}: {que}::{str(dio).replace('%', '%25').replace(chr(10), ' / ')[:900]}", flush=True)
 
 
