@@ -1,0 +1,13 @@
+/* El inicio del teléfono virtual. Creado por JOSHUARAY432 (@djjshf46) */
+@font-face{font-family:L;src:url(letra.woff2);font-weight:200 800}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden;background:#120A24;color:#fff;font:560 14px/1.3 L,system-ui;user-select:none}[hidden]{display:none!important}
+#fondo{position:fixed;inset:0;width:100%;height:100%}header{position:fixed;z-index:3;top:0;left:0;right:0;height:34px;display:flex;align-items:center;justify-content:space-between;padding:5px 30px 0;font-size:13px}header i{width:13px;height:13px;border-radius:50%;background:#05030a}header span{opacity:.8}
+.web header,.web nav{background:#120A24}
+main{position:absolute;inset:34px 0 44px;overflow-y:auto;scrollbar-width:none;padding:22px 20px 20px}main::-webkit-scrollbar{display:none}
+#reloj{text-align:center;margin-bottom:20px;text-shadow:0 2px 14px rgba(20,8,50,.5)}#reloj strong{font:300 74px/1 L;letter-spacing:-.05em}#reloj p{font-size:15px}
+#q{width:100%;height:50px;border:0;border-radius:25px;padding:0 20px;background:rgba(255,255,255,.94);color:#1A1230;font:560 15px L;outline:0;user-select:text}#q::placeholder{color:#6a6086}#q:focus{box-shadow:0 0 0 3px #A48BFF}
+#apps,#mias div{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 6px;margin-top:22px}h2{font:700 14px L;margin-top:26px;opacity:.85}#mias div{margin-top:12px}
+button{border:0;background:none;color:inherit;font:inherit}.app{display:grid;justify-items:center;gap:6px;font-size:12.5px;text-shadow:0 1px 6px rgba(20,8,50,.7);transition:transform .16s}.app:active{transform:scale(.88)}.app .icono{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;object-fit:cover;box-shadow:0 5px 14px rgba(10,4,30,.35),inset 0 1px 1px rgba(255,255,255,.3)}.app svg{width:33px;fill:#fff}.app span{max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#borra{display:block;margin:26px auto 4px;padding:12px 18px;border-radius:20px;background:rgba(20,10,46,.5);font-size:13px}
+nav{position:fixed;z-index:3;left:0;right:0;bottom:0;height:44px;display:flex;justify-content:space-around;padding:0 26px}nav button{width:64px;display:grid;place-items:center}nav button:active{background:rgba(255,255,255,.16);border-radius:22px}nav svg{width:21px;fill:#fff}
+.echado main{display:grid;grid-template-columns:240px 1fr;gap:0 26px;align-content:start}.echado #apps{grid-column:2;grid-row:1/4;grid-template-columns:repeat(6,1fr);margin-top:0}.echado #mias{grid-column:1/3}.echado #borra{grid-column:1/3}

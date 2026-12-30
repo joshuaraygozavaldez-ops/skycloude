@@ -38,7 +38,7 @@ import org.json.JSONObject;
  *  puede mandar a la app a otro lado, y la llave del admin nunca pasa por la pantalla despues de guardarla.
  *  Creado por JOSHUARAY432 (@djjshf46) */
 final class Servidor {
-    static final int CODIGO = 308;
+    static final int CODIGO = 309;
     static final String REPO = "joshuaraygozavaldez-ops/skycloude", ESPACIO = "skycloude.djjshf46";
     static String WEB = "https://joshuaraygozavaldez-ops.github.io/skycloude/", RAW = "https://raw.githubusercontent.com/" + REPO + "/main/", API = "https://api.github.com/repos/" + REPO, CUENTA = "https://abacus.jasoncameron.dev/";
     /** Con esta llave publica se comprueba que una version nueva la hizo quien hace Skycloude. */
@@ -107,6 +107,8 @@ final class Servidor {
             return r.put("e", x.e).put("d", x.fecha);
         }
         if (op.equals("voz")) return r.put("dato", Voces.graba(c, q.optString("v")));
+        if (op.equals("llamatarda")) return Llama.tarda(c, q.optString("k"));
+        if (op.equals("teletarda")) { try { return Casa.pide(c, q.optString("k"), q.optString("v")); } catch (Exception e) { return r.put("ok", false).put("t", e.getMessage() == null ? "No pude con esa tele." : e.getMessage()); } }
         if (op.equals("piensa")) return Voces.piensa(c, q.optString("v"));
         if (op.equals("pais")) return Viaje.pais(c);
         if (op.equals("late")) { late(c); return r.put("e", 200); }

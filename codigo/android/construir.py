@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arma Skycloude 3.6.20.1 para Android a partir del APK 3.4, que es la app completa de JOSHUARAY432.
+"""Arma Skycloude 3.6.3 para Android a partir del APK 3.4, que es la app completa de JOSHUARAY432.
 
 Uso: python3 construir.py [salida.apk] [--probar] [--prueba]
 Deja un APK sin firmar. Para que se instale encima de la 3.4 hay que firmarlo con la misma llave de siempre, que solo
@@ -17,11 +17,11 @@ BASE = os.path.join(RAIZ, 'descargas', 'Skycloude-3.4-Android.apk')
 T = os.environ.get('TRABAJO', os.path.join(AQUI, 'sal'))
 PROBAR, PRUEBA = '--probar' in sys.argv, '--prueba' in sys.argv
 A = [a for a in sys.argv[1:] if not a.startswith('--')]
-SALIDA = os.path.abspath(A[0] if A else os.path.join(T, 'Skycloude-3.6.20.1-Android-sin-firmar.apk'))
+SALIDA = os.path.abspath(A[0] if A else os.path.join(T, 'Skycloude-3.6.3-Android-sin-firmar.apk'))
 SDK = '/usr/share/java/com.android.android-23.jar'
 D = os.path.join(T, 'sm/mx/vuelo/tres/')
-CODIGO, VERSION, VIEJA = 42, '3.6.20.1', '3.4'
-MIAS = 'Ambiente Barras BotonView Director Logro Taller Traje Cartel Cuentas Estela Fotos Golpe Baile Lupa Luz Papel Pregunta Ritmo Salto Idioma Ingles Letras Motor Nuevo Oreja Rola Rutinas Servidor Tiempo Tuya Tunel Voces EnVivo Viaje'.split()
+CODIGO, VERSION, VIEJA = 43, '3.6.3', '3.4'
+MIAS = 'Ambiente Barras BotonView Director Logro Taller Traje Cartel Cuentas Estela Fotos Golpe Baile Lupa Luz Papel Pregunta Ritmo Salto Idioma Ingles Letras Motor Nuevo Oreja Rola Rutinas Servidor Tiempo Tuya Tunel Voces EnVivo Viaje Oyente Nombre Llama Guardia Lazo Canal Mando Casa Dial Cromo Tubo Tele Tls Linea Gtv Enchufe Marcas Otras Raton Movil'.split()
 N, SO, JS = 'Lmx/vuelo/tres/Nuevo;->', 'Ljava/lang/String;', 'Lorg/json/JSONObject;'
 
 
@@ -202,7 +202,39 @@ def parches():
     # ajustes nuevos y número de versión
     cambia('Principal$Puerta.smali', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio"', '"avion|planear|sonido|habla|vibra|boton|rapido|lejos|visto|cambio|musica|mia|ritmo|ritmosolo|ritmov|sinambiente|orillas|sinreal|sinviento|letraauto|siniconos|ritmolupa|sinmarco|sinvisual|visualizq|ligero"')
     # el ritmo, el ambiente y el widget siguen al servicio: se revisan cada vez que algo cambia y se sueltan al apagarlo
-    arriba('Servicio.smali', 'cambio()V', '    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Ritmo;->mira(Lmx/vuelo/tres/Servicio;)V\n\n    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Cartel;->mira(Landroid/content/Context;)V\n')
+    arriba('Servicio.smali', 'cambio()V', '    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Ritmo;->mira(Lmx/vuelo/tres/Servicio;)V\n\n    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Cartel;->mira(Landroid/content/Context;)V\n\n    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Llama;->mira(Landroid/content/Context;)V\n')
+    # su nombre: se quita del principio de la orden, y con el teléfono bloqueado lo delicado espera
+    arriba('Servicio.smali', f'ordenar({SO}Z)V', f'''    invoke-static/range {{p0 .. p1}}, Lmx/vuelo/tres/Llama;->limpia(Landroid/content/Context;{SO}){SO}
+
+    move-result-object p1
+
+    invoke-static/range {{p0 .. p2}}, Lmx/vuelo/tres/Llama;->espera(Lmx/vuelo/tres/Servicio;{SO}Z)Z
+
+    move-result v0
+
+    if-eqz v0, :ahora_si
+
+    return-void
+
+    :ahora_si''')
+    arriba('Voz.smali', 'onCreate(Landroid/os/Bundle;)V', '    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Llama;->vista(Landroid/app/Activity;)V\n')
+    arriba('Voz.smali', 'oir()V', '    const-wide/16 v0, 0x2710\n\n    invoke-static {v0, v1}, Lmx/vuelo/tres/Llama;->ocupa(J)V\n')
+    arriba('Voz.smali', 'onDestroy()V', '    const-wide/16 v0, 0x320\n\n    invoke-static {v0, v1}, Lmx/vuelo/tres/Llama;->ocupa(J)V\n')
+    # para que el oído también conteste en voz alta
+    for p in glob.glob(D + 'Servicio*.smali'):
+        t = lee(p)
+        pon(p, re.sub(r'invoke-direct(/range)? (\{[^}]*\}, Lmx/vuelo/tres/Servicio;->hablar\()', r'invoke-virtual\1 \2', t).replace('.method private hablar(', '.method public hablar('))
+    # en la tele: la pantalla de la tele, y el botón del control que la persona eligió para hablar
+    arriba('Principal.smali', 'onResume()V', '    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Tele;->cambia(Landroid/app/Activity;)V\n')
+    arriba('Servicio.smali', 'onKeyEvent(Landroid/view/KeyEvent;)Z', '''    invoke-static/range {p0 .. p1}, Lmx/vuelo/tres/Tele;->tecla(Lmx/vuelo/tres/Servicio;Landroid/view/KeyEvent;)Z
+
+    move-result v0
+
+    if-eqz v0, :otra_tecla
+
+    return v0
+
+    :otra_tecla''')
     arriba('Servicio.smali', 'onAccessibilityEvent(Landroid/view/accessibility/AccessibilityEvent;)V', '    invoke-static {p1}, Lmx/vuelo/tres/Baile;->evento(Landroid/view/accessibility/AccessibilityEvent;)V\n')
     arriba('Servicio.smali', 'onDestroy()V', '    invoke-static {}, Lmx/vuelo/tres/Ritmo;->para()V\n')
     cambia('Principal.smali', f'"{VIEJA}"', f'"{VERSION}"')
@@ -281,13 +313,30 @@ def main():
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/pregunta_info"/>
         </receiver>
         <activity android:excludeFromRecents="true" android:exported="false" android:name="mx.vuelo.tres.Salto" android:noHistory="true" android:taskAffinity="mx.vuelo.tres.salto" android:theme="@android:style/Theme.NoDisplay"/>
-''' + a).replace('    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n', '    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>\n'))
+        <activity android:banner="@drawable/banda" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode" android:exported="true" android:launchMode="singleTask" android:name="mx.vuelo.tres.Tele" android:screenOrientation="landscape" android:theme="@style/Vuelo">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode" android:exported="false" android:launchMode="singleTask" android:name="mx.vuelo.tres.Movil" android:screenOrientation="landscape" android:theme="@style/Vuelo"/>
+        <service android:exported="false" android:foregroundServiceType="microphone" android:label="@string/app" android:name="mx.vuelo.tres.Guardia"/>
+        <receiver android:enabled="true" android:exported="true" android:name="mx.vuelo.tres.Guardia$Arranque">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
+''' + a).replace('    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n', '    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>\n    <uses-permission android:name="android.permission.WAKE_LOCK"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>\n    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>\n    <uses-feature android:name="android.software.leanback" android:required="false"/>\n    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>\n    <uses-feature android:name="android.hardware.wifi" android:required="false"/>\n    <uses-feature android:name="android.hardware.location" android:required="false"/>\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>\n'))
     assert lee(M).count('MODIFY_AUDIO_SETTINGS') == 1
     # recursos nuevos, y el permiso de la lupa para mover la pantalla con la música
     for p in glob.glob(os.path.join(AQUI, 'recursos', 'iconos', '*.png')): # el icono nuevo, en el lugar del de siempre
         q = glob.glob(T + '/ap/res/mipmap-xxxhdpi*/' + os.path.basename(p))
         assert len(q) == 1, p
         shutil.copy(p, q[0])
+    shutil.copy(os.path.join(AQUI, 'recursos', 'banda.png'), glob.glob(T + '/ap/res/drawable-nodpi*')[0] if glob.glob(T + '/ap/res/drawable-nodpi*') else os.makedirs(T + '/ap/res/drawable-xhdpi', exist_ok=True) or T + '/ap/res/drawable-xhdpi')
+    for n in ('oido.bin', 'nombre.bin'): # con lo que reconoce su nombre
+        shutil.copy(os.path.join(AQUI, 'recursos', n), T + '/ap/assets/')
     for p in glob.glob(os.path.join(AQUI, 'recursos', '*', '*.xml')):
         q = os.path.join(T, 'ap/res', os.path.basename(os.path.dirname(p)))
         os.makedirs(q, exist_ok=True)

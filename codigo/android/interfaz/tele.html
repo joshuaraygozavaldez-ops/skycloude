@@ -1,0 +1,13 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=960"><meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';script-src 'self';img-src 'self' data:"><title>Skycloude en la tele</title><link rel="stylesheet" href="tele.css"></head><body>
+<canvas id="cielo" aria-hidden="true"></canvas>
+<header><canvas id="logo" width="96" height="96" aria-hidden="true"></canvas><b>Skycloude</b><span id="quien"></span><button id="movb">Teléfono virtual</button><button id="ajb">Ajustes</button></header>
+<main>
+  <section id="centro"><button id="orbe" aria-label="Hablar"><i></i><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11h2a4.500 4.500 0 0 0 9 0h2a6.500 6.500 0 0 1-5.500 6.400V21h-2v-3.600A6.500 6.500 0 0 1 5.500 11z"/></svg></button>
+    <div id="dicho"><h1 id="gran"></h1><p id="sub"></p></div></section>
+  <section id="falta" hidden></section>
+  <section><h2>Pídeme esto</h2><div class="fila" id="ideas"></div></section>
+  <section><h2>Tus apps</h2><div class="fila" id="apps"></div></section>
+</main>
+<div id="codigo" hidden role="dialog" aria-modal="true" aria-labelledby="codt"><div><h2 id="codt">Escribe este código en tu teléfono</h2><strong id="cod"></strong><p>Dura 2 minutos. Si tú no lo pediste, no hagas nada.</p></div></div>
+<div id="ajustes" hidden role="dialog" aria-modal="true" aria-label="Ajustes"><div id="lista"></div></div>
+<script src="idioma.js"></script><script src="comun.js"></script><script src="hacker.js"></script><script src="tele.js"></script></body></html>

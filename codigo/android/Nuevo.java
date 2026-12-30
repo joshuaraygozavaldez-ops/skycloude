@@ -145,6 +145,11 @@ final class Nuevo {
             JSONObject r = Rutinas.busca(Servicio.yo, s);
             if (r != null) return new Ordenes.Orden("rutina", r.optString("nombre"));
         }
+        if (n.matches("(?:abre |muestra |saca |open |show )?(?:el |the |mi |my )?(?:control(?: remoto| virtual)?(?: de)?(?: la| mi)? (?:tele|tv|television|pantalla)|(?:tv|tele) remote|remote(?: control)?(?: for (?:the|my) tv)?|control (?:remoto|virtual))")) return new Ordenes.Orden("crea", "control");
+        if (n.matches("(?:(?:activa|prende|pon|entra (?:a|al|en)|quita|apaga|desactiva|turn on|turn off|enable|disable)(?: el| the| me)? )?(?:modo hacker|hacker mode|modo hack)")) return new Ordenes.Orden("crea", "hacker");
+        JSONObject t = Casa.lee(n);
+        if (t == null && Casa.directo()) try { t = Casa.accion(n); } catch (JSONException e) { }
+        if (t != null) return new Ordenes.Orden("tele", t.toString(), s);
         String c = Cuentas.resuelve(n);
         if (c != null) return new Ordenes.Orden("di", c);
         if (n.matches("(?:lanza|tira|echa) una moneda|echa un volado|cara o cruz|aguila o sol|(?:flip|toss) a coin|heads or tails")) return new Ordenes.Orden("moneda");
@@ -189,6 +194,7 @@ final class Nuevo {
         if (o.k.equals("fecha")) return fecha(s, Calendar.getInstance());
         if (o.k.equals("crea")) { Director.abre(s, o.a); return ""; }
         if (o.k.equals("rola")) { Rola.pide(s, o.a); return ""; }
+        if (o.k.equals("tele")) return Casa.manda(s, new JSONObject(o.a), o.b);
         if (o.k.equals("ajustes")) { s.startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return "Listo."; }
         if (o.k.equals("timer") && !o.a.isEmpty()) {
             try {
@@ -250,9 +256,11 @@ final class Nuevo {
         if (op.equals("taller")) return Taller.pide(c, k, v);
         if (op.equals("envivo")) return EnVivo.pide(c, k, v);
         if (op.equals("vpn")) return Viaje.pide(c, k);
+        if (op.equals("llama")) return Llama.pide(c, k, v);
+        if (op.equals("tele")) return Casa.ya(c, k, v);
         if (op.equals("director")) { Director.contesta(k, v); return r.put("ok", true); }
         if (op.equals("conia")) return Director.elige(c, k, v);
-        if (op.equals("cajon") && k.matches("edit|juegos|cuento|skill|directo|viral|pais") && v.length() < 60000) { Cfg.de(c).edit().putString("cajon_" + k, v).apply(); return r.put("ok", true); }
+        if (op.equals("cajon") && k.matches("edit|juegos|cuento|skill|directo|viral|pais|hacker") && v.length() < 60000) { Cfg.de(c).edit().putString("cajon_" + k, v).apply(); return r.put("ok", true); }
         if (op.equals("cajonver")) return r.put("ok", true).put("dato", Cfg.de(c).getString("cajon_" + k, ""));
         if (op.equals("traje") && k.equals("ver")) return r.put("ok", true).put("dato", Traje.dato(c));
         if (op.equals("traje")) { String t = Traje.pon(c, k, v); cambio(); return r.put("ok", t.isEmpty()).put("t", t); }

@@ -108,6 +108,40 @@ public final class Prueba {
         igual("una sola marca", t.split("cache_control", -1).length - 1, 1);
         igual("va al final", m.getJSONArray("messages").getJSONObject(2).getJSONArray("content").getJSONObject(1).has("cache_control"), true);
         igual("traduce", Idioma.a("Temporizador de 10 min: la pizza.") + Idioma.a("Hice 2 de 3 en «X».") + Idioma.a("Da 51."), "Timer set for 10 min: la pizza.Did 2 of 3 in “X”.That's 51.");
+        // ---------- la tele: que se entiende, y que no se confunde con el telefono
+        String[][] tv = {
+            {"pon a karol g en la tele", "video|a karol g"}, {"Pon música para dormir en la tv", "video|musica para dormir"}, {"busca goles de messi en mi tele", "video|goles de messi"}, {"play lofi beats on the tv", "video|lofi beats"},
+            {"abre netflix en la tele", "app|netflix"}, {"pon youtube en la television", "app|youtube"}, {"open disney plus on my tv", "app|disney plus"}, {"abre youtube y busca shrek en la tele", "video|shrek"},
+            {"pausa la tele", "pausa|"}, {"sigue en la tele", "sigue|"}, {"súbele a la tele", "sube|"}, {"bájale el volumen a la tele", "baja|"}, {"apaga la tele", "apaga|"}, {"prende la tele", "prende|"}, {"turn off the tv", "apaga|"}, {"turn on the tv", "prende|"},
+            {"pon el volumen al 30 en la tele", "vol|"}, {"súbele a la tele al 40", "vol|"}, {"adelanta 2 minutos en la tele", "salta|"}, {"silencia la tele", "silencia|"}, {"siguiente video en la tele", "next|"}, {"teléfono virtual en la tele", "movil|"}, {"modo hacker en la tele", "hacker|"}, {"pon karol g en la tele de la sala", "video|karol g"}, {"pon bad bunny en el chromecast", "video|bad bunny"}};
+        for (String[] q : tv) { JSONObject x = Casa.lee(Nuevo.llano(q[0])); igual("tele: " + q[0], x == null ? "null" : (x.optString("a").matches("silencia|calla|mute") ? "silencia" : x.optString("a")) + "|" + x.optString("q"), q[1]); }
+        igual("cuál tele", Casa.lee(Nuevo.llano("pon karol g en la tele de la sala")).optString("cual"), "sala");
+        igual("minutos", Casa.lee(Nuevo.llano("adelanta 2 minutos en la tele")).optInt("n"), 120);
+        igual("volumen", Casa.lee(Nuevo.llano("súbele a la tele al 40")).optInt("n"), 40);
+        for (String q : new String[] { "pon a karol g", "abre netflix", "busca una tele barata en amazon", "sube el volumen", "apaga la linterna", "escribe hola", "busca cuánto cuesta una tv", "qué hora es" }) igual("no es para la tele: " + q, Casa.lee(Nuevo.llano(q)), null);
+        igual("control", o("abre el control de la tele"), "[crea:control]");
+        igual("control en inglés", o("open the tv remote"), "[crea:control]");
+        igual("hacker", o("activa el modo hacker"), "[crea:hacker]");
+        igual("orden para la tele", o("pausa la tele").startsWith("[tele:{"), true);
+
+        // ---------- el lazo entre el telefono y la tele
+        java.security.KeyPair tel = Lazo.par(), tele = Lazo.par();
+        String pt = Lazo.b64(tel.getPublic().getEncoded()), pv = Lazo.b64(tele.getPublic().getEncoded());
+        byte[] ka = Lazo.llave(tel, pv, "482913", pt, pv), kb = Lazo.llave(tele, pt, "482913", pt, pv), kc = Lazo.llave(tele, pt, "482914", pt, pv);
+        igual("misma llave", java.util.Arrays.equals(ka, kb), true);
+        igual("con otro código, otra llave", java.util.Arrays.equals(ka, kc), false);
+        JSONObject sobre = Lazo.cierra(ka, "tele|a", new JSONObject().put("a", "pausa"));
+        igual("sobre", Lazo.abre(kb, "tele|a", sobre).optString("a"), "pausa");
+        igual("no se lee sin abrir", sobre.toString().contains("pausa"), false);
+        for (String malo : new String[] { "telefono|a", "tele|b" }) { String r = "abrió"; try { Lazo.abre(kb, malo, sobre); } catch (Exception q) { r = "no"; } igual("sobre para otro", r, "no"); }
+
+        // ---------- su nombre
+        igual("de fábrica", Nombre.deFabrica("Skycloude") && Nombre.deFabrica("oye skycloud") && !Nombre.deFabrica("Jarvis"), true);
+        igual("no es de la casa", Dial.casa("8.8.8.8") || Dial.casa("example.com"), false);
+        igual("es de la casa", Dial.casa("192.168.1.20") && Dial.casa("10.0.0.3") && Dial.casa("127.0.0.1"), true);
+        igual("Netflix en Samsung", Linea.famosa("Netflix")[3].startsWith("3201907018807"), true);
+        igual("la que más se parece", Marcas.parecida(java.util.Arrays.asList(new String[] { "YouTube Kids", "1" }, new String[] { "YouTube", "2" }), "youtube")[1], "2");
+
         System.out.println(bien + " bien, " + mal + " mal");
         System.exit(mal > 0 ? 1 : 0);
     }

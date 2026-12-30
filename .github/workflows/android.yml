@@ -32,7 +32,7 @@ jobs:
       - name: Herramientas
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends apktool apksigner zipalign smali dalvik-exchange libandroid-23-java libandroid-json-org-java python3-pil python3-websocket ffmpeg
+          sudo apt-get install -y -qq --no-install-recommends apktool apksigner zipalign smali dalvik-exchange libandroid-23-java libandroid-json-org-java python3-pil python3-websocket python3-cryptography ffmpeg
           curl -sSL -o d2j.zip https://github.com/pxb1988/dex2jar/releases/download/v2.4/dex-tools-v2.4.zip
           unzip -q d2j.zip -d "$RUNNER_TEMP/d2j"
           chmod +x "$RUNNER_TEMP"/d2j/*/*.sh
@@ -67,6 +67,106 @@ jobs:
         if: always()
         with:
           name: pantallas-${{ matrix.prueba }}
+          path: "*.png"
+  control:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Herramientas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends apktool apksigner zipalign smali dalvik-exchange libandroid-23-java libandroid-json-org-java python3-pil python3-websocket python3-cryptography ffmpeg
+          curl -sSL -o d2j.zip https://github.com/pxb1988/dex2jar/releases/download/v2.4/dex-tools-v2.4.zip
+          unzip -q d2j.zip -d "$RUNNER_TEMP/d2j"
+          chmod +x "$RUNNER_TEMP"/d2j/*/*.sh
+          echo "DEX2JAR=$(ls -d "$RUNNER_TEMP"/d2j/*)" >> "$GITHUB_ENV"
+      - name: Armar y revisar
+        run: TRABAJO="$RUNNER_TEMP/sal" python3 codigo/android/construir.py "$RUNNER_TEMP/app.apk" --probar --prueba
+      - name: Firmar con una llave de un solo uso
+        run: |
+          cd "$RUNNER_TEMP"
+          keytool -genkeypair -keystore p.jks -storepass prueba1 -keypass prueba1 -alias p -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Prueba"
+          apksigner sign --ks p.jks --ks-pass pass:prueba1 app.apk
+          python3 "$GITHUB_WORKSPACE/codigo/android/pruebas/sonadora/armar.py" "$RUNNER_TEMP/son.apk" "$RUNNER_TEMP/lee.apk"
+          for a in son lee app-prueba; do apksigner sign --ks p.jks --ks-pass pass:prueba1 $a.apk; done
+      - name: Teles de mentira
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends python3-openssl python3-venv
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/v"
+          "$RUNNER_TEMP/v/bin/pip" install -q androidtvremote2==0.3.3 websockets pyOpenSSL cryptography
+          A=$("$RUNNER_TEMP/v/bin/python" -c "import androidtvremote2, os; print(os.path.dirname(androidtvremote2.__file__))")
+          for x in $(ls -d "$RUNNER_TEMP"/sal/pr); do javac -nowarn -encoding UTF-8 -cp "$x:$RUNNER_TEMP/sal/final49.jar:/usr/share/java/json-android.jar:/usr/share/java/com.android.android-23.jar" -d "$x" codigo/android/pruebas/PruebaTeles.java; done
+          nohup "$RUNNER_TEMP/v/bin/python" codigo/android/pruebas/teles.py "$A" "$RUNNER_TEMP/aj" > "$RUNNER_TEMP/aj.log" 2>&1 & P=$!
+          for i in $(seq 60); do grep -q listas "$RUNNER_TEMP/aj.log" && break; sleep .5; done
+          java -Dstdout.encoding=UTF-8 -cp "$RUNNER_TEMP/sal/pr:$RUNNER_TEMP/sal/final49.jar:/usr/share/java/json-android.jar:/usr/share/java/com.android.android-23.jar" mx.vuelo.tres.PruebaTeles "$RUNNER_TEMP/aj"; kill $P
+          nohup "$RUNNER_TEMP/v/bin/python" codigo/android/pruebas/teles.py "$A" "$RUNNER_TEMP/apunte" --casa > "$RUNNER_TEMP/casa.log" 2>&1 &
+          echo "APUNTE=$RUNNER_TEMP/apunte" >> "$GITHUB_ENV"; sleep 6; cat "$RUNNER_TEMP/casa.log"
+      - name: Permitir el acelerador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Teléfono virtual
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30 # con 33 y 34 el teléfono virtual se cae solo, también con la 3.4
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: false
+          script: /usr/bin/python3 codigo/android/pruebas/control.py "$RUNNER_TEMP/app.apk" "$RUNNER_TEMP/son.apk" "$RUNNER_TEMP/lee.apk" "$RUNNER_TEMP/app-prueba.apk"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pantallas-control
+          path: "*.png"
+  tele:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Herramientas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends apktool apksigner zipalign smali dalvik-exchange libandroid-23-java libandroid-json-org-java python3-pil python3-websocket python3-cryptography ffmpeg
+          curl -sSL -o d2j.zip https://github.com/pxb1988/dex2jar/releases/download/v2.4/dex-tools-v2.4.zip
+          unzip -q d2j.zip -d "$RUNNER_TEMP/d2j"
+          chmod +x "$RUNNER_TEMP"/d2j/*/*.sh
+          echo "DEX2JAR=$(ls -d "$RUNNER_TEMP"/d2j/*)" >> "$GITHUB_ENV"
+      - name: Armar y revisar
+        run: TRABAJO="$RUNNER_TEMP/sal" python3 codigo/android/construir.py "$RUNNER_TEMP/app.apk" --probar --prueba
+      - name: Firmar con una llave de un solo uso
+        run: |
+          cd "$RUNNER_TEMP"
+          keytool -genkeypair -keystore p.jks -storepass prueba1 -keypass prueba1 -alias p -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Prueba"
+          apksigner sign --ks p.jks --ks-pass pass:prueba1 app.apk
+          python3 "$GITHUB_WORKSPACE/codigo/android/pruebas/sonadora/armar.py" "$RUNNER_TEMP/son.apk" "$RUNNER_TEMP/lee.apk"
+          for a in son lee app-prueba; do apksigner sign --ks p.jks --ks-pass pass:prueba1 $a.apk; done
+      - name: Permitir el acelerador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Tele virtual
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: false
+          script: /usr/bin/python3 codigo/android/pruebas/tele.py "$RUNNER_TEMP/app.apk" "$RUNNER_TEMP/son.apk" "$RUNNER_TEMP/lee.apk" "$RUNNER_TEMP/app-prueba.apk"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pantallas-tele
           path: "*.png"
   encima:
     runs-on: ubuntu-24.04
