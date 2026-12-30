@@ -44,6 +44,7 @@ type ajustes struct {
 	Ritmo       bool `json:"ritmo"`       // moverse al ritmo que marque la persona
 	RitmoF      int  `json:"ritmof"`      // 0 normal, 1 suave, 2 fuerte
 	SinAmbiente bool `json:"sinambiente"` // al revés, para que venga prendido
+	Hacker      bool `json:"hacker"`
 }
 
 type panel struct {
@@ -315,6 +316,8 @@ func (p *panel) api(w http.ResponseWriter, q *http.Request) {
 			c.Estilo = corta(m.V, 300)
 		case "musica":
 			c.Musica = m.V == "true"
+		case "hacker":
+			c.Hacker = m.V == "true"
 		case "mia":
 			c.Mia = m.V == "true"
 		case "ritmo":

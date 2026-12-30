@@ -75,6 +75,9 @@ public final class Tele extends Activity implements RecognitionListener {
 
     private static void abre(Context c, String que) { try { c.startActivity(new Intent(c, Tele.class).putExtra("que", que).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)); } catch (RuntimeException e) { } }
 
+    /** Con la tele apagada: esta pantalla la despierta al abrirse. */
+    static void prende(Context c) { if (Mando.puedeAbrir(c)) abre(c, "luz"); }
+
     static void habla(Context c) { Tele t = viva.get(); if (t != null && t.delante) t.oir(); else abre(c, "habla"); }
 
     /** El boton del control que la persona eligio para hablar. Solo funciona con el permiso de accesibilidad. */
@@ -88,7 +91,8 @@ public final class Tele extends Activity implements RecognitionListener {
         super.onCreate(b);
         viva = new WeakReference<Tele>(this);
         Nuevo.prueba(this);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+        try { Activity.class.getMethod("setTurnScreenOn", boolean.class).invoke(this, true); Activity.class.getMethod("setShowWhenLocked", boolean.class).invoke(this, true); } catch (Exception e) { } // desde Android 8.1
         SharedPreferences p = Cfg.de(this);
         if (!p.contains("boton")) p.edit().putBoolean("boton", false).apply(); // en la tele no hace falta el boton que flota
         try {

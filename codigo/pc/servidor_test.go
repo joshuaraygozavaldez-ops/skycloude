@@ -1,4 +1,4 @@
-//go:build !windows && !darwin
+//go:build simula || (!windows && !darwin && !linux)
 
 package main
 

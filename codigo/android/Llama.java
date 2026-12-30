@@ -84,7 +84,8 @@ final class Llama extends Thread {
             luz = ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "skycloude:nombre");
             luz.setReferenceCounted(false);
             short[] b = new short[Oyente.PASO], cinta = new short[Oyente.PASO * 13]; // el ultimo segundo, por si apenas empieza a hablar
-            int vueltas = 0, callado = 99, mal = 0;
+            int vueltas = 0, callado = 99, mal = 0, prisa = 0;
+            long paso = 0;
             float piso = 80;
             long revisa = 0;
             while (vivo) {
@@ -106,6 +107,10 @@ final class Llama extends Thread {
                 int hay = 0;
                 while (hay < b.length && vivo) { int k = r.read(b, hay, b.length - hay); if (k <= 0) { hay = -1; break; } hay += k; }
                 if (hay < b.length) { suelta(r); r = null; continue; }
+                long t = SystemClock.elapsedRealtime();
+                prisa = t - paso < 12 ? prisa + 1 : 0; // un microfono que contesta sin esperar gastaria todo el procesador
+                paso = t;
+                if (prisa > 25) Thread.sleep(70);
                 System.arraycopy(cinta, b.length, cinta, 0, cinta.length - b.length);
                 System.arraycopy(b, 0, cinta, cinta.length - b.length, b.length);
                 vueltas++;

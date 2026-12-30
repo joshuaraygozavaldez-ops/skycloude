@@ -20,7 +20,7 @@ import (
 	"unicode"
 )
 
-const version = "3.6.20.1"
+const version = "3.6.3"
 
 var (
 	errTomado = errors.New("ALTO: la persona movió el mouse, así que ella tiene el control. Para y pregúntale antes de seguir")

@@ -13,12 +13,12 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "JOSHUARAY432 (@djjshf46)"
       VALUE "FileDescription", "Skycloude"
-      VALUE "FileVersion", "3.6.20.1"
+      VALUE "FileVersion", "3.6.3"
       VALUE "InternalName", "Skycloude"
       VALUE "LegalCopyright", "Creado por JOSHUARAY432 (@djjshf46)"
       VALUE "OriginalFilename", "Skycloude.exe"
       VALUE "ProductName", "Skycloude"
-      VALUE "ProductVersion", "3.6.20.1"
+      VALUE "ProductVersion", "3.6.3"
     END
   END
   BLOCK "VarFileInfo"

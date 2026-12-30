@@ -1,5 +1,5 @@
 #!/bin/bash
-# Construye Skycloude para Windows y macOS desde Linux o Mac. Necesita Go 1.22 o más nuevo.
+# Construye Skycloude para Windows, macOS y Linux desde Linux o Mac. Necesita Go 1.22 o más nuevo.
 set -e
 cd "$(dirname "$0")"; rm -rf sal; mkdir -p sal
 export CGO_ENABLED=0
@@ -13,4 +13,6 @@ python3 recursos/universal.py sal/mac-intel sal/mac-arm $A/MacOS/Skycloude; chmo
 cp recursos/Info.plist $A/; cp recursos/skycloude.icns $A/Resources/; rm sal/mac-*
 # firma local (ad hoc): sin ella, las Mac con Apple Silicon no abren el programa
 if [ -n "$RCODESIGN" ]; then "$RCODESIGN" sign sal/Skycloude.app; elif command -v codesign >/dev/null; then codesign -s - -f sal/Skycloude.app; fi
+GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o sal/linux-amd64 .
+GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o sal/linux-arm64 .
 ls -l sal

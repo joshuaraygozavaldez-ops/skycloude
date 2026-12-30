@@ -29,7 +29,7 @@ import (
 // mandar al programa a otro lado, y la llave del admin no vuelve a pasar por la página después de guardarla.
 
 const (
-	codigo  = 308
+	codigo  = 309
 	espacio = "skycloude.djjshf46"
 	crear   = "https://github.com/settings/personal-access-tokens/new?name=Skycloude+admin&description=Panel+de+admin+de+Skycloude&target_name=joshuaraygozavaldez-ops&expires_in=180&contents=write"
 )

@@ -21,6 +21,8 @@ import org.json.JSONObject;
 final class Mando {
     private Mando() {}
 
+    private static PowerManager.WakeLock luz;
+
     private static boolean lanza(Context c, Intent i) { try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (RuntimeException e) { return false; } }
 
     /** Android no deja que una app abra otra desde atras, salvo con uno de estos dos permisos. */
@@ -60,6 +62,8 @@ final class Mando {
     static String abreApp(Context c, String q) throws Exception {
         String n = Reglas.norm(q).replaceAll("[^a-z0-9 ]", " ").replaceAll("\\s+", " ").trim();
         if (n.isEmpty()) throw new Exception("¿Qué abro?");
+        if (n.matches("ajustes|configuracion|settings|ajustes de la tele")) { revisa(c); if (lanza(c, new Intent("android.settings.SETTINGS"))) return "Abriendo los ajustes de la tele."; }
+        if (n.matches("tienda|play store|google play|tienda de apps")) n = "play store";
         ResolveInfo mejor = null;
         int pun = 0;
         PackageManager p = c.getPackageManager();
@@ -112,7 +116,12 @@ final class Mando {
         if (a.equals("inicio") || a.equals("quita")) { if (!global(AccessibilityService.GLOBAL_ACTION_HOME)) { revisa(c); lanza(c, new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)); } return "Tele en el inicio."; }
         if (a.equals("atras") || a.matches("arriba|abajo|izquierda|derecha|ok")) { boton(c, s, a); return "Listo."; }
         if (a.equals("apaga")) { if (Build.VERSION.SDK_INT < 28 || !global(8)) throw new Exception(Build.VERSION.SDK_INT < 28 ? "Apagarla necesita una tele con Android 9 o más nuevo." : FALTA); return "Apagando la tele."; }
-        if (a.equals("prende")) { ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "skycloude:tele").acquire(4000); return "Prendiendo la tele."; }
+        if (a.equals("prende")) {
+            if (luz == null) { luz = ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE, "skycloude:tele"); luz.setReferenceCounted(false); }
+            luz.acquire(15000);
+            Tele.prende(c);
+            return "Prendiendo la tele.";
+        }
         if (a.equals("apps")) return lista(c).toString();
         if (a.equals("cara")) return Tele.cara(c, q, false);
         if (a.equals("hacker")) { boolean v = !Cfg.de(c).getString("cajon_hacker", "").equals("si"); Cfg.de(c).edit().putString("cajon_hacker", v ? "si" : "").apply(); Tele.avisa(c); return v ? "Modo hacker en la tele." : "La tele ya se ve normal."; }

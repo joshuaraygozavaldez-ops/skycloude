@@ -27,7 +27,7 @@ r = json.loads(pide('tele', 'lista')); di(len(r['l']) == 5 and not any('k' in x 
 # por voz: la orden gratis
 js("J.orden('pausa la tele')"); time.sleep(3); print([t for t, _ in pantalla()][:14]); js("J.orden('abre el control de la tele')"); time.sleep(5); di(js("Control.estado.abierto") is True, 'se abre diciéndolo'); foto('control.png')
 js("document.querySelectorAll('.cmodos button')[1].click()"); time.sleep(1); foto('pad.png'); js("document.querySelector('#control select').value=" + json.dumps(id_['lg']) + ";document.querySelector('#control select').onchange()"); time.sleep(1.5)
-n0 = open(AP).read().count('type:move'); sh('input swipe 300 900 700 1000 400'); time.sleep(1.5); n1 = open(AP).read().count('type:move'); di(n1 - n0 > 1, 'el dedo mueve el cursor', n1 - n0); foto('pad2.png')
+n0 = open(AP).read().count('type:move'); sh('input swipe 300 900 700 1000 1800'); time.sleep(1.5); n1 = open(AP).read().count('type:move'); di(n1 - n0 > 1, 'el dedo mueve el cursor', n1 - n0); foto('pad2.png')
 sh('input keyevent 4'); time.sleep(1); di(js("Control.estado.abierto") is False, 'se cierra con regresar')
 js("J.orden('modo hacker')"); time.sleep(6); di(js("Hacker.si") is True, 'modo hacker diciéndolo'); foto('hacker.png'); js("ir('ajustes');document.getElementById('llama').scrollIntoView()"); time.sleep(1.5); foto('ajustes.png'); js("Hacker.pon(false)")
 # ---------- la cámara 3D, con la cámara de mentira del teléfono virtual
@@ -38,7 +38,7 @@ if js("!!document.querySelector('.cam3dis')"):
 r = json.loads(pide('camara', 'datos')); print('guardadas', str(r)[:200])
 # ---------- el oído
 r = pide('llama', 'como'); print(r); r = json.loads(pide('llama', 'prende', 'true')); time.sleep(6); r = pide('llama', 'como'); print('oido', r); z = sh(f'dumpsys activity services {P}'); di('Guardia' in z and 'isForeground=true' in z, 'el oído queda prendido fuera de la app', re.findall(r'isForeground=\S+', z)); di(json.loads(r)['va'] and not json.loads(r)['falla'].startswith('No pude'), 'el oído no se cae', r)
-sh('input keyevent 3'); time.sleep(5); z = sh(f'dumpsys notification --noredact | grep -A40 "pkg={P}"'); di('Skycloude' in z, 'avisa que está escuchando', re.findall(r'android\.title=.*', z)[:3]); print('gasto', sh(f'top -b -n 1 | grep {P}').strip()[:200]); sh('cmd statusbar expand-notifications'); time.sleep(2); foto('aviso.png'); sh('cmd statusbar collapse')
+sh('input keyevent 3'); time.sleep(5); z = sh(f'dumpsys notification --noredact | grep -A40 "pkg={P}"'); di('Skycloude' in z, 'avisa que está escuchando', re.findall(r'android\.title=.*', z)[:3]); time.sleep(6); print('gasto', sh(f'top -H -b -n 1 -p $(pidof {P}) | head -14')); sh('cmd statusbar expand-notifications'); time.sleep(2); foto('aviso.png'); sh('cmd statusbar collapse')
 r = json.loads(pide('llama', 'empieza', 'ana')); di(not r['ok'], 'no acepta nombres muy cortos', r); r = json.loads(pide('llama', 'empieza', 'alexa')); di(not r['ok'], 'ni los de otros asistentes', r); pide('llama', 'deja'); pide('llama', 'prende', 'false'); time.sleep(3); di('Guardia' not in sh(f'dumpsys activity services {P}'), 'se apaga')
 print('errores', js('JSON.stringify(__e)')); di('FATAL' not in (z := sh('logcat -d -b crash')), 'no se cayó', z[-600:])
 sys.exit(1 if mal else 0)
