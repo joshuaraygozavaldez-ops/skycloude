@@ -190,6 +190,8 @@ final class Llama extends Thread {
 
     /** La pantalla de voz avisa mientras usa el microfono. */
     static void ocupa(long ms) { ocupado = SystemClock.elapsedRealtime() + ms; }
+    /** La llama Voz al cerrarse: sin números, porque ahí ese método no tiene dónde ponerlos. */
+    static void suelta() { ocupa(800); }
 
     // ---------- cuando oye su nombre
     static void despierta(final Context c) {

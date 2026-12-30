@@ -392,6 +392,9 @@ func atender(op, k, metodo, ruta, de string, v any, b json.RawMessage, fresco bo
 		if !e.firmada() {
 			return obj{"ok": false, "t": "Esa versión no trae la firma de Skycloude, así que no la abrí."}
 		}
+		if so == "linux" { // en Linux cada quien instala su paquete: se abre la página para bajarlo
+			return obj{"ok": abrir(sitioWeb+"#descargar") == nil}
+		}
 		f, h := e.archivo(map[bool]string{true: "windows", false: "mac"}[so == "windows"])
 		if op == "actualiza" && so == "windows" {
 			err := cambiarme(base+"descargas/"+f, h)

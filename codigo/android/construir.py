@@ -219,7 +219,7 @@ def parches():
     :ahora_si''')
     arriba('Voz.smali', 'onCreate(Landroid/os/Bundle;)V', '    invoke-static/range {p0 .. p0}, Lmx/vuelo/tres/Llama;->vista(Landroid/app/Activity;)V\n')
     arriba('Voz.smali', 'oir()V', '    const-wide/16 v0, 0x2710\n\n    invoke-static {v0, v1}, Lmx/vuelo/tres/Llama;->ocupa(J)V\n')
-    arriba('Voz.smali', 'onDestroy()V', '    const-wide/16 v0, 0x320\n\n    invoke-static {v0, v1}, Lmx/vuelo/tres/Llama;->ocupa(J)V\n')
+    arriba('Voz.smali', 'onDestroy()V', '    invoke-static {}, Lmx/vuelo/tres/Llama;->suelta()V\n')
     # para que el oído también conteste en voz alta
     for p in glob.glob(D + 'Servicio*.smali'):
         t = lee(p)
@@ -239,6 +239,18 @@ def parches():
     arriba('Servicio.smali', 'onDestroy()V', '    invoke-static {}, Lmx/vuelo/tres/Ritmo;->para()V\n')
     cambia('Principal.smali', f'"{VIEJA}"', f'"{VERSION}"')
     cambia('Puente.smali', f'"{VIEJA}"', f'"{VERSION}"')
+
+
+def pares():
+    """Un número de 64 bits ocupa dos lugares. Si el segundo cae encima de un parámetro, Android no abre la clase; la revisión de Java no lo nota."""
+    ancho = re.compile(r'(?:const-wide\S*|move-wide\S*|move-result-wide|[ais]get-wide|(?:add|sub|mul|div|rem|and|or|xor|shl|shr|ushr|neg|not)-(?:long|double)\S*|(?:int|float|double|long)-to-(?:long|double))\s+v(\d+)')
+    for r, _, fs in os.walk(D):
+        for f in fs:
+            for m in re.finditer(r'^\.method([^\n]*)\n\s*\.(registers|locals) (\d+)(.*?)^\.end method', lee(os.path.join(r, f)), re.M | re.S):
+                q = re.sub(r'\[+(?:L[^;]*;|.)', 'I', m[1][m[1].index('(') + 1:m[1].index(')')]); q = re.sub(r'L[^;]*;', 'I', q)
+                n = int(m[3]) - (0 if m[2] == 'locals' else len(q) + len(re.findall('[JD]', q)) + (' static ' not in m[1]))
+                malos = [x[0] for x in ancho.finditer(m[4]) if int(x[1]) == n - 1]
+                assert not malos, (f, m[1], malos)
 
 
 def dex(carpeta, salida):
@@ -265,6 +277,7 @@ def main():
         z.extract('classes.dex', T)
     corre('baksmali', 'd', T + '/classes.dex', '-o', T + '/sm')
     parches()
+    pares()
     # las clases de Java se compilan contra la app ya parchada
     for m in MIAS:
         for p in glob.glob(D + m + '.smali') + glob.glob(D + m + '$*.smali'):

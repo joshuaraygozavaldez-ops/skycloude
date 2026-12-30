@@ -36,7 +36,8 @@ jobs:
           $r = "$env:RUNNER_TEMP\r"; mkdir $r | Out-Null; $mal = 0
           Get-ChildItem descargas -File | Where-Object Name -ne 'SHA256.txt' | ForEach-Object {
             $d = "$r\$($_.Name)"; mkdir "$d\dentro" | Out-Null; Copy-Item $_.FullName $d
-            [IO.Compression.ZipFile]::ExtractToDirectory($_.FullName, "$d\dentro", $true)
+            if ($_.Name -match '\.(zip|apk)$') { [IO.Compression.ZipFile]::ExtractToDirectory($_.FullName, "$d\dentro", $true) }
+            else { & 7z x $_.FullName "-o$d\dentro" -y | Out-Null; Get-ChildItem "$d\dentro" -Filter *.tar | ForEach-Object { & 7z x $_.FullName "-o$d\dentro" -y | Out-Null } }
             $q = Revisa $d; if ($q -eq 'fallo') { Start-Sleep 30; $q = Revisa $d }
             $h = (Get-FileHash $_.FullName).Hash.ToLower()
             if ($q -eq 'limpio') { Write-Output "::notice::$($_.Name): 0 amenazas · $h" } elseif ($q -eq 'virus') { $mal++; Write-Output "::error::$($_.Name): Defender avisó · $h" } else { $mal++; Write-Output "::error::$($_.Name): Defender no pudo revisarlo · $h" }
@@ -60,7 +61,7 @@ jobs:
           if clamscan --no-summary "$RUNNER_TEMP/e"; then echo "::error::ClamAV no detectó el archivo de prueba, así que su resultado no vale"; exit 1; fi
           mal=0
           for f in descargas/Skycloude-*; do
-            n=$(basename "$f"); d="$RUNNER_TEMP/r/$n"; mkdir -p "$d"; unzip -q "$f" -d "$d"
+            n=$(basename "$f"); d="$RUNNER_TEMP/r/$n"; mkdir -p "$d"; case "$n" in *.deb) dpkg-deb -x "$f" "$d";; *.tar.gz) tar xzf "$f" -C "$d";; *) unzip -q "$f" -d "$d";; esac
             if clamscan -r --max-filesize=200M --max-scansize=400M --infected --no-summary "$f" "$d"; then echo "::notice::$n: 0 amenazas · $(sha256sum "$f" | cut -d' ' -f1)"; else mal=1; echo "::error::$n: ClamAV avisó"; fi
           done
           echo "::notice::$(clamscan --version)"

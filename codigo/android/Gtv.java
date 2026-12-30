@@ -103,6 +103,7 @@ final class Gtv extends Linea {
     private final SSLSocket s;
     private volatile boolean bien = true, lista;
     private volatile int campo, cuenta, puede = PUEDO;
+    private volatile long nacio;
     volatile boolean prendida;
     volatile String enfrente = "";
 
@@ -113,6 +114,7 @@ final class Gtv extends Linea {
         h.setDaemon(true);
         h.start();
         synchronized (this) { for (long fin = System.currentTimeMillis() + 7000; bien && !lista; ) { long q = fin - System.currentTimeMillis(); if (q <= 0) break; wait(q); } }
+        nacio = System.currentTimeMillis();
         if (!lista) { boolean corto = !bien; cierra(); if (corto) throw new Exception("Tu tele ya no reconoce este teléfono. Quítala de la lista y júntala otra vez."); throw new IOException("no contestó"); }
     }
 
@@ -123,8 +125,8 @@ final class Gtv extends Linea {
         if ((b = sub(m, 1)) != null) { int su = (int) nu(lee(b), 1); if (su != 0) puede = PUEDO & su; envia(s, bits(1, num(1, puede), bits(2, num(3, 1), txt(4, "1"), txt(5, "atvremote"), txt(6, "1.0.0")))); }
         else if (sub(m, 2) != null) envia(s, bits(2, num(1, puede)));
         else if ((b = sub(m, 8)) != null) envia(s, bits(9, num(1, nu(lee(b), 1))));
-        else if ((b = sub(m, 20)) != null) { List<Object[]> l = lee(b); byte[] a = sub(l, 1), f = sub(l, 2); if (a != null) { List<Object[]> q = lee(a); cuenta = (int) nu(q, 1); byte[] p = sub(q, 12); enfrente = p == null ? "" : new String(p, "UTF-8"); } if (f != null) campo = (int) nu(lee(f), 1); }
-        else if ((b = sub(m, 22)) != null) { byte[] f = sub(lee(b), 2); if (f != null) campo = (int) nu(lee(f), 1); }
+        else if ((b = sub(m, 20)) != null) { List<Object[]> l = lee(b); byte[] a = sub(l, 1), f = sub(l, 2); if (a != null) { List<Object[]> q = lee(a); cuenta = (int) nu(q, 1); byte[] p = sub(q, 12); enfrente = p == null ? "" : new String(p, "UTF-8"); } if (f != null) campo = (int) nu(lee(f), 1); synchronized (this) { notifyAll(); } }
+        else if ((b = sub(m, 22)) != null) { byte[] f = sub(lee(b), 2); if (f != null) campo = (int) nu(lee(f), 1); synchronized (this) { notifyAll(); } }
         else if ((b = sub(m, 40)) != null) { prendida = nu(lee(b), 1) != 0; synchronized (this) { lista = true; notifyAll(); } }
     }
 
@@ -140,7 +142,11 @@ final class Gtv extends Linea {
 
     @Override void tecla(String k) throws Exception { int c = cual(k); if (c == 0) throw new Exception("Ese botón no lo tiene esa tele."); envia(s, bits(10, num(1, c), num(2, 3))); }
 
-    @Override void texto(String t) throws Exception { int n = t.length(); envia(s, bits(21, num(1, cuenta), num(2, campo), bits(3, num(1, 1), bits(2, num(1, n), num(2, n), txt(3, t))))); }
+    // recién conectada, la tele tarda un poco en decir en qué cuadro se escribe; sin eso el texto se pierde
+    @Override void texto(String t) throws Exception {
+        synchronized (this) { for (long fin = nacio + 1500; bien && cuenta == 0 && campo == 0; ) { long q = fin - System.currentTimeMillis(); if (q <= 0) break; wait(q); } }
+        int n = t.length(); envia(s, bits(21, num(1, cuenta), num(2, campo), bits(3, num(1, 1), bits(2, num(1, n), num(2, n), txt(3, t)))));
+    }
 
     void enlace(String u) throws IOException { envia(s, bits(90, txt(1, u))); }
 
