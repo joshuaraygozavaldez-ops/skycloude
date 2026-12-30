@@ -211,7 +211,7 @@ final class Casa {
         return r.put("ok", true).put("l", l);
     }
 
-    private static boolean abierto(String ip, int p) { java.net.Socket s = new java.net.Socket(); try { s.connect(new java.net.InetSocketAddress(ip, p), 1200); return true; } catch (IOException e) { return false; } finally { try { s.close(); } catch (IOException e) { } } }
+    private static boolean abierto(String ip, int p) { java.net.Socket s = new java.net.Socket(); try { s.connect(new java.net.InetSocketAddress(ip, p), 2500); return true; } catch (IOException e) { return false; } finally { try { s.close(); } catch (IOException e) { } } }
 
     /** Cuando el wifi no deja encontrarla sola: con su direccion, que sale en los ajustes de red de la tele, se le pregunta que es. */
     private static JSONArray porIp(String ip) throws Exception {

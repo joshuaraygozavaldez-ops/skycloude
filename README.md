@@ -1,5 +1,5 @@
 <p align="center"><img src="web/icono-512.png?2" width="140" alt="Skycloude"></p>
-<h1 align="center">Skycloude 3.6.20.1</h1>
+<h1 align="center">Skycloude 3.6.3</h1>
 <p align="center">Dile qué hacer. Skycloude lo hace. · Tell it what to do. Skycloude does it.<br><b>Creado por JOSHUARAY432 · <a href="https://www.tiktok.com/@djjshf46">@djjshf46 en TikTok</a></b></p>
 <p align="center"><a href="https://joshuaraygozavaldez-ops.github.io/skycloude/"><b>Abrir la página · Open the website</b></a></p>
 
@@ -7,9 +7,11 @@
 
 | Aparato · Device | Archivo · File |
 |---|---|
-| Android 7+ | [Skycloude-3.6.20.1-Android.apk](descargas/Skycloude-3.6.20.1-Android.apk) |
-| Windows 10/11 (64 bits) | [Skycloude-3.6.20.1-Windows.zip](descargas/Skycloude-3.6.20.1-Windows.zip) |
-| macOS 13+ | [Skycloude-3.6.20.1-Mac.zip](descargas/Skycloude-3.6.20.1-Mac.zip) |
+| Android 7+ · Google TV | [Skycloude-3.6.3-Android.apk](descargas/Skycloude-3.6.3-Android.apk) |
+| Windows 10/11 (64 bits) | [Skycloude-3.6.3-Windows.zip](descargas/Skycloude-3.6.3-Windows.zip) |
+| macOS 13+ | [Skycloude-3.6.3-Mac.zip](descargas/Skycloude-3.6.3-Mac.zip) |
+| Linux (Ubuntu, Debian, Mint) | [amd64 .deb](descargas/Skycloude-3.6.3-Linux-amd64.deb) · [arm64 .deb](descargas/Skycloude-3.6.3-Linux-arm64.deb) |
+| Linux (otros · others) | [amd64 .tar.gz](descargas/Skycloude-3.6.3-Linux-amd64.tar.gz) · [arm64 .tar.gz](descargas/Skycloude-3.6.3-Linux-arm64.tar.gz) |
 | iPhone (iOS 16+) | [Ábrela en Safari · Open it in Safari](https://joshuaraygozavaldez-ops.github.io/skycloude/iphone/) |
 
 El tutorial completo, en español y en inglés, está en [la página](https://joshuaraygozavaldez-ops.github.io/skycloude/).
@@ -20,7 +22,8 @@ The full tutorial, in Spanish and English, is on [the website](https://joshuaray
 Skycloude mueve tu teléfono o tu computadora con la IA que elijas: tu chat de Claude, o tu propia clave de OpenAI, Gemini o Claude. Lo básico («abre YouTube y busca gatos») funciona gratis y sin IA. La app te pregunta si la quieres en español o en inglés, y entiende las órdenes en los dos.
 
 - **Android:** instala el APK, activa el permiso de accesibilidad y conecta tu IA.
-- **Windows y Mac:** abre Skycloude, presiona «Conectar con Claude» y reinicia Claude.
+- **Windows, Mac y Linux:** abre Skycloude, presiona «Conectar con Claude» y reinicia Claude.
+- **Tele:** en la app de Android, ve a Ajustes, «Tu tele». Controla Google TV, Chromecast, Roku, Samsung y LG. En Google TV también se instala.
 - **iPhone:** Apple no permite que una app controle a las demás, así que aquí abre la app correcta con tu búsqueda lista.
 - **¿Saltó el antivirus?** Puede pasar, porque no tiene una firma pagada y toca la pantalla por ti. Compara el SHA-256 y sigue [estos pasos](https://joshuaraygozavaldez-ops.github.io/skycloude/#antivirus). No apagues tu antivirus.
 
@@ -31,7 +34,8 @@ Skycloude mueve tu teléfono o tu computadora con la IA que elijas: tu chat de C
 Skycloude drives your phone or computer with the AI you choose: your Claude chat, or your own OpenAI, Gemini or Claude API key. The basics (“open YouTube and search for cats”) work for free with no AI. The app asks whether you want it in English or Spanish, and understands orders in both.
 
 - **Android:** install the APK, turn on the accessibility permission and connect your AI.
-- **Windows and Mac:** open Skycloude, press “Connect to Claude” and restart Claude.
+- **Windows, Mac and Linux:** open Skycloude, press “Connect to Claude” and restart Claude.
+- **TV:** in the Android app, go to Settings, “Your TV”. It controls Google TV, Chromecast, Roku, Samsung and LG. It can also be installed on Google TV.
 - **iPhone:** Apple doesn't let one app control the others, so here it opens the right app with your search ready.
 
 **Be careful:** it asks for strong permissions. While it works, the AI you choose receives the text and screenshots of your screen. It asks before pressing buttons like buy, send, delete or install, but it isn't perfect, so watch it. The Android connection address is like the key to your phone: never share it.
@@ -54,9 +58,9 @@ The page shows this repository's real reviews. Each one is an issue whose title 
 
 ## Código · Source code
 
-- `codigo/pc`: Windows y macOS (Go, sin dependencias). Se construye con `construir.sh` y se prueba con `go test`: `simulador.go` es una computadora de mentira, así que no hace falta Windows ni Mac.
+- `codigo/pc`: Windows, macOS y Linux (Go). Se construye con `construir.sh` y se prueba con `go test -tags simula`: `simulador.go` es una computadora de mentira. `recursos/prueba_linux.sh` la prueba en un escritorio de Linux virtual.
 - `codigo/pruebas`: pruebas de la app del iPhone, de las órdenes en inglés y de la historia de las canciones. Se corren con `node --test codigo/pruebas/*.test.js`.
-- `codigo/android`: la interfaz de la app, lo que cambió desde Vuelo 3 y `construir.py`, que arma la 3.5 a partir del APK 3.4.
+- `codigo/android`: la interfaz de la app, lo que cambió desde Vuelo 3 y `construir.py`, que arma la app a partir del APK 3.4. En `pruebas` hay teles de mentira y un teléfono y una tele virtuales.
 - `iphone`, `demo`, `web`, `admin`: la página, la app web y el panel de admin.
 - `servidor`: lo que leen todos en vivo.
 

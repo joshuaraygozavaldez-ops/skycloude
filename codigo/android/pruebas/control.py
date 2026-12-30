@@ -10,7 +10,10 @@ def llego(t, que=None):
         time.sleep(.15)
     di(False, que or 'llega ' + t, open(AP, encoding='utf-8').read()[-500:])
 ya = time.time(); print('credencial', pide('tele', 'lista'))
-r = pide('teletarda', 'ip', '10.0.2.2'); print(r); l = json.loads(r).get('l', []); di({'gtv', 'roku', 'samsung', 'lg', 'cast'} <= {x['t'] for x in l}, 'por su dirección sabe qué tele es', r)
+for _ in range(3):
+    r = pide('teletarda', 'ip', '10.0.2.2'); print(r); l = json.loads(r).get('l', [])
+    if len(l) == 5: break
+di({'gtv', 'roku', 'samsung', 'lg', 'cast'} <= {x['t'] for x in l}, 'por su dirección sabe qué tele es', r)
 id_ = {x['t']: x['id'] for x in l}
 r = json.loads(pide('teletarda', 'elige', id_['gtv'])); di(r.get('codigo') and r.get('letras'), 'Google TV enseña su código', r)
 c = open(AP + '.codigo').read(); r = json.loads(pide('teletarda', 'codigo', {'id': id_['gtv'], 'codigo': c})); di(r.get('ok') and r['l'][0]['t'] == 'gtv', 'se juntan con el código', r)

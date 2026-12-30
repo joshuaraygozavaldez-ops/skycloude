@@ -1,5 +1,26 @@
 # Cambios · Changelog
 
+## 3.6.3
+
+**Android**
+
+- **Llámalo por su nombre:** di «Skycloude» y te escucha sin abrir la app. También le enseñas otro nombre, con tu voz, en cinco intentos. El teléfono lo reconoce solo: el audio no se guarda ni se manda. Viene apagado.
+- **El control de tu tele:** flechas, touchpad con clic y doble clic, teclado, volumen, micrófono y apps, para Google TV, Chromecast, Roku, Samsung (2016 o más nueva) y LG con webOS. También por voz: «pon Karol G en la tele», «pausa la tele».
+- **Cámara 3D:** fotos de verdad alrededor de una persona sentada, o de todo el cuarto, unidas para girarlas con el dedo o guardar un video. Se quedan en tu teléfono.
+- **Modo hacker:** todo como una terminal, con lluvia de código. Es solo un estilo.
+
+**Google TV y Android TV** (es el mismo APK)
+
+- Le hablas con el micrófono de su control, o desde tu teléfono, que se junta con un código y habla con llave por tu wifi.
+- **Teléfono virtual:** páginas en su versión de celular y tus apps de teléfono, con un cursor.
+
+**Computadora**
+
+- **Skycloude para Linux**, en .deb y .tar.gz, para Intel/AMD y ARM. Mueve el mouse y ve la pantalla con Xorg; con Wayland solo sirven la música, el volumen y abrir apps.
+- Modo hacker en Windows, Mac y Linux.
+
+**In English:** wake it by saying “Skycloude” or a name you teach it, use your phone as a remote for Google TV, Chromecast, Roku, Samsung and LG, install it on Google TV and talk through its remote, open a virtual phone on the TV, take real photos around a person and turn them with your finger, try hacker mode, and get Skycloude for Linux.
+
 ## 3.6.20.1
 
 En Windows, Mac y iPhone cambia el icono. Todo lo demás es de Android:
