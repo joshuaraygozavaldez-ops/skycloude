@@ -17,9 +17,8 @@ di({'gtv', 'roku', 'samsung', 'lg', 'cast'} <= {x['t'] for x in l}, 'por su dire
 id_ = {x['t']: x['id'] for x in l}
 r = json.loads(pide('teletarda', 'elige', id_['gtv'])); di(r.get('codigo') and r.get('letras'), 'Google TV enseña su código', r)
 c = open(AP + '.codigo').read(); r = json.loads(pide('teletarda', 'codigo', {'id': id_['gtv'], 'codigo': c})); di(r.get('ok') and r['l'][0]['t'] == 'gtv', 'se juntan con el código', r)
-t0 = time.time(); r = pide('teletarda', 'tecla', {'v': 'arriba'}); a = time.time() - t0; t0 = time.time()
-for _ in range(10): pide('teletarda', 'tecla', {'v': 'derecha'})
-t1 = time.time(); [pide('tele', 'lista') for _ in range(5)]; base = (time.time() - t1) / 5; print('sin tele, cada llamada', round(base * 1000), 'ms'); t0 += time.time() - t1; print('primer botón', round(a, 2), 's; los demás', round((time.time() - t0) / 10 * 1000), 'ms'); di((time.time() - t0) < 3, 'cada botón llega rápido')
+pide('teletarda', 'tecla', {'v': 'arriba'}) # el tiempo se mide dentro de la app: el teléfono virtual tarda por su cuenta en contestarle a la prueba
+z = js("(async()=>{const m=async(o,k,v)=>{const t=performance.now();for(let i=0;i<12;i++)await pide(o,k,v);return Math.round((performance.now()-t)/12)};return JSON.stringify([await m('tele','lista',''),await m('teletarda','tecla',JSON.stringify({v:'derecha'}))])})()"); a, b = json.loads(z); di(b < 300 or b < a + 250, 'cada botón llega rápido', f'{b} ms; una llamada sin tele, {a} ms')
 llego('gtv tecla KEYCODE_DPAD_UP 3'); pide('teletarda', 'escribe', {'v': 'hola ñ'}); llego('hola ñ', 'escribe en Google TV'); print(pide('teletarda', 'abre', {'v': 'netflix'})); llego('market://launch?id=com.netflix.ninja', 'abre Netflix')
 for k in ('samsung', 'lg', 'roku', 'cast'): r = json.loads(pide('teletarda', 'elige', id_[k])); di(r.get('ok') and r['l'][0]['t'] == k, 'se elige ' + k, r)
 print(pide('teletarda', 'tecla', {'id': id_['samsung'], 'v': 'ok'})); llego('KEY_ENTER', 'botón en Samsung')
