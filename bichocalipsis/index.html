@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Bichocalipsis para Android</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Reta a tus amigos apuntándoles con la cámara del cel. Juego gratis para Android.">
+<meta name="theme-color" content="#ff3d94">
+<meta name="apk" content="../descargas/Bichocalipsis-1.1-Android.apk">
+<link rel="icon" href="img/icono.png">
+<link rel="canonical" href="https://joshuaraygozavaldez-ops.github.io/skycloude/bichocalipsis/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bichocalipsis para Android">
+<meta property="og:description" content="Reta a tus amigos apuntándoles con la cámara del cel. Juego gratis para Android.">
+<meta property="og:url" content="https://joshuaraygozavaldez-ops.github.io/skycloude/bichocalipsis/">
+<meta property="og:image" content="https://joshuaraygozavaldez-ops.github.io/skycloude/bichocalipsis/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* Rótulos de barrio: color plano, contorno de tinta y sombra de bloque. Mismos colores y letras que el juego. */
+@font-face{font-family:Chango;src:url(fuentes/chango.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Dosis;font-weight:600;src:url(fuentes/dosis-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Dosis;font-weight:800;src:url(fuentes/dosis-800.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--t:#241b5e;--papel:#fffdf3;--amar:#ffd21f;--rosa:#ff3d94;--azul:#2bb6ff;--lima:#8be02a;--tur:#12cdbe;--mor:#7b5cff;--chile:#ff3b47;
+--o:3px 0 var(--t),-3px 0 var(--t),0 3px var(--t),0 -3px var(--t),2.2px 2.2px var(--t),-2.2px 2.2px var(--t),2.2px -2.2px var(--t),-2.2px -2.2px var(--t);--so:3px 6px var(--chile),-3px 6px var(--chile),0 8px var(--chile)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--rosa);color:var(--t);font:600 18px/1.4 Dosis,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Chango,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}h1,h2{color:var(--amar);text-shadow:var(--o),var(--so)}h2{font-size:clamp(29px,5vw,50px);padding-bottom:8px}h3{font-size:21px}p{margin:0;text-wrap:pretty}
+img{display:block;max-width:100%;height:auto}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:4px solid var(--t);outline-offset:3px}
+.b{position:relative;padding:clamp(44px,7vw,84px) max(5vw,18px)}.b>div{max-width:1180px;margin:auto}.pico{position:absolute;left:0;right:0;top:-15px;height:16px;background:inherit;-webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50% 0/32px 100%;mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50% 0/32px 100%;transform:scaleY(-1)}
+.pl{background:var(--papel);border:4px solid var(--t);border-radius:22px;box-shadow:0 7px 0 var(--t)}
+.baja{display:inline-flex;align-items:center;justify-content:center;min-height:74px;padding:0 30px 8px;border:4px solid var(--t);border-radius:24px;background:var(--amar);box-shadow:inset 0 -8px 0 #f2a500,0 7px 0 var(--t);font:400 clamp(21px,5.6vw,27px)/1.1 Chango,Impact,sans-serif;text-decoration:none;color:var(--t);transition:transform .1s,box-shadow .1s}.baja:active{transform:translateY(6px);box-shadow:inset 0 -3px 0 #f2a500,0 1px 0 var(--t)}.baja svg{width:32px;height:32px;margin-right:13px;flex:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:repeating-conic-gradient(from 4deg at 50% 112%,#ff3d94 0 7deg,#ff55a2 7deg 14deg);padding-top:0;padding-bottom:clamp(54px,7vw,90px);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:46px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='366' height='46' viewBox='0 0 366 46'%3E%3Cg stroke='%23241b5e' stroke-width='2.2' stroke-linejoin='round' fill-rule='evenodd'%3E%3Cpath fill='%23ffd21f' d='M4 2H56V33L49.5 41 43 33 36.5 41 30 33 23.5 41 17 33 10.5 41 4 33zM30 9l8 9-8 9-8-9zM13 14a3.5 3.5 0 1 0 .01 0zM47 14a3.5 3.5 0 1 0 .01 0z'/%3E%3Cpath fill='%2312cdbe' d='M65 2H117V33L110.5 41 104 33 97.5 41 91 33 84.5 41 78 33 71.5 41 65 33zM91 9a8 8 0 1 0 .01 0zM74 9l5 6-5 6zM108 9l-5 6 5 6z'/%3E%3Cpath fill='%237b5cff' d='M126 2H178V33L171.5 41 165 33 158.5 41 152 33 145.5 41 139 33 132.5 41 126 33zM152 8l8 9-8 9-8-9zM135 14a3.5 3.5 0 1 0 .01 0zM169 14a3.5 3.5 0 1 0 .01 0z'/%3E%3Cpath fill='%238be02a' d='M187 2H239V33L232.5 41 226 33 219.5 41 213 33 206.5 41 200 33 193.5 41 187 33zM213 9a8 8 0 1 0 .01 0zM196 9l5 6-5 6zM230 9l-5 6 5 6z'/%3E%3Cpath fill='%23fff' d='M248 2H300V33L293.5 41 287 33 280.5 41 274 33 267.5 41 261 33 254.5 41 248 33zM274 8l8 9-8 9-8-9zM257 14a3.5 3.5 0 1 0 .01 0zM291 14a3.5 3.5 0 1 0 .01 0z'/%3E%3Cpath fill='%23ff8a1e' d='M309 2H361V33L354.5 41 348 33 341.5 41 335 33 328.5 41 322 33 315.5 41 309 33zM335 9a8 8 0 1 0 .01 0zM318 9l5 6-5 6zM352 9l-5 6 5 6z'/%3E%3C/g%3E%3Cpath d='M0 2H366' stroke='%23241b5e' stroke-width='4'/%3E%3C/svg%3E") repeat-x 50% 0/auto 46px}
+.hero nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;padding-top:58px}.hero nav a{background:var(--papel);border:3px solid var(--t);border-radius:14px;padding:5px 13px 7px;font-weight:800;font-size:16px;text-decoration:none;min-height:40px}
+.hero>div{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:20px}.hero h1{font-size:clamp(34px,10.5vw,112px);transform:rotate(-3deg);margin:20px 0 4px;text-shadow:4px 0 var(--t),-4px 0 var(--t),0 4px var(--t),0 -4px var(--t),3px 3px var(--t),-3px 3px var(--t),3px -3px var(--t),-3px -3px var(--t),4px 9px var(--chile),-4px 9px var(--chile),0 12px var(--chile)}
+.esc{position:relative;width:min(100%,780px);padding:0 7%}.cel{position:relative;border:clamp(8px,1.6vw,14px) solid var(--t);border-radius:clamp(20px,4vw,38px);overflow:hidden;background:var(--t);box-shadow:0 10px 0 rgba(36,27,94,.35)}.cel img{width:100%;border-radius:clamp(10px,2vw,20px)}
+.esc>img{position:absolute;bottom:-9%;filter:drop-shadow(0 6px 0 rgba(36,27,94,.35))}.f1{left:-3%;width:17.5%;animation:br 2.6s ease-in-out infinite}.f2{right:-4%;width:25%;animation:br 2.6s .9s ease-in-out infinite}.f3{top:-15%;bottom:auto!important;right:17%;width:19%;animation:vu 5s ease-in-out infinite}@keyframes br{0%,55%,100%{transform:none}70%{transform:translateY(-5%) rotate(-2deg)}82%{transform:none}}@keyframes vu{50%{transform:translate(-26%,14%) rotate(-6deg)}}
+.lema{max-width:31em;font-size:clamp(18px,2.2vw,22px);line-height:1.32;background:var(--papel);border:4px solid var(--t);border-radius:20px;padding:12px 18px 14px;margin-top:12px}.nota{font-weight:800;background:var(--t);color:#fff;border-radius:12px;padding:4px 14px 6px;font-size:16.5px}
+@media(min-width:900px){.hero nav{justify-content:flex-start}.hero>div.g{grid-template-columns:minmax(0,5fr) minmax(0,7fr);justify-items:start;text-align:left;column-gap:60px;align-items:center}.hero h1{grid-column:1/-1;font-size:clamp(70px,8.6vw,122px);margin:34px 0 20px}.esc{grid-column:2;grid-row:2/5}.lema{align-self:end}.nota{align-self:start}}
+</style>
+<header class="b hero" id="inicio"><div><nav aria-label="Secciones"><a href="#modos">Modos</a><a href="#arsenal">Arsenal</a><a href="#bichos">Bichos</a><a href="#privacidad">Privacidad</a><a href="#instalar">Instalar</a></nav></div>
+<div class="g"><h1>Bichocalipsis</h1>
+<div class="esc"><div class="cel"><img src="img/cap-frente.webp" width="1688" height="780" alt="Captura del juego: la cámara ve a un amigo dibujado, con recuadro y nombre, y los tiros le quitan vida"></div><img class="f1" src="img/fumi-naranja.webp" alt="" width="560" height="1567"><img class="f2" src="img/fumi-turquesa.webp" alt="" width="560" height="1065"><img class="f3" src="img/b-avispa.webp" alt="" width="420" height="284"></div>
+<p class="lema">Reta a tus amigos apuntándoles con la cámara del cel. Trae 20 armas, una chancla y bichos robot del tamaño de un perro.</p>
+<a class="baja" href="#instalar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M12 3v11M6.500 9.500 12 15l5.500-5.500M4 20.500h16"/></svg>Descargar APK</a>
+<p class="nota">Gratis, 6 MB, para Android 5 o más nuevo</p></div></header>
+
+<style>
+.mod{background:var(--mor)}.tres{display:grid;gap:30px 24px;margin:30px 0 34px}.tres article{overflow:hidden;display:flex;flex-direction:column}.tres img{width:100%;border-bottom:4px solid var(--t)}.tres div{padding:14px 18px 20px}.tres p{margin-top:5px}.tres b{display:block;margin-top:10px;font-weight:800;color:#b3125c}
+.datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}.datos li{background:var(--amar);border:4px solid var(--t);border-radius:18px;padding:10px 14px 13px;line-height:1.2}.datos b{display:block;font:400 clamp(20px,3vw,27px)/1.1 Chango,Impact,sans-serif;margin-bottom:3px}.cap{color:#fff;margin-top:18px;font-size:16px}
+@media(min-width:820px){.tres{grid-template-columns:repeat(3,minmax(0,1fr))}.datos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<section class="b mod" id="modos"><i class="pico"></i><div><h2>Tres formas de retarse</h2>
+<div class="tres"><article class="pl"><img src="img/cap-globo.webp" width="1688" height="780" loading="lazy" alt="Modo frente a frente: el amigo perdió la ronda y su traje turquesa sale volando"><div><h3>Frente a frente</h3><p>Júntense en el parque o en la sala. Tu cámara encuentra a tu amigo y le disparas apuntándole de verdad. Cuando cae, sale volando su traje desinflado.</p><b>Jueguen en un lugar despejado, lejos de calles y escaleras.</b></div></article>
+<article class="pl"><img src="img/cap-distancia.webp" width="1688" height="780" loading="lazy" alt="Modo a distancia: un fumigador turquesa aparece en un cuarto, entre barricadas inflables"><div><h3>A distancia</h3><p>Cada quien en su casa. Tu amigo aparece parado en tu cuarto, entre barricadas inflables, y tú en el suyo. Mueves el cel para apuntar.</p></div></article>
+<article class="pl"><img src="img/cap-azotea.webp" width="1688" height="780" loading="lazy" alt="Modo azotea: el rival visto por la mira de un rifle de francotirador, a 18 metros"><div><h3>Azotea</h3><p>Sin cámara. Duelos entre tinacos y jardineras, con el dedo o moviendo el cel. Con cuatro snipers para tirar de lejos.</p></div></article></div>
+<ul class="datos"><li><b>2 a 6</b>jugadores por partida</li><li><b>3 modos</b>duelo por rondas, todos contra todos y equipos</li><li><b>Sin internet</b>también jala, en el mismo Wi-Fi o hotspot</li><li><b>1 código</b>de cinco letras y tu amigo ya entró</li></ul>
+<p class="cap">Capturas del juego. La persona y los lugares son dibujos.</p></div></section>
+
+<style>
+.ars{background:var(--azul)}.vit{display:grid;margin:30px 0 22px;overflow:hidden}.vit figure{margin:0;display:grid;place-items:center;height:clamp(190px,38vw,330px);background:repeating-conic-gradient(from 3deg at 50% 50%,#ffd21f 0 11.25deg,#ffdf5c 11.25deg 22.5deg);border-bottom:4px solid var(--t)}.vit figure img{width:min(86%,500px);max-height:88%;object-fit:contain;filter:drop-shadow(0 8px 0 rgba(36,27,94,.28))}.vit>div{padding:16px 20px 22px}.vit h3{font-size:clamp(26px,4vw,38px)}.vit b{font-weight:800;color:#b3125c}.vit p{margin:5px 0 14px;min-height:2.8em}
+.st{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;align-items:center;font-weight:800;font-size:16px}.st i{height:17px;border:3px solid var(--t);border-radius:99px;background:#cfc7ef;overflow:hidden}.st i::before{content:"";display:block;height:100%;width:var(--v);background:var(--c);transition:width .25s}
+.cas{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.cas button{background:var(--papel);border:3px solid var(--t);border-radius:16px;padding:6px 6px 8px;font-weight:800;font-size:15px;line-height:1.05;display:flex;flex-direction:column;min-height:88px}.cas img{width:100%;height:46px;object-fit:contain;margin-bottom:auto}.cas span{width:100%;overflow:hidden;text-overflow:ellipsis}.cas [aria-pressed=true]{background:var(--amar);transform:translateY(-4px);box-shadow:0 5px 0 var(--t)}
+@media(min-width:820px){.vit{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}.vit figure{border-bottom:0;border-right:4px solid var(--t);height:100%;min-height:330px}.vit>div{padding:26px 30px 30px}.cas{grid-template-columns:repeat(7,minmax(0,1fr))}.cas img{height:58px}}
+</style>
+<section class="b ars" id="arsenal"><i class="pico"></i><div><h2>20 armas y una chancla</h2>
+<div class="pl vit"><figure><img id="wi" src="img/w-lechuza.webp" alt=""></figure><div aria-live="polite"><h3 id="wn">Lechuza</h3><b id="wc">Francotirador de cerrojo</b><p id="wd">Silenciosa, paciente y mortal. Un tiro, un bicho.</p><div class="st" id="ws"></div></div></div>
+<div class="cas" id="cas"></div></div></section>
+
+<style>
+.bic{background:#ff8a1e}.sol{display:grid;gap:22px;margin:28px 0 26px;align-items:center}.sol .cel{box-shadow:0 8px 0 var(--t)}.sol ul{margin:0;padding:0;list-style:none;display:grid;gap:14px}.sol li{background:var(--papel);border:4px solid var(--t);border-radius:18px;padding:11px 16px 14px}
+.fila{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 calc(-1*max(5vw,18px));padding:6px max(5vw,18px) 16px}.fila figure{flex:0 0 150px;margin:0;scroll-snap-align:center;background:#ffdf5c;border:4px solid var(--t);border-radius:20px;overflow:hidden;text-align:center}.fila img{width:100%;height:112px;object-fit:contain;padding:9px}.fila figcaption{background:var(--papel);border-top:4px solid var(--t);font-weight:800;padding:3px 6px 6px;line-height:1.1}.fila .j{background:#ff7ab5}.fila .a{background:#b6f06c}
+@media(min-width:820px){.sol{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px}.fila{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0;padding:0}.fila figure{flex:none}}
+</style>
+<section class="b bic" id="bichos"><i class="pico"></i><div><h2>¿Nadie quiere jugar? Hay bichos</h2>
+<div class="sol"><div class="cel"><img src="img/cap-invasion.webp" width="1688" height="780" loading="lazy" alt="Modo invasión: avispa, moscardón, araña y escarabajo robot atacan en una azotea al atardecer"></div><ul><li><h3>Invasión</h3>Aguanta las oleadas, elige mejoras y tumba a los jefes. Solo o en equipo de hasta 6.</li><li><h3>Francotirador</h3>Encuentra a los marcados por toda la ciudad. A las mariquitas, no.</li><li><h3>Campo de tiro</h3>Prueba todo el arsenal con balas infinitas.</li></ul></div>
+<div class="fila" id="fila" tabindex="0" aria-label="Bichos del juego"></div></div></section>
+
+<style>
+.pri{background:var(--t);color:#fff}.pri h2+p{font-size:clamp(19px,2.4vw,23px);max-width:36em;margin-top:14px;line-height:1.35}.sel{display:grid;gap:16px;margin:28px 0 22px}.sel article{background:var(--papel);color:var(--t);border-radius:22px;padding:17px 20px 21px}.sel p{margin-top:5px}.sel .g{background:var(--amar)}
+.hu{background:var(--papel);color:var(--t);border-radius:22px;padding:17px 20px 21px;display:grid;gap:12px}.hu code{font:600 14px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;background:#ece7ff;border-radius:12px;padding:9px 12px;display:block}.hu div{display:flex;flex-wrap:wrap;gap:10px}.bo{display:inline-flex;align-items:center;min-height:46px;padding:0 17px 4px;border:3px solid var(--t);border-radius:15px;background:var(--lima);box-shadow:inset 0 -5px 0 #55a80c,0 4px 0 var(--t);font:400 16px/1.1 Chango,Impact,sans-serif;text-decoration:none;color:var(--t)}.bo.z{background:var(--azul);box-shadow:inset 0 -5px 0 #0c7fc6,0 4px 0 var(--t)}.bo:active{transform:translateY(4px);box-shadow:none}
+@media(min-width:820px){.sel{grid-template-columns:repeat(2,minmax(0,1fr))}.sel .g{grid-column:1/-1}}
+</style>
+<section class="b pri" id="privacidad"><i class="pico"></i><div><h2>La cámara es solo para jugar</h2><p>Nada de lo que ve tu cámara sale de tu teléfono.</p>
+<div class="sel"><article class="g"><h3>Sin fotos, sin capturas, sin video</h3><p>El juego no toma capturas, no graba y no guarda lo que ve la cámara. Tampoco pide permiso para entrar a tus archivos ni a tu micrófono.</p></article>
+<article><h3>Tu cara no entrena ninguna IA</h3><p>Tampoco se usa para reconocerte. En Frente a frente, una IA que corre dentro de tu teléfono ubica cabeza, torso, brazos y piernas para saber si el tiro pegó. Si son tres o más, también compara el color de la ropa durante la partida. No guarda ni manda nada de eso.</p></article>
+<article><h3>No pide tu ubicación</h3><p>No sabe dónde vives ni dónde estás. La app no tiene ese permiso, así que ni puede preguntarlo.</p></article>
+<article><h3>Para qué sirve la dirección de red</h3><p>Solo para conectar los teléfonos. Por Wi-Fi, el código de la sala lleva una parte de la dirección del cel que la abrió. Por internet, la partida pasa por un servidor público de mensajes que ve tu IP, igual que cualquier página. Por ahí solo viajan tu apodo, el color de tu traje y lo que pasa en la partida: posiciones, vida y disparos.</p></article>
+<article><h3>Libre de virus</h3><p>El archivo trae solo el juego: sin anuncios, sin rastreadores, sin cuentas y sin compras. Pide permiso de cámara para los modos con cámara. Lo demás es internet, estado de la red, vibración y que el teléfono no se duerma a media partida.</p></article></div>
+<div class="hu"><h3>Compruébalo tú</h3><p>Sube el archivo a VirusTotal y lo revisan decenas de antivirus. Para saber que es el original, su huella SHA-256 debe ser esta:</p><code id="sha">333878dbaffc7f7107f9792f07c5c96e66ac500c479f200d2d6508e43a458e56</code><div><button class="bo" id="cop" type="button">Copiar huella</button><a class="bo z" href="https://www.virustotal.com/gui/home/upload" target="_blank" rel="noopener">Abrir VirusTotal</a></div></div></div></section>
+
+<style>
+.ins{background:var(--tur)}.pas{counter-reset:p;list-style:none;margin:30px 0 24px;padding:0;display:grid;gap:22px}.pas li{counter-increment:p;position:relative;padding:20px 20px 22px 80px}.pas li::before{content:counter(p);position:absolute;left:16px;top:16px;width:48px;height:48px;border-radius:50%;border:4px solid var(--t);background:var(--rosa);color:#fff;font:400 23px/38px Chango,Impact,sans-serif;text-align:center;text-shadow:1.5px 0 var(--t),-1.5px 0 var(--t),0 1.5px var(--t),0 -1.5px var(--t)}.ojo{background:var(--amar);border:4px solid var(--t);border-radius:18px;padding:12px 18px 15px;max-width:46em}
+.fin{background:var(--rosa);text-align:center}.fin>div{display:grid;justify-items:center;gap:20px}.fin img{width:min(58vw,250px);margin-bottom:-6px}footer{background:var(--t);color:#d9d2ff;padding:26px max(5vw,18px) 34px;font-size:16px}footer div{max-width:1180px;margin:auto;display:grid;gap:8px}footer b{font:400 20px/1.1 Chango,Impact,sans-serif;color:var(--amar)}
+dialog{border:4px solid var(--t);border-radius:22px;background:var(--papel);color:var(--t);max-width:min(430px,90vw);padding:20px 22px 24px;box-shadow:0 8px 0 var(--t)}dialog::backdrop{background:rgba(36,27,94,.7)}dialog p{margin:8px 0 18px}
+@media(min-width:820px){.pas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="b ins" id="instalar"><i class="pico"></i><div><h2>Cómo se instala</h2>
+<ol class="pas"><li class="pl"><h3>Descárgala</h3>Toca Descargar APK desde un teléfono Android.</li><li class="pl"><h3>Dale permiso</h3>Android te avisa que no viene de la Play Store. Toca Ajustes y permite instalar apps desde tu navegador.</li><li class="pl"><h3>Instálala</h3>Abre el archivo descargado y toca Instalar. Ya instalada, puedes quitarle ese permiso al navegador.</li><li class="pl"><h3>Reta a alguien</h3>Toca PvP con cámara, luego Crear partida, y pásale el código. Todos necesitan la misma versión.</li></ol>
+<p class="ojo">¿Tienes iPhone? Este archivo es solo para Android. Si Play Protect te ofrece revisar la app, dile que sí.</p></div></section>
+
+<section class="b fin"><i class="pico"></i><div><img src="img/chancla-oro.webp" width="420" height="415" loading="lazy" alt="Chancla de oro"><h2>Quien gana se lleva la chancla de oro</h2><a class="baja" href="#instalar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M12 3v11M6.500 9.500 12 15l5.500-5.500M4 20.500h16"/></svg>Descargar APK</a><p class="nota">Versión 1.1, 6 MB</p></div></section>
+<footer><div><b>Bichocalipsis</b><p>Juego original: personajes, armas, escenario, sonido y música hechos para este proyecto.</p><p>Usa three.js, MQTT.js, TensorFlow.js con el modelo MoveNet, y las letras Chango y Dosis. Todo con licencia abierta.</p></div></footer>
+<dialog id="falta"><h3>El archivo todavía no está arriba</h3><p>Pídele el APK a quien te pasó esta página.</p><button class="bo" type="button" id="cie">Entendido</button></dialog>
+
+<script>
+{
+  const $ = i => document.getElementById(i), ARMAS = [["gecko","Gecko","Pistola","Ligera y de munición infinita. Nunca te deja solo.",[18,46,77,62]],["sapo","Sapo","Revólver","Seis tiros gordos que atraviesan a uno y pegan al de atrás.",[36,29,80,62]],["colibri","Colibrí","Subfusil","Aletea a 950 balas por minuto. Cortito y nervioso.",[14,71,60,62]],["vencejo","Vencejo","Subfusil","Silenciado, 50 balas arriba y casi sin retroceso.",[16,64,69,62]],["cernicalo","Cernícalo","Fusil de asalto","El que siempre funciona: estable, rápido y con punto rojo.",[20,58,74,62]],["suricata","Suricata","Fusil de ráfaga","Tres balas pegaditas por cada jalón de gatillo.",[22,71,80,62]],["tamandua","Tamandúa","Escopeta","Corredera clásica. De cerca no deja ni las antenas.",[49,19,22,30]],["tejon","Tejón","Escopeta automática","Tambor de 14 cartuchos. Mantén apretado y avanza.",[35,37,12,30]],["pangolin","Pangolín","Ametralladora","Cinta de 120 balas y placas de bronce. Pesa lo suyo.",[19,62,60,62]],["armadillo","Armadillo","Minigun","Seis cañones que giran. Tarda en arrancar; luego no hay quien la pare.",[15,100,43,62]],["camaleon","Camaleón","Tirador semiautomático","Sniper rápido: dispara tan seguido como puedas apuntar.",[36,35,100,100]],["lechuza","Lechuza","Francotirador de cerrojo","Silenciosa, paciente y mortal. Un tiro, un bicho.",[63,17,100,100]],["buho","Búho Real","Francotirador antiblindaje","Calibre ridículo. Atraviesa caparazones, paredes y la fila entera.",[93,15,100,100]],["murcielago","Murciélago","Sniper de riel con sonar","Mantén para cargar. Su mira ve por ecolocalización y el rayo atraviesa todo.",[100,18,100,100]],["garza","Garza","Ballesta explosiva","Virote con punta que truena al clavarse. Calcula la caída.",[62,22,88,50]],["erizo","Erizo","Lanzagranadas","Seis bolas de púas que se pegan y explotan.",[54,28,72,50]],["ornitorrinco","Ornitorrinco","Lanzacohetes guiado","Nadie lo entiende, pero sus cohetes persiguen al bicho marcado.",[76,22,84,50]],["salamandra","Salamandra","Lanzallamas","Rocía fuego a 7 metros. Los bichos siguen ardiendo un rato.",[13,69,5,25]],["musarana","Musaraña","Rayo en cadena","Un relámpago que salta de bicho en bicho hasta cuatro veces.",[16,62,48,47]],["zorrillo","Zorrillo","Fumigadora","Lanza una nube apestosa que frena y derrite. Ideal contra enjambres.",[48,20,72,50]],["chancla","La Chancla","Arma ancestral","Va, pega y regresa. Ningún bicho le ha sobrevivido.",[54,18,100,50]]];
+  // Descarga: el link se pone en <meta name="apk">
+  const apk = document.querySelector('meta[name=apk]').content.trim(), dl = $('falta');
+  document.querySelectorAll('.baja').forEach(a => { if (apk) { a.href = apk; if (/^https:/.test(apk)) { a.target = '_blank'; a.rel = 'noopener'; } else a.download = ''; } else a.addEventListener('click', e => { e.preventDefault(); dl.showModal ? dl.showModal() : dl.setAttribute('open', ''); }); });
+  $('cie').addEventListener('click', () => dl.close ? dl.close() : dl.removeAttribute('open'));
+  // Arsenal
+  const ST = [['Daño', '#ff3d94'], ['Cadencia', '#2bb6ff'], ['Precisión', '#8be02a'], ['Alcance', '#ff8a1e']], cas = $('cas');
+  $('ws').innerHTML = ST.map(s => `<span>${s[0]}</span><i style="--c:${s[1]}"></i>`).join('');
+  cas.innerHTML = ARMAS.map(a => `<button type="button" id="w-${a[0]}"><img src="img/w-${a[0]}.webp" alt=""><span>${a[1]}</span></button>`).join('');
+  const ver = a => { $('wi').src = `img/w-${a[0]}.webp`; $('wi').alt = a[1]; $('wn').textContent = a[1]; $('wc').textContent = a[2]; $('wd').textContent = a[3]; $('ws').querySelectorAll('i').forEach((e, i) => e.style.setProperty('--v', a[4][i] + '%')); cas.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.id === 'w-' + a[0])); };
+  ARMAS.forEach(a => $('w-' + a[0]).addEventListener('click', () => ver(a))); ver(ARMAS.find(a => a[0] === 'lechuza'));
+  // Bichos
+  $('fila').innerHTML = [['mosca', 'Moscardón'], ['avispa', 'Avispa'], ['garrapata', 'Garrapata'], ['escarabajo', 'Escarabajo'], ['polilla', 'Polilla'], ['luciernaga', 'Luciérnaga'], ['arana', 'Araña'], ['mantis', 'Mantis'], ['rino', 'Rino, jefe', 'j'], ['ciempies', 'Ciempiés, jefe', 'j'], ['reina', 'La Reina, jefa', 'j'], ['mariquita', 'Mariquita, amiga', 'a']].map(b => `<figure class="${b[2] || ''}"><img src="img/b-${b[0]}.webp" alt=""><figcaption>${b[1]}</figcaption></figure>`).join('');
+  // Huella
+  $('cop').addEventListener('click', () => { const ok = t => { $('cop').textContent = t; setTimeout(() => { $('cop').textContent = 'Copiar huella'; }, 1800); }, sel = () => { const r = document.createRange(); r.selectNodeContents($('sha')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); ok('Selecciónala y cópiala'); }; try { navigator.clipboard.writeText($('sha').textContent).then(() => ok('Copiada'), sel); } catch (e) { sel(); } });
+}
+</script>
+</body>
+</html>
